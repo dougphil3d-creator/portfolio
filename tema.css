@@ -1,0 +1,69 @@
+/* =====================================================================
+   TEMA DE CORES — um lugar só para trocar as cores do site inteiro.
+
+   Tema ativo: "Unreal" (mesmos tons do site unrealengine.com/unreal-engine-5:
+   fundo #101014, texto branco, azul #26BBFF, roxo #B665E9, verde-água #2AE5B3,
+   títulos em Inter Tight).
+
+   Para ver o tema antigo (amarelo-ovo):
+     - só para testar: abra a página com ?tema=ovo no fim do endereço
+       (ex.: index.html?tema=ovo)
+     - para voltar de vez: no <html> de cada página, coloque data-tema="ovo"
+
+   Os nomes das variáveis continuam "--yolk..." para não quebrar nada:
+   elas significam "cor de destaque", seja qual for o tema.
+   ===================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800;900&display=swap');
+
+/* ---------- tema amarelo-ovo (original) ---------- */
+:root{
+  --a1:246,178,27;      /* destaque */
+  --a2:255,201,60;      /* destaque claro */
+  --a3:217,142,4;       /* destaque escuro */
+  --a4:138,90,0;
+  --bg-rgb:10,9,7;
+  --on-acc:#140F02;     /* texto sobre botão de destaque */
+  --estrela-1:255,190,60;
+  --estrela-2:255,240,180;
+}
+
+/* ---------- tema Unreal (ativo) ---------- */
+:root:not([data-tema="ovo"]){
+  --yolk:#26BBFF;        /* azul Unreal — botões, links, rótulos */
+  --yolk-bright:#34C3FF;
+  --yolk-deep:#B665E9;   /* roxo — fim dos degradês */
+  --yolk-dark:#1B3B66;
+  --cream:#FFFFFF;
+  --bg:#101014;
+  --bg-2:#16161A;
+  --bg-3:#202024;
+  --line:rgba(255,255,255,.12);
+  --text:#FFFFFF;
+  --muted:#A9AEB8;
+
+  --a1:38,187,255;
+  --a2:52,195,255;
+  --a3:182,101,233;
+  --a4:42,229,179;       /* verde-água */
+  --bg-rgb:16,16,20;
+  --on-acc:#101014;
+  --estrela-1:38,187,255;
+  --estrela-2:220,235,255;
+}
+
+/* títulos com a fonte do site da Unreal */
+:root:not([data-tema="ovo"]) :is(h1,h2,h3,h4,.logo,.num b){
+  font-family:"Inter Tight",Inter,system-ui,sans-serif;
+}
+/* degradê das palavras em destaque: azul → roxo → verde-água, como nos títulos da Unreal */
+:root:not([data-tema="ovo"]) .hero h1 span{
+  background-image:linear-gradient(90deg,var(--g1,#34C3FF),var(--g2,#B665E9) 55%,var(--g3,#2AE5B3));
+}
+/* botões secundários translúcidos, como os "Saiba mais" da Unreal */
+:root:not([data-tema="ovo"]) .btn-ghost{
+  background:var(--ghost-bg,rgba(255,255,255,.15));border-color:transparent;color:var(--ghost-txt,#fff);
+}
+:root:not([data-tema="ovo"]) .btn-ghost:hover{background:var(--ghost-bg-hover,rgba(255,255,255,.25));color:var(--ghost-txt,#fff)}
+
+/* títulos das páginas internas menores, para um visual mais limpo */
+html body .head h1{font-size:clamp(34px,4.8vw,70px)}

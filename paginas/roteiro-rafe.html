@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rafe | Doug Phil</title>
+<meta name="description" content="O rascunho de composição: enquadramento, luz e ritmo da cena definidos antes da produção final.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pagina.css">
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+<!-- Página gerada por gerar-paginas.ps1 a partir de conteudo.json -->
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">Roteiro · Etapa 03</span>
+  <h1><span>Rafe</span></h1>
+  <p>O rascunho de composição: enquadramento, luz e ritmo da cena definidos antes da produção final.</p>
+  
+</div></header>
+
+<section class="wrap blocos n3">
+  <article class="card"><span class="n">01</span><h3>Enquadramento</h3><p>Câmera, lente e posição dos elementos principais.</p></article>
+  <article class="card"><span class="n">02</span><h3>Valores e luz</h3><p>Onde está o claro, o escuro e o ponto de interesse.</p></article>
+  <article class="card"><span class="n">03</span><h3>Sequência</h3><p>Para animação e vídeo, a ordem dos planos e o tempo de cada um.</p></article>
+</section>
+
+<section class="wrap irmas" data-grupo="roteiro"></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Vamos conversar sobre o <span>seu projeto?</span></h2>
+  <p>Conte o que você precisa e receba uma proposta pelo WhatsApp.</p>
+  <a class="btn btn-primary" href="../index.html#contato">Fale comigo</a>
+</div></section>
+
+<footer><div class="wrap">Rafe</div></footer>
+
+<script src="../whatsapp.js"></script>
+<script>window.EN_EXTRA = {"Rafe | Doug Phil":"Rough | Doug Phil","Roteiro · Etapa 03":"Script · Step 03","Rafe":"Rough","O rascunho de composição: enquadramento, luz e ritmo da cena definidos antes da produção final.":"The composition rough: framing, light and rhythm of the scene defined before final production.","Modelo genérico · revise antes de publicar":"Generic template · review before publishing","Nesta seção":"In this section","Vamos conversar sobre o":"Let\u0027s talk about","seu projeto?":"your project?","Conte o que você precisa e receba uma proposta pelo WhatsApp.":"Tell us what you need and get a proposal on WhatsApp.","Fale comigo":"Talk to me","← Voltar ao portfólio":"← Back to portfolio","Preferências de cookies":"Cookie preferences","Enquadramento":"Framing","Câmera, lente e posição dos elementos principais.":"Camera, lens and placement of the main elements.","Valores e luz":"Values and light","Onde está o claro, o escuro e o ponto de interesse.":"Where the lights, the darks and the focal point are.","Sequência":"Sequence","Para animação e vídeo, a ordem dos planos e o tempo de cada um.":"For animation and video, the order of the shots and the length of each."};</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+<script>
+/* "Nesta seção": os outros itens do mesmo menu (lidos de site.js) */
+(function () {
+  var box = document.querySelector('.irmas[data-grupo]'); if (!box || !window.SITE) return;
+  var m = SITE.MENU.filter(function (x) { return x.id === box.dataset.grupo; })[0]; if (!m) return;
+  var aqui = location.pathname.split('/').pop();
+  box.innerHTML = '<h6>Nesta seção</h6><div class="lista">' + m.itens.map(function (i) {
+    var a = new URL(i.h, document.querySelector('script[src$="site.js"]').src).href;
+    var e = new URL(a).pathname.split('/').pop() === aqui && a.indexOf('#') < 0;
+    return '<a' + (e ? ' class="aqui"' : '') + ' href="' + a + '"><span>' + (i.n || '↳') + '</span><b>' + i.t + '</b></a>';
+  }).join('') + '</div>';
+})();
+</script>
+</body>
+</html>

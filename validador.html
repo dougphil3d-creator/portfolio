@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validador FBX | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<!-- model-viewer: web player 3D do Prof. Vértice (mesmo componente da Galeria 3D) -->
+<!-- three.js: só é carregado quando um FBX é escolhido, para converter FBX → GLB no navegador -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<!--
+  VALIDADOR FBX, Mobile & Web  (aba 05 da Galeria 3D)
+  Página única: funciona no site e também sozinha, offline (cópia em ferramentas\projeto-3d\Validador_FBX.html).
+  Tudo roda no navegador do visitante, o arquivo FBX não é enviado para lugar nenhum.
+-->
+<style>
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.16); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --ok:#5BD47A; --fail:#FF6B5E; --warn:#FFB547; --cyan:#4FF3FF;
+    --font:Inter,system-ui,sans-serif; --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+    --mono:"Cascadia Mono",Consolas,monospace;
+    --a1:246,178,27; --a2:255,201,60; --bg-rgb:10,9,7; --on-acc:#140F02;   /* padrão; o tema.css do site pode sobrescrever */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input,select{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  .hide{display:none!important}
+
+  /* ---------- menu + abas (igual à Galeria 3D) ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s} .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)} .tab.active::after{transform:scaleX(1);box-shadow:0 0 12px var(--yolk-bright)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+  body.standalone nav{display:none}
+
+  /* ---------- botões neon ---------- */
+  .neon{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 28px;font-weight:800;font-size:13px;letter-spacing:.14em;text-transform:uppercase;border-radius:40px;cursor:pointer;overflow:hidden;
+    background:rgba(var(--a1),.04);color:var(--yolk-bright);border:2px solid var(--yolk-bright);
+    text-shadow:0 0 6px rgba(var(--a2),.9),0 0 18px rgba(var(--a1),.55);
+    box-shadow:0 0 6px rgba(var(--a2),.7),0 0 22px rgba(var(--a1),.4),inset 0 0 14px rgba(var(--a1),.3);
+    animation:neonPulse 3s ease-in-out infinite;transition:background .25s,color .25s,box-shadow .25s,transform .15s}
+  .neon::before{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,244,214,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+  .neon:hover:not(:disabled){background:var(--yolk-bright);color:var(--on-acc);text-shadow:none;animation:neonFlicker .9s linear 1;
+    box-shadow:0 0 10px var(--yolk-bright),0 0 40px var(--yolk),0 0 90px rgba(var(--a1),.55)}
+  .neon:hover:not(:disabled)::before{left:130%}
+  .neon:active:not(:disabled){transform:scale(.97)}
+  .neon:disabled{opacity:.35;cursor:not-allowed;animation:none;box-shadow:none;text-shadow:none}
+  .neon.cyan{color:var(--cyan);border-color:var(--cyan);background:rgba(79,243,255,.04);text-shadow:0 0 6px rgba(79,243,255,.9),0 0 18px rgba(79,243,255,.5);box-shadow:0 0 6px rgba(79,243,255,.7),0 0 22px rgba(79,243,255,.35),inset 0 0 14px rgba(79,243,255,.25);animation-name:neonPulseC}
+  .neon.cyan:hover:not(:disabled){background:var(--cyan);color:#021417;box-shadow:0 0 10px var(--cyan),0 0 40px rgba(79,243,255,.8),0 0 90px rgba(79,243,255,.45)}
+  .neon.sm{padding:10px 18px;font-size:11px}
+  .neon input{display:none}
+  @keyframes neonPulse{0%,100%{box-shadow:0 0 6px rgba(var(--a2),.7),0 0 22px rgba(var(--a1),.4),inset 0 0 14px rgba(var(--a1),.3)}50%{box-shadow:0 0 10px rgba(var(--a2),.9),0 0 34px rgba(var(--a1),.6),inset 0 0 18px rgba(var(--a1),.4)}}
+  @keyframes neonPulseC{0%,100%{box-shadow:0 0 6px rgba(79,243,255,.6),0 0 22px rgba(79,243,255,.3),inset 0 0 14px rgba(79,243,255,.2)}50%{box-shadow:0 0 10px rgba(79,243,255,.85),0 0 34px rgba(79,243,255,.5),inset 0 0 18px rgba(79,243,255,.3)}}
+  @keyframes neonFlicker{0%,18%,22%,25%,53%,57%,100%{opacity:1}20%,24%,55%{opacity:.55}}
+
+  /* ---------- cabeçalho de revista ---------- */
+  .masthead{padding:52px 0 0;text-align:center}
+  .mast-meta{display:flex;justify-content:space-between;gap:12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px}
+  .mast-title{font-family:var(--serif);font-weight:900;font-size:clamp(72px,13vw,200px);line-height:.9;letter-spacing:-.03em;margin:24px 0 10px}
+  .mast-title span{color:var(--yolk);font-style:italic;font-weight:600;text-shadow:0 0 18px rgba(var(--a1),.55),0 0 50px rgba(var(--a1),.25)}
+  .mast-sub{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--text-soft,#CFC7B4)}
+  .mast-rule{height:6px;border-top:3px solid var(--yolk);border-bottom:1px solid var(--yolk);margin:30px 0 0}
+
+  /* ---------- capa: upload + professor ---------- */
+  .cover{display:grid;grid-template-columns:7fr 5fr;gap:0;border-bottom:1px solid var(--line)}
+  .drop{padding:48px 48px 44px 0;border-right:1px solid var(--line);transition:.2s}
+  .drop.over .drop-box{border-color:var(--yolk-bright);box-shadow:0 0 0 1px var(--yolk-bright),0 0 40px rgba(var(--a1),.25) inset}
+  .drop h2{font-family:var(--serif);font-weight:900;font-size:clamp(38px,4.2vw,62px);line-height:1.02;letter-spacing:-.015em;margin:14px 0 16px}
+  .drop h2 em{color:var(--yolk);font-weight:600}
+  .dek{font-family:var(--serif);font-style:italic;font-size:20px;color:var(--text-soft,#D8D0BE);line-height:1.45;max-width:640px}
+  .drop-box{margin-top:30px;border:1px dashed rgba(var(--a2),.45);border-radius:var(--radius);padding:30px;text-align:center;background:repeating-linear-gradient(135deg,rgba(var(--a1),.025) 0 12px,transparent 12px 24px);transition:.2s}
+  .drop-box p{color:var(--muted);font-size:14px;margin-bottom:20px}
+  .drop-box .row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+  #status{margin-top:18px;font-size:14px;color:var(--muted);min-height:22px}
+  #status.err{color:var(--fail)}
+  #fbxPick{margin-top:14px;font-size:14px;color:var(--muted)}
+  select{background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:30px;padding:8px 14px;font-size:14px}
+
+  .prof{padding:40px 0 40px 44px;display:flex;flex-direction:column;align-items:center;position:relative}
+  .prof::before{content:"";position:absolute;inset:10% 5% auto;height:320px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 65%);pointer-events:none}
+  /* web player 3D */
+  .player{width:100%;max-width:420px;border:1px solid rgba(var(--a2),.45);border-radius:14px;background:rgba(var(--bg-rgb),.6);overflow:hidden;position:relative;
+    box-shadow:0 0 0 1px rgba(79,243,255,.08),0 0 28px rgba(var(--a1),.22),inset 0 0 40px rgba(var(--a1),.06)}
+  .pl-top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);font:600 11px var(--mono);letter-spacing:.08em;color:var(--muted)}
+  .pl-top .dots{display:flex;gap:6px} .pl-top .dots i{width:9px;height:9px;border-radius:50%;background:#3a3326} .pl-top .dots i:first-child{background:#FF6B5E} .pl-top .dots i:nth-child(2){background:var(--yolk)} .pl-top .dots i:nth-child(3){background:var(--ok)}
+  .pl-top .file{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .live{display:inline-flex;align-items:center;gap:6px;color:var(--cyan);text-shadow:0 0 8px rgba(79,243,255,.7)}
+  .live::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);animation:pulso 1.2s infinite}
+  .pl-stage{position:relative;height:360px;background:radial-gradient(ellipse at 50% 85%,rgba(var(--a1),.22),transparent 60%),repeating-linear-gradient(0deg,rgba(var(--a2),.05) 0 1px,transparent 1px 28px),repeating-linear-gradient(90deg,rgba(var(--a2),.05) 0 1px,transparent 1px 28px)}
+  .pl-stage model-viewer{width:100%;height:100%;background:transparent;--poster-color:transparent;--progress-bar-color:var(--cyan);filter:drop-shadow(0 0 14px rgba(var(--a1),.45))}
+  .pl-stage .pl-anim{position:absolute;left:12px;top:10px;font:700 10px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--yolk);background:rgba(var(--bg-rgb),.7);border:1px solid var(--line);padding:4px 9px;border-radius:20px;pointer-events:none}
+  .pl-stage .pl-hint{position:absolute;right:12px;top:10px;font-size:11px;color:var(--muted);pointer-events:none}
+  .pl-time{height:3px;background:var(--bg-3)} .pl-time i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--yolk-bright));box-shadow:0 0 10px var(--cyan)}
+  .pl-bar{display:flex;gap:6px;padding:10px;flex-wrap:wrap;justify-content:center;border-top:1px solid var(--line)}
+  .pl-btn{display:inline-flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);color:var(--text);padding:8px 12px;border-radius:30px;font:700 11px var(--font);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}
+  .pl-btn svg{width:14px;height:14px}
+  .pl-btn:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 12px rgba(79,243,255,.45),inset 0 0 8px rgba(79,243,255,.2);text-shadow:0 0 6px rgba(79,243,255,.8)}
+  .pl-btn.on{border-color:var(--yolk-bright);color:var(--yolk-bright);box-shadow:0 0 12px rgba(var(--a2),.5),inset 0 0 8px rgba(var(--a1),.25)}
+  .player.fallback .pl-stage model-viewer,.player.fallback .only-robo,.player.fallback .pl-hint{display:none}
+  .player:not(.fallback) .pl-stage .robo-wrap{display:none}
+  .pl-stage .robo-wrap{position:absolute;inset:30px 0 0;margin:auto;width:210px}
+  /* abas do player: Prof. Vértice | Seu modelo (Babylon Viewer) */
+  .pl-tabs{display:flex;gap:4px}
+  .pl-tab{background:none;border:1px solid transparent;color:var(--muted);font:700 10px var(--mono);letter-spacing:.12em;text-transform:uppercase;padding:4px 10px;border-radius:20px;cursor:pointer}
+  .pl-tab:hover:not(:disabled){color:var(--text)} .pl-tab:disabled{opacity:.35;cursor:default}
+  .pl-tab.on{color:var(--cyan);border-color:rgba(79,243,255,.5);box-shadow:0 0 10px rgba(79,243,255,.3)}
+  .pl-model{position:absolute;inset:0;display:none;background:radial-gradient(ellipse at 50% 40%,#2a2f3d,#101219 75%)}
+  .pl-model babylon-viewer{width:100%;height:100%;display:block;--ui-foreground-color:#F5EFE2;--ui-background-hue:220;--ui-background-saturation:12%;--ui-background-lightness:10%;--ui-background-opacity:.78}
+  .pl-stats{position:absolute;left:10px;top:10px;min-width:150px;background:rgba(14,16,22,.82);border:1px solid rgba(255,255,255,.1);border-left:3px solid var(--cyan);border-radius:6px;padding:8px 10px;font:11px/1.55 var(--mono);color:#cfd6e4;pointer-events:none;backdrop-filter:blur(6px)}
+  .pl-stats b{display:block;color:var(--cyan);font-size:10px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:2px}
+  .pl-stats .rw{display:flex;justify-content:space-between;gap:14px} .pl-stats .rw span:last-child{color:#fff}
+  .pl-stats .vd{margin-top:6px;display:flex;gap:6px} .pl-stats .vd i{font-style:normal;font-weight:700;padding:1px 7px;border-radius:10px;font-size:10px}
+  .pl-stats .vd .ok{color:var(--ok);border:1px solid rgba(91,212,122,.5)} .pl-stats .vd .no{color:var(--fail);border:1px solid rgba(255,107,94,.5)}
+  .pl-stats.off{display:none}
+  .pl-msg{position:absolute;inset:auto 12px 54px;text-align:center;font-size:12px;color:var(--muted);pointer-events:none}
+  .pl-msg.err{color:var(--fail)}
+  .player[data-view="modelo"] .pl-model{display:block}
+  .player[data-view="modelo"] #roboMV,.player[data-view="modelo"] .robo-wrap,.player[data-view="modelo"] .pl-anim,.player[data-view="modelo"] .pl-hint,.player[data-view="modelo"] .pl-time,.player[data-view="modelo"] .only-robo{display:none!important}
+  .player:not([data-view="modelo"]) .only-modelo{display:none!important}
+  .robo-wrap{width:230px;animation:flutuar 4.5s ease-in-out infinite;position:relative}
+  .robo-wrap svg{width:100%;height:auto;display:block;overflow:visible}
+  @keyframes flutuar{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  .robo .olho{transform-box:fill-box;transform-origin:center;animation:piscar 5s infinite}
+  .robo .borla,.robo .ponta{animation:pulso 1.6s ease-in-out infinite}
+  .robo .bb{transform-box:fill-box;transform-origin:center;transform:scaleY(.35)}
+  .robo.falando .bb{animation:falar .22s ease-in-out infinite alternate}
+  .robo.falando .bb:nth-child(2){animation-delay:.07s} .robo.falando .bb:nth-child(3){animation-delay:.14s} .robo.falando .bb:nth-child(4){animation-delay:.05s}
+  @keyframes piscar{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  @keyframes pulso{0%,100%{opacity:1}50%{opacity:.45}}
+  @keyframes falar{from{transform:scaleY(.3)}to{transform:scaleY(1.9)}}
+  .prof-name{font-family:var(--serif);font-size:26px;font-weight:800;margin-top:6px}
+  .prof-role{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);text-shadow:0 0 10px rgba(79,243,255,.6)}
+  .bubble{position:relative;margin-top:22px;background:var(--cream);color:var(--on-acc);padding:20px 22px;border-radius:6px;font-family:var(--serif);font-size:19px;line-height:1.4;min-height:96px;width:100%;box-shadow:0 0 0 1px rgba(var(--a2),.6),0 0 30px rgba(var(--a1),.25)}
+  .bubble::before{content:"";position:absolute;top:-12px;left:50%;margin-left:-12px;border:12px solid transparent;border-top:0;border-bottom-color:var(--cream)}
+  .bubble .cur{display:inline-block;width:8px;height:1em;background:var(--on-acc);vertical-align:-2px;margin-left:2px;animation:pulso .8s infinite}
+  .prof .tipbtn{margin-top:18px}
+
+  /* ---------- seções editoriais ---------- */
+  .section-title{display:flex;align-items:baseline;gap:18px;margin:72px 0 26px}
+  .section-title .n{font-family:var(--serif);font-style:italic;color:var(--yolk);font-size:22px}
+  .section-title h3{font-family:var(--serif);font-size:clamp(30px,3.4vw,44px);font-weight:900;white-space:nowrap;letter-spacing:-.01em}
+  .section-title i{flex:1;height:1px;background:var(--line);align-self:center}
+  .fileinfo{display:flex;gap:26px;flex-wrap:wrap;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .fileinfo b{color:var(--text);letter-spacing:.02em;text-transform:none;font-weight:600}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);border-left:1px solid var(--line);margin-top:26px}
+  .stat{padding:22px 24px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .stat:nth-child(-n+4){border-top:1px solid var(--line)}
+  .stat .k{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .stat .v{font-family:var(--serif);font-weight:900;font-size:46px;line-height:1.05;margin-top:4px}
+  .stat .s{font-size:12px;color:var(--muted)}
+  .stat.hl .v{color:var(--yolk);text-shadow:0 0 22px rgba(var(--a1),.35)}
+
+  .tbl{overflow:auto;border-top:3px solid var(--yolk)}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);background:var(--bg-2)}
+  td.n,th.n{text-align:right;font-family:var(--mono)}
+  tbody tr:hover td{background:rgba(var(--a1),.035)}
+  .mono{font-family:var(--mono);font-size:13px}
+  .empty{color:var(--muted);padding:18px 14px;font-style:italic;font-family:var(--serif);font-size:17px}
+  .tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:12px;border:1px solid var(--line);margin:2px 4px 2px 0;white-space:nowrap;color:var(--muted)}
+  .tag.ok{color:var(--ok);border-color:rgba(91,212,122,.4)}
+  .tag.fail{color:var(--fail);border-color:rgba(255,107,94,.45)}
+  .tag.warn{color:var(--warn);border-color:rgba(255,181,71,.45)}
+  .tag.y{color:var(--yolk);border-color:rgba(var(--a1),.5)}
+  .hint{color:var(--muted);font-size:12px}
+
+  /* rig e rosto */
+  .cols3{display:grid;grid-template-columns:repeat(3,1fr);border-top:3px solid var(--yolk)}
+  .col{padding:24px 26px 26px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .col:last-child{border-right:0}
+  .col h4{font-family:var(--serif);font-size:26px;font-weight:800;margin-bottom:4px}
+  .col .big{font-family:var(--serif);font-size:50px;font-weight:900;color:var(--yolk);line-height:1.05}
+  .col .big small{font-size:22px;color:var(--muted);font-weight:600}
+  .col dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;margin-top:14px}
+  .col dt{color:var(--muted)} .col dd{text-align:right;font-family:var(--mono);font-size:13px}
+  .meter{height:8px;border-radius:8px;background:var(--bg-3);margin:12px 0 14px;overflow:hidden}
+  .meter i{display:block;height:100%;background:linear-gradient(90deg,var(--yolk-deep),var(--yolk-bright));box-shadow:0 0 12px var(--yolk)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;max-height:170px;overflow:auto}
+  .chips .tag{font-size:11px;margin:0;font-family:var(--mono)}
+
+  /* ---------- validador ---------- */
+  .val-bar{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:28px 0;border-top:3px solid var(--yolk);border-bottom:1px solid var(--line)}
+  .val-bar p{font-family:var(--serif);font-size:20px;font-style:italic;color:var(--text-soft,#D8D0BE)}
+  .val-bar .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+  .val-bar label{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);display:flex;gap:10px;align-items:center}
+  .verdicts{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:30px;border:1px solid var(--line)}
+  .verdict{padding:30px 34px;display:flex;align-items:center;gap:26px}
+  .verdict + .verdict{border-left:1px solid var(--line)}
+  .stamp{flex:none;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;transform:rotate(-12deg);border:4px double currentColor;line-height:1.2}
+  .verdict.ok .stamp{color:var(--ok);text-shadow:0 0 10px rgba(91,212,122,.7);box-shadow:0 0 22px rgba(91,212,122,.35),inset 0 0 22px rgba(91,212,122,.25)}
+  .verdict.fail .stamp{color:var(--fail);text-shadow:0 0 10px rgba(255,107,94,.7);box-shadow:0 0 22px rgba(255,107,94,.35),inset 0 0 22px rgba(255,107,94,.25)}
+  .verdict .p{font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .verdict h4{font-family:var(--serif);font-size:34px;font-weight:900;line-height:1.1;margin:4px 0}
+  .verdict .d{color:var(--muted);font-size:14px}
+  .st{font-weight:800;white-space:nowrap;font-size:13px}
+  .st.ok{color:var(--ok)} .st.fail{color:var(--fail)} .st.warn{color:var(--warn)} .st.info{color:var(--muted)}
+
+  /* tabela de uso */
+  .use td:first-child b{font-family:var(--serif);font-size:18px;font-weight:800}
+  .pill{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap}
+  .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+  .pill.pronto{color:var(--ok);background:rgba(91,212,122,.08);border:1px solid rgba(91,212,122,.35)}
+  .pill.ajustes{color:var(--warn);background:rgba(255,181,71,.08);border:1px solid rgba(255,181,71,.35)}
+  .pill.nao{color:var(--fail);background:rgba(255,107,94,.08);border:1px solid rgba(255,107,94,.35)}
+
+  /* aula do professor */
+  .lesson-head{display:grid;grid-template-columns:150px 1fr;gap:34px;align-items:center;padding:34px 0;border-top:3px solid var(--yolk);border-bottom:1px solid var(--line)}
+  .lesson-head .robo-mini{width:150px}
+  .lesson-head .robo-mini svg{width:100%;height:auto;overflow:visible}
+  .lesson-intro{font-family:var(--serif);font-size:22px;line-height:1.5;color:var(--text-soft,#E4DCCA)}
+  .lesson-intro::first-letter{float:left;font-size:84px;line-height:.8;padding:8px 12px 0 0;color:var(--yolk);font-weight:900;text-shadow:0 0 20px rgba(var(--a1),.45)}
+  .lessons{columns:2;column-gap:48px;column-rule:1px solid var(--line);margin-top:34px}
+  .lesson{break-inside:avoid;margin-bottom:34px}
+  .lesson .num{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk);font-weight:800}
+  .lesson h5{font-family:var(--serif);font-size:27px;font-weight:800;line-height:1.15;margin:6px 0 8px}
+  .lesson .why{color:var(--text-soft,#D8D0BE);font-size:15px}
+  .lesson ol{margin:12px 0 0 20px;color:var(--text-soft,#CFC7B4);font-size:15px}
+  .lesson li{margin-bottom:6px}
+  .lesson li::marker{color:var(--yolk);font-weight:800}
+  .lesson .where{margin-top:10px}
+  .quote{margin-top:10px;padding:30px 36px;background:var(--yolk);color:var(--on-acc);border-radius:2px;box-shadow:0 0 40px rgba(var(--a1),.25)}
+  .quote strong{display:block;font-size:11px;letter-spacing:.22em;text-transform:uppercase;margin-bottom:8px}
+  .quote p{font-family:var(--serif);font-size:26px;font-style:italic;line-height:1.3;font-weight:600}
+
+  /* requisitos editáveis */
+  details.cfgbox{border-top:3px solid var(--yolk);border-bottom:1px solid var(--line);padding:22px 0}
+  details.cfgbox summary{cursor:pointer;font-family:var(--serif);font-size:22px;font-weight:800}
+  .cfg{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px 18px;align-items:center;margin-top:20px;max-width:760px}
+  .cfg .h{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .cfg input[type=number],.cfg input[type=text]{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:9px 12px;font-family:var(--mono);font-size:13px;outline:none}
+  .cfg input:focus{border-color:var(--yolk);box-shadow:0 0 0 3px rgba(var(--a1),.15)}
+  .cfg .full{grid-column:1/-1}
+  .cfg label.chk{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--text-soft,#CFC7B4)}
+  .cfg input[type=checkbox]{accent-color:var(--yolk)}
+
+  footer{border-top:1px solid var(--line);margin-top:100px;padding:40px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:960px){
+    .wrap{padding:0 20px}
+    .cover,.verdicts,.cols3,.lesson-head,.val-bar{grid-template-columns:1fr}
+    .drop{border-right:0;padding:36px 0;border-bottom:1px solid var(--line)}
+    .prof{padding:30px 0}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .stat:nth-child(-n+4){border-top:0} .stat:nth-child(-n+2){border-top:1px solid var(--line)}
+    .verdict + .verdict{border-left:0;border-top:1px solid var(--line)}
+    .col{border-right:0}
+    .lessons{columns:1}
+    .mast-meta span:nth-child(2){display:none}
+    .val-bar .row{justify-content:flex-start}
+  }
+  @media (prefers-reduced-motion:reduce){ *{animation:none!important;transition:none!important} }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs">
+    <a class="tab" href="galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab active" href="validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab" href="qa.html"><span class="n">06</span>QA</a>
+    <a class="tab" href="pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="conceito.html"><span class="n">08</span>Conceito</a>  </div>
+</nav>
+<script src="menu-abas.js"></script>
+
+<main class="wrap">
+  <header class="masthead">
+    <div class="mast-meta"><span>Ferramenta Nº 05</span><span>Pipeline 3D · Mobile · Web · Games · Cinema</span><span>Grátis · roda no navegador</span></div>
+    <h1 class="mast-title">Validador <span>FBX</span></h1>
+    <p class="mast-sub">Arraste o modelo, receba o diagnóstico, e a aula do Prof. Vértice.</p>
+    <div class="mast-rule"></div>
+  </header>
+
+  <!-- CAPA: upload + professor -->
+  <section class="cover">
+    <div class="drop" id="drop">
+      <span class="eyebrow">Matéria de capa · Diagnóstico</span>
+      <h2>Seu modelo está pronto para <em>publicar</em>?</h2>
+      <p class="dek">Poly count, materiais, texturas, rig, blend shapes ARKit e visemas, conferidos em segundos, sem enviar o arquivo para nenhum servidor.</p>
+      <div class="drop-box">
+        <p>Arraste aqui o .fbx, junto com as texturas ou a pasta inteira do projeto.</p>
+        <div class="row">
+          <label class="neon">Escolher arquivos<input id="inFiles" type="file" multiple accept=".fbx,.png,.jpg,.jpeg,.tga,.tif,.tiff,.psd,.dds,.bmp,.gif,.webp,.ktx2,.ktx,.exr"></label>
+          <label class="neon cyan">Escolher pasta<input id="inDir" type="file" webkitdirectory></label>
+          <button class="neon sm" id="btnClear" type="button">Limpar</button>
+        </div>
+        <div id="fbxPick" class="hide">FBX analisado: <select id="selFbx"></select></div>
+        <div id="status"></div>
+      </div>
+    </div>
+    <aside class="prof">
+      <div class="player" id="player">
+        <div class="pl-top"><span class="dots"><i></i><i></i><i></i></span>
+          <span class="pl-tabs"><button class="pl-tab on" type="button" data-view="robo">Prof. Vértice</button><button class="pl-tab" type="button" data-view="modelo" id="tabModelo" disabled>Seu modelo</button></span>
+          <span class="file" id="plFile">prof-vertice.glb</span><span class="live">AO VIVO</span></div>
+        <div class="pl-stage">
+          <div class="pl-model" id="plModel"><div class="pl-stats" id="plStats"></div><div class="pl-msg" id="plMsg"></div></div>
+          <model-viewer id="roboMV" alt="Prof. Vértice, professor robô em 3D" camera-controls disable-zoom disable-pan touch-action="pan-y"
+            autoplay animation-name="Idle" animation-crossfade-duration="350" auto-rotate auto-rotate-delay="4000" rotation-per-second="18deg"
+            camera-orbit="18deg 78deg 7.2m" camera-target="0.15m 1.15m 0m" field-of-view="30deg" min-camera-orbit="auto 40deg auto" max-camera-orbit="auto 100deg auto"
+            interaction-prompt="none" shadow-intensity="0.8" shadow-softness="0.9" exposure="1.05" tone-mapping="neutral"></model-viewer>
+          <div class="robo-wrap" id="roboHero"></div>
+          <span class="pl-anim" id="plAnim">Idle</span>
+          <span class="pl-hint">Arraste para girar · clique nele</span>
+        </div>
+        <div class="pl-time"><i id="plTime"></i></div>
+        <div class="pl-bar">
+          <button class="pl-btn only-modelo on" type="button" id="bvRotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>Girar</button>
+          <button class="pl-btn only-modelo on" type="button" id="bvStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Dados</button>
+          <button class="pl-btn only-modelo" type="button" id="bvDown"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0l-5-5m5 5l5-5M4 21h16"/></svg>Baixar .glb</button>
+          <button class="pl-btn only-robo" type="button" data-anim="Aceno"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11V6a2 2 0 014 0v5m0-6a2 2 0 014 0v6m0-4a2 2 0 014 0v6a7 7 0 01-14 0v-3a2 2 0 014 0"/></svg>Acenar</button>
+          <button class="pl-btn only-robo" type="button" data-anim="Falando"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.6A8 8 0 1121 12z"/></svg>Dica</button>
+          <button class="pl-btn only-robo on" type="button" id="plRotate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 11-3-6.7L21 8M21 3v5h-5"/></svg>Girar</button>
+          <button class="pl-btn only-robo" type="button" id="plReset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Centralizar</button>
+          <button class="pl-btn" type="button" id="plFull"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
+        </div>
+      </div>
+      <div class="prof-name">Prof. Vértice</div>
+      <div class="prof-role">Professor de pipeline 3D</div>
+      <div class="bubble" id="bubble"></div>
+      <button class="neon cyan sm tipbtn" id="btnTip" type="button">Outra dica</button>
+    </aside>
+  </section>
+
+  <!-- RESULTADO DA ANÁLISE -->
+  <section id="out" class="hide">
+    <div class="section-title"><span class="n">Nº 01</span><h3>Ficha técnica</h3><i></i></div>
+    <div class="fileinfo" id="fileInfo"></div>
+    <div class="stats" id="stats"></div>
+
+    <div class="section-title"><span class="n">Nº 02</span><h3>Malhas</h3><i></i></div>
+    <div class="tbl" id="tMeshes"></div>
+
+    <div class="section-title"><span class="n">Nº 03</span><h3>Materiais e texturas</h3><i></i></div>
+    <div class="tbl" id="tMats"></div>
+    <div class="tbl" id="tTex" style="margin-top:30px"></div>
+
+    <div class="section-title"><span class="n">Nº 04</span><h3>Rig e rosto</h3><i></i></div>
+    <div class="cols3" id="rig"></div>
+
+    <div class="section-title"><span class="n">Nº 05</span><h3>Validador</h3><i></i></div>
+    <div class="val-bar">
+      <p id="valLead"></p>
+      <div class="row">
+        <label>Tipo de asset <select id="selTipo"></select></label>
+        <button id="btnValidate" class="neon" type="button">Validar requisitos</button>
+        <button id="btnReport" class="neon cyan sm" type="button" disabled>Exportar relatório</button>
+      </div>
+    </div>
+    <div id="valOut"></div>
+  </section>
+
+  <section id="useSec" class="hide">
+    <div class="section-title"><span class="n">Nº 06</span><h3>Onde usar este arquivo</h3><i></i></div>
+    <div class="tbl use" id="tUse"></div>
+  </section>
+
+  <section id="aula" class="hide">
+    <div class="section-title"><span class="n">Nº 07</span><h3>A aula do Prof. Vértice</h3><i></i></div>
+    <div class="lesson-head"><div class="robo-mini" id="roboMini"></div><p class="lesson-intro" id="lessonIntro"></p></div>
+    <div class="lessons" id="lessons"></div>
+    <div class="quote" id="quote"></div>
+  </section>
+
+  <div class="section-title"><span class="n">Nº 08</span><h3>Requisitos</h3><i></i></div>
+  <details class="cfgbox">
+    <summary>Limites por plataforma e convenções de nome</summary>
+    <div class="cfg" id="cfg"></div>
+  </details>
+</main>
+
+<footer><div class="wrap">© 2026 Doug Phil · Validador FBX, o arquivo é lido só no seu navegador.</div></footer>
+
+<script src="whatsapp.js"></script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+<script>
+"use strict";
+if(!window.IDIOMA) document.body.classList.add("standalone");   // cópia offline, fora do site
+const EN_ON = () => !!(window.IDIOMA && window.IDIOMA() === "en");
+const L = (pt, en) => EN_ON() ? en : pt;
+
+// ================================================================ Avatar (Prof. Vértice)
+const ROBO_SVG = `<svg class="robo" viewBox="0 0 230 250" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs><filter id="pvg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<linearGradient id="pvm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E281D"/><stop offset="1" stop-color="#12100C"/></linearGradient>
+<radialGradient id="pvo"><stop offset="0" stop-color="var(--cream)"/><stop offset=".45" stop-color="var(--yolk-bright)"/><stop offset="1" stop-color="var(--yolk-deep)"/></radialGradient></defs>
+<path d="M168 196 L196 172" stroke="var(--yolk)" stroke-width="9" stroke-linecap="round"/><path d="M196 172 L222 116" stroke="var(--cream)" stroke-width="3" stroke-linecap="round"/>
+<circle class="ponta" cx="223" cy="113" r="5" fill="#4FF3FF" filter="url(#pvg)"/><path d="M62 196 L40 220" stroke="var(--yolk)" stroke-width="9" stroke-linecap="round"/>
+<rect x="58" y="172" width="114" height="70" rx="20" fill="url(#pvm)" stroke="var(--yolk)" stroke-width="2.5"/>
+<rect x="88" y="190" width="54" height="38" rx="6" fill="var(--bg)" stroke="#4FF3FF" stroke-width="1.5"/>
+<path d="M104 202 l11-6 l11 6 l-11 6 z M104 202 v13 l11 6 v-13 M126 202 v13 l-11 6" stroke="#4FF3FF" stroke-width="1.6" fill="none" filter="url(#pvg)"/>
+<path d="M100 174 l15 8 l15 -8 v14 l-15 -8 l-15 8 z" fill="var(--yolk)"/><rect x="104" y="160" width="22" height="14" rx="3" fill="#1B1812" stroke="var(--yolk-dark)" stroke-width="2"/>
+<rect x="36" y="96" width="16" height="38" rx="6" fill="url(#pvm)" stroke="var(--yolk)" stroke-width="2"/><rect x="178" y="96" width="16" height="38" rx="6" fill="url(#pvm)" stroke="var(--yolk)" stroke-width="2"/>
+<rect x="50" y="62" width="130" height="100" rx="28" fill="url(#pvm)"/><rect x="50" y="62" width="130" height="100" rx="28" fill="none" stroke="var(--yolk-bright)" stroke-width="2.5" filter="url(#pvg)"/>
+<g stroke="var(--yolk-bright)" stroke-width="3" fill="rgba(var(--a2),.06)"><circle cx="90" cy="106" r="20"/><circle cx="140" cy="106" r="20"/></g>
+<path d="M110 104 q5 -5 10 0" stroke="var(--yolk-bright)" stroke-width="3" fill="none"/>
+<circle class="olho" cx="90" cy="106" r="9" fill="url(#pvo)" filter="url(#pvg)"/><circle class="olho" cx="140" cy="106" r="9" fill="url(#pvo)" filter="url(#pvg)"/>
+<rect x="90" y="134" width="50" height="15" rx="5" fill="var(--bg)" stroke="var(--yolk)" stroke-width="2"/>
+<g fill="var(--yolk-bright)"><rect class="bb" x="96" y="139" width="5" height="5" rx="1"/><rect class="bb" x="105" y="139" width="5" height="5" rx="1"/><rect class="bb" x="114" y="139" width="5" height="5" rx="1"/><rect class="bb" x="123" y="139" width="5" height="5" rx="1"/></g>
+<circle cx="66" cy="138" r="4" fill="var(--yolk-deep)" opacity=".7"/><circle cx="164" cy="138" r="4" fill="var(--yolk-deep)" opacity=".7"/>
+<path d="M82 66 v-12 q33 14 66 0 v12 q-33 10 -66 0z" fill="var(--bg)" stroke="var(--yolk-dark)" stroke-width="2"/>
+<path d="M50 44 L115 20 L180 44 L115 66 Z" fill="#12100C" stroke="var(--yolk-bright)" stroke-width="2.5" filter="url(#pvg)"/>
+<path d="M115 43 L160 50 L162 84" stroke="var(--yolk)" stroke-width="2.5" fill="none"/><circle class="borla" cx="162" cy="89" r="6" fill="var(--yolk-bright)" filter="url(#pvg)"/></svg>`;
+document.getElementById("roboHero").innerHTML = ROBO_SVG;
+document.getElementById("roboMini").innerHTML = ROBO_SVG;
+
+const TIPS = [
+  ["Defina a plataforma antes do primeiro polígono: mobile, web, game ou cinema mudam tudo.", "Pick the platform before the first polygon: mobile, web, games or film change everything."],
+  ["Gaste polígonos onde a silhueta muda. Superfícies planas quase não precisam deles.", "Spend polygons where the silhouette changes. Flat surfaces barely need any."],
+  ["Faça o bake em alta e exporte na resolução final: 1K no mobile, 2K na web.", "Bake high, export at final resolution: 1K for mobile, 2K for web."],
+  ["Mapa ORM = AO, Roughness e Metallic numa textura só. Três mapas pelo preço de um.", "ORM map = AO, Roughness and Metallic in one texture. Three maps for the price of one."],
+  ["Mantenha a densidade de texel igual em todo o modelo, ninguém gosta de um braço borrado.", "Keep texel density even across the model, nobody likes a blurry arm."],
+  ["Teste no celular de verdade logo no começo. O emulador não sente o calor do aparelho.", "Test on a real phone early. The emulator doesn't feel the device heat up."],
+  ["Nomeie tudo desde o início: SM_ para malhas, M_ para materiais, T_ para texturas.", "Name everything from day one: SM_ for meshes, M_ for materials, T_ for textures."],
+  ["Para avatares falantes: 52 blend shapes ARKit + 15 visemas = rosto pronto para captura e lip sync.", "For talking avatars: 52 ARKit blend shapes + 15 visemes = face ready for capture and lip sync."],
+  ["Até 4 influências de osso por vértice: é o que celular e navegador aguentam.", "Up to 4 bone influences per vertex: that's what phones and browsers can handle."],
+  ["Na web, exporte também em GLB com compressão Draco e texturas KTX2.", "For the web, also export a GLB with Draco compression and KTX2 textures."]
+];
+
+// ================================================================ Configuração
+const DEFAULTS = {
+  mobile:{maxTris:15000,maxMaterials:2,maxTextures:4,maxRes:1024,maxMB:10,maxBones:75,maxInf:4},
+  web:{maxTris:50000,maxMaterials:4,maxTextures:8,maxRes:2048,maxMB:25,maxBones:150,maxInf:4},
+  texRegex:"^T_[A-Za-z0-9]+(_[A-Za-z0-9]+)*_(BaseColor|Normal|ORM|Roughness|Metallic|AO|Emissive|Opacity|Height|Mask)$",
+  meshRegex:"^SM_[A-Za-z0-9_]+$",
+  includeLoose:false
+};
+const LIMITS = () => [
+  ["maxTris", L("Triângulos (máx.)","Triangles (max)")], ["maxMaterials", L("Materiais (máx.)","Materials (max)")],
+  ["maxTextures", L("Texturas (máx.)","Textures (max)")], ["maxRes", L("Resolução máx. (px)","Max resolution (px)")],
+  ["maxMB", L("Tamanho do FBX (MB)","FBX size (MB)")], ["maxBones", L("Ossos (máx.)","Bones (max)")],
+  ["maxInf", L("Influências por vértice (máx.)","Influences per vertex (max)")]
+];
+let cfg = loadCfg();
+function loadCfg(){
+  try{ const s = JSON.parse(localStorage.getItem("validadorFbxCfg")); if(s) return {...DEFAULTS,...s,mobile:{...DEFAULTS.mobile,...s.mobile},web:{...DEFAULTS.web,...s.web}}; }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULTS));
+}
+function saveCfg(){ try{ localStorage.setItem("validadorFbxCfg", JSON.stringify(cfg)); }catch(e){} }
+
+const ARKIT = ["eyeBlinkLeft","eyeLookDownLeft","eyeLookInLeft","eyeLookOutLeft","eyeLookUpLeft","eyeSquintLeft","eyeWideLeft",
+  "eyeBlinkRight","eyeLookDownRight","eyeLookInRight","eyeLookOutRight","eyeLookUpRight","eyeSquintRight","eyeWideRight",
+  "jawForward","jawLeft","jawRight","jawOpen","mouthClose","mouthFunnel","mouthPucker","mouthLeft","mouthRight",
+  "mouthSmileLeft","mouthSmileRight","mouthFrownLeft","mouthFrownRight","mouthDimpleLeft","mouthDimpleRight",
+  "mouthStretchLeft","mouthStretchRight","mouthRollLower","mouthRollUpper","mouthShrugLower","mouthShrugUpper",
+  "mouthPressLeft","mouthPressRight","mouthLowerDownLeft","mouthLowerDownRight","mouthUpperUpLeft","mouthUpperUpRight",
+  "browDownLeft","browDownRight","browInnerUp","browOuterUpLeft","browOuterUpRight","cheekPuff","cheekSquintLeft","cheekSquintRight",
+  "noseSneerLeft","noseSneerRight","tongueOut"];
+const VISEMES = [["sil",["sil"]],["PP",["pp"]],["FF",["ff"]],["TH",["th"]],["DD",["dd"]],["kk",["kk"]],["CH",["ch"]],["SS",["ss"]],
+  ["nn",["nn"]],["RR",["rr"]],["aa",["aa"]],["E",["e"]],["I",["i","ih"]],["O",["o","oh"]],["U",["u","ou"]]];
+
+const IMG_EXT = new Set(["png","jpg","jpeg","tga","tif","tiff","psd","dds","bmp","gif","webp","ktx2","ktx","exr"]);
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => Number(n).toLocaleString(EN_ON() ? "en-US" : "pt-BR");
+const mb = b => (b/1048576).toLocaleString(EN_ON() ? "en-US" : "pt-BR",{maximumFractionDigits:2}) + " MB";
+const baseName = p => String(p||"").split(/[\\/]/).pop();
+const stem = p => baseName(p).replace(/\.[^.]+$/,"");
+const isPOT = n => n > 0 && (n & (n-1)) === 0;
+const normName = s => String(s).toLowerCase().replace(/[^a-z0-9]/g,"");
+
+const state = { fbxList:[], fbx:null, tex:new Map(), result:null, val:null, tipo:"auto", say:null, tip:0 };
+
+// ================================================================ Parser FBX binário
+async function inflate(u8){
+  const stream = new Blob([u8]).stream().pipeThrough(new DecompressionStream("deflate"));
+  return await new Response(stream).arrayBuffer();
+}
+function parseBinary(buf){
+  const dv = new DataView(buf), u8 = new Uint8Array(buf), td = new TextDecoder("utf-8");
+  const version = dv.getUint32(23, true), big = version >= 7500;
+  let pos = 27;
+  function readProp(){
+    const t = String.fromCharCode(u8[pos++]); let v, len;
+    switch(t){
+      case "Y": v = dv.getInt16(pos,true); pos += 2; break;
+      case "C": v = !!u8[pos]; pos += 1; break;
+      case "I": v = dv.getInt32(pos,true); pos += 4; break;
+      case "F": v = dv.getFloat32(pos,true); pos += 4; break;
+      case "D": v = dv.getFloat64(pos,true); pos += 8; break;
+      case "L": v = dv.getBigInt64(pos,true); pos += 8; break;
+      case "S": case "R":
+        len = dv.getUint32(pos,true); pos += 4;
+        v = t === "S" ? td.decode(u8.subarray(pos,pos+len)) : u8.slice(pos,pos+len); pos += len; break;
+      case "f": case "d": case "l": case "i": case "b": {
+        const n = dv.getUint32(pos,true), enc = dv.getUint32(pos+4,true), clen = dv.getUint32(pos+8,true); pos += 12;
+        v = {bin:true, t, n, enc, data:u8.slice(pos,pos+clen)}; pos += clen; break; }
+      default: throw new Error(L("Tipo de propriedade FBX desconhecido: ","Unknown FBX property type: ") + t);
+    }
+    return v;
+  }
+  function readNode(){
+    let end, np;
+    if(big){ end = Number(dv.getBigUint64(pos,true)); np = Number(dv.getBigUint64(pos+8,true)); pos += 24; }
+    else { end = dv.getUint32(pos,true); np = dv.getUint32(pos+4,true); pos += 12; }
+    const nameLen = u8[pos++];
+    if(end === 0) return null;
+    const name = td.decode(u8.subarray(pos,pos+nameLen)); pos += nameLen;
+    const props = []; for(let i=0;i<np;i++) props.push(readProp());
+    const children = [];
+    while(pos < end){ const c = readNode(); if(c) children.push(c); else break; }
+    pos = end;
+    return {name, props, children};
+  }
+  const nodes = [];
+  while(pos < u8.length - 13){ const n = readNode(); if(!n) break; nodes.push(n); }
+  return {nodes, version};
+}
+
+// ================================================================ Parser FBX ASCII
+function parseAscii(text){
+  let i = 0; const Ln = text.length;
+  function ws(){
+    while(i < Ln){
+      const c = text.charCodeAt(i);
+      if(c === 59){ while(i < Ln && text.charCodeAt(i) !== 10) i++; }
+      else if(c === 32 || c === 9 || c === 13 || c === 10) i++;
+      else break;
+    }
+  }
+  function readValue(){
+    const c = text[i];
+    if(c === '"'){ const j = text.indexOf('"', i+1); const s = text.slice(i+1, j < 0 ? Ln : j); i = j < 0 ? Ln : j+1; return s; }
+    if(c === "*"){ i++; const st = i; while(i < Ln && text.charCodeAt(i) >= 48 && text.charCodeAt(i) <= 57) i++; return {star:+text.slice(st,i)}; }
+    const st = i;
+    while(i < Ln){ const ch = text.charCodeAt(i); if(ch===44||ch===123||ch===125||ch===10||ch===13||ch===32||ch===9||ch===59) break; i++; }
+    const raw = text.slice(st, i);
+    if(raw.length > 15 && /^-?\d+$/.test(raw)) return raw;
+    const num = +raw;
+    return raw !== "" && !isNaN(num) ? num : raw;
+  }
+  function block(){
+    const nodes = [];
+    while(true){
+      ws();
+      if(i >= Ln) break;
+      if(text[i] === "}"){ i++; break; }
+      const st = i;
+      while(i < Ln && text[i] !== ":" && text[i] !== "\n" && text[i] !== "}") i++;
+      if(text[i] !== ":"){ if(text[i] !== "}") i++; continue; }
+      const node = {name:text.slice(st,i).trim(), props:[], children:[]}; i++;
+      while(i < Ln){
+        const c = text.charCodeAt(i);
+        if(c===32||c===9||c===13){ i++; continue; }
+        if(c===44){ i++; ws(); continue; }
+        if(c===59){ while(i < Ln && text.charCodeAt(i) !== 10) i++; continue; }
+        if(c===10||c===125) break;
+        if(c===123){ i++; node.children = block(); break; }
+        const before = i; node.props.push(readValue()); if(i === before) i++;
+      }
+      if(node.props.length === 1 && node.props[0] && node.props[0].star !== undefined){
+        const a = node.children.find(ch => ch.name === "a");
+        node.props = [a ? a.props : []];
+        node.children = node.children.filter(ch => ch.name !== "a");
+      }
+      nodes.push(node);
+    }
+    return nodes;
+  }
+  return block();
+}
+
+// ================================================================ Helpers de árvore
+const child = (n, name) => n && n.children.find(c => c.name === name);
+const kids = (n, name) => n ? n.children.filter(c => c.name === name) : [];
+const key = v => typeof v === "bigint" ? v.toString() : String(v);
+function cleanName(s){
+  s = String(s ?? "");
+  if(s.includes("\u0000\u0001")) return s.split("\u0000\u0001")[0];
+  if(s.includes("::")) return s.slice(s.indexOf("::")+2);
+  return s;
+}
+async function decodeArr(a){
+  if(a.cache) return a.cache;
+  const buf = a.enc === 1 ? await inflate(a.data) : a.data.buffer;
+  let out;
+  switch(a.t){
+    case "f": out = new Float32Array(buf,0,a.n); break;
+    case "d": out = new Float64Array(buf,0,a.n); break;
+    case "i": out = new Int32Array(buf,0,a.n); break;
+    case "l": out = Array.from(new BigInt64Array(buf,0,a.n), Number); break;
+    default:  out = new Uint8Array(buf,0,a.n);
+  }
+  return a.cache = out;
+}
+async function arr(n){
+  if(!n) return [];
+  const p = n.props;
+  if(p.length === 1 && p[0] && p[0].bin) return decodeArr(p[0]);
+  if(p.length === 1 && Array.isArray(p[0])) return p[0];
+  return p.filter(v => typeof v === "number");
+}
+function arrLen(n){
+  if(!n) return 0;
+  const p = n.props;
+  if(p.length === 1 && p[0] && p[0].bin) return p[0].n;
+  if(p.length === 1 && Array.isArray(p[0])) return p[0].length;
+  return p.filter(v => typeof v === "number").length;
+}
+const str = n => n && typeof n.props[0] === "string" ? n.props[0] : "";
+
+// ================================================================ Tamanho de imagens (só o cabeçalho)
+const be16=(u,o)=>(u[o]<<8)|u[o+1], be32=(u,o)=>((u[o]<<24)>>>0)+(u[o+1]<<16)+(u[o+2]<<8)+u[o+3];
+const le16=(u,o)=>u[o]|(u[o+1]<<8), le32=(u,o)=>(u[o]|(u[o+1]<<8)|(u[o+2]<<16)|(u[o+3]<<24))>>>0;
+const sig=(u,o,s)=>[...s].every((ch,k)=>u[o+k]===ch.charCodeAt(0));
+function imageHeader(u, ext){
+  if(!u || u.length < 30) return null;
+  if(u[0]===0x89 && sig(u,1,"PNG")) return {w:be32(u,16), h:be32(u,20), fmt:"PNG"};
+  if(u[0]===0xFF && u[1]===0xD8){
+    let o = 2;
+    while(o + 9 < u.length){
+      if(u[o] !== 0xFF){ o++; continue; }
+      const m = u[o+1];
+      if(m === 0xFF){ o++; continue; }
+      if(m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) return {h:be16(u,o+5), w:be16(u,o+7), fmt:"JPEG"};
+      if(m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)){ o += 2; continue; }
+      o += 2 + be16(u,o+2);
+    }
+    return null;
+  }
+  if(sig(u,0,"DDS ")) return {h:le32(u,12), w:le32(u,16), fmt:"DDS"};
+  if(sig(u,0,"8BPS")) return {h:be32(u,14), w:be32(u,18), fmt:"PSD"};
+  if(sig(u,0,"BM")) return {w:Math.abs(le32(u,18)|0), h:Math.abs(le32(u,22)|0), fmt:"BMP"};
+  if(sig(u,0,"GIF8")) return {w:le16(u,6), h:le16(u,8), fmt:"GIF"};
+  if(sig(u,1,"KTX 20")) return {w:le32(u,20), h:le32(u,24), fmt:"KTX2"};
+  if(sig(u,1,"KTX 11")) return {w:le32(u,36), h:le32(u,40), fmt:"KTX"};
+  if(sig(u,0,"RIFF") && sig(u,8,"WEBP")){
+    if(sig(u,12,"VP8X")) return {w:1+(u[24]|(u[25]<<8)|(u[26]<<16)), h:1+(u[27]|(u[28]<<8)|(u[29]<<16)), fmt:"WEBP"};
+    if(sig(u,12,"VP8 ")) return {w:le16(u,26)&0x3fff, h:le16(u,28)&0x3fff, fmt:"WEBP"};
+    if(sig(u,12,"VP8L")) return {w:1+(((u[22]&0x3F)<<8)|u[21]), h:1+(((u[24]&0xF)<<10)|(u[23]<<2)|((u[22]&0xC0)>>6)), fmt:"WEBP"};
+  }
+  if(u[0]===0x76 && u[1]===0x2f && u[2]===0x31 && u[3]===0x01){
+    let o = 8; const td = new TextDecoder();
+    while(o < u.length - 4){
+      let e = u.indexOf(0, o); const name = td.decode(u.subarray(o,e)); if(!name) break; o = e + 1;
+      e = u.indexOf(0, o); o = e + 1; const size = le32(u,o); o += 4;
+      if(name === "dataWindow"){ const x0=le32(u,o)|0,y0=le32(u,o+4)|0,x1=le32(u,o+8)|0,y1=le32(u,o+12)|0; return {w:x1-x0+1, h:y1-y0+1, fmt:"EXR"}; }
+      o += size;
+    }
+    return null;
+  }
+  if(sig(u,0,"II*\u0000") || sig(u,0,"MM\u0000*")) return tiffSize(u);
+  if(ext === "tga") return {w:le16(u,12), h:le16(u,14), fmt:"TGA"};
+  return null;
+}
+function tiffSize(u){
+  const le = u[0] === 0x49, r16 = o => le ? le16(u,o) : be16(u,o), r32 = o => le ? le32(u,o) : be32(u,o);
+  const ifd = r32(4); if(ifd + 2 > u.length) return null;
+  const n = r16(ifd); let w = 0, h = 0;
+  for(let k=0;k<n;k++){
+    const o = ifd + 2 + k*12; if(o + 12 > u.length) break;
+    const tag = r16(o), type = r16(o+2), val = type === 3 ? r16(o+8) : r32(o+8);
+    if(tag === 256) w = val; if(tag === 257) h = val;
+  }
+  return w && h ? {w, h, fmt:"TIFF"} : null;
+}
+async function imageInfo(bytes, ext){
+  const info = imageHeader(bytes, ext);
+  if(info && info.w > 0 && info.h > 0) return info;
+  try{ const bmp = await createImageBitmap(new Blob([bytes])); const r = {w:bmp.width, h:bmp.height, fmt:ext.toUpperCase()}; bmp.close(); return r; }
+  catch(e){ return null; }
+}
+async function imageInfoFromFile(file){
+  const ext = file.name.split(".").pop().toLowerCase();
+  const head = new Uint8Array(await file.slice(0, 1024*1024).arrayBuffer());
+  const info = imageHeader(head, ext);
+  if(info && info.w > 0 && info.h > 0) return info;
+  return imageInfo(new Uint8Array(await file.arrayBuffer()), ext);
+}
+
+// ================================================================ Tipo de mapa pelo nome
+const MAP_TESTS = [
+  ["ORM", /(^|[_\-. ])(orm|arm|rma|mro)$|occlusionroughnessmetal/],
+  ["Normal", /normal|(^|[_\-. ])(n|nrm|nor|nml)$/],
+  ["BaseColor", /basecolor|base_color|albedo|diffuse|(^|[_\-. ])(bc|d|col|color|diff|alb)$/],
+  ["Roughness", /roughness|(^|[_\-. ])(r|rough|rgh)$/],
+  ["Metallic", /metallic|metalness|(^|[_\-. ])(m|metal|mtl)$/],
+  ["AO", /ambientocclusion|occlusion|(^|[_\-. ])ao$/],
+  ["Emissive", /emissive|emission|(^|[_\-. ])(e|emit)$/],
+  ["Opacity", /opacity|alpha|transparen/],
+  ["Height", /height|displace|(^|[_\-. ])(h|disp)$/],
+  ["Mask", /mask/]
+];
+function mapType(file, slots){
+  const s = stem(file).toLowerCase();
+  for(const [t, re] of MAP_TESTS) if(re.test(s)) return t;
+  for(const sl of slots||[]){
+    if(/diffuse|basecolor|albedo/i.test(sl)) return "BaseColor";
+    if(/normal|bump/i.test(sl)) return "Normal";
+    if(/emissive/i.test(sl)) return "Emissive";
+    if(/transpar|opacity/i.test(sl)) return "Opacity";
+  }
+  return "—";
+}
+
+// ================================================================ Análise
+async function analyze(){
+  const f = state.fbx; if(!f) return;
+  setStatus(L("Lendo ","Reading ") + f.name + "…");
+  const buf = await f.arrayBuffer(), u8 = new Uint8Array(buf);
+  const isBin = new TextDecoder().decode(u8.subarray(0,18)) === "Kaydara FBX Binary";
+  let nodes, version, format;
+  if(isBin){ ({nodes, version} = parseBinary(buf)); format = "bin"; }
+  else{
+    const text = new TextDecoder("utf-8").decode(u8);
+    if(!/FBXHeaderExtension|Objects:/.test(text)) throw new Error(L("Este arquivo não parece ser um FBX válido.","This file doesn't look like a valid FBX."));
+    nodes = parseAscii(text); format = "ascii";
+    const v = child(child({children:nodes},"FBXHeaderExtension"),"FBXVersion"); version = v ? v.props[0] : "?";
+  }
+  const root = {name:"", props:[], children:nodes};
+
+  const objs = new Map();
+  for(const n of child(root,"Objects")?.children || []){
+    const p = n.props; let id, nm, sub;
+    if(typeof p[0] === "string" && p[0].includes("::")){ id = p[0]; nm = p[0]; sub = p[1]; }
+    else { id = p[0]; nm = p[1]; sub = p[2]; }
+    if(id === undefined) continue;
+    objs.set(key(id), {key:key(id), cls:n.name, name:cleanName(nm), sub:String(sub ?? ""), node:n});
+  }
+  const up = new Map(), down = new Map();
+  const push = (m,k,v) => { if(!m.has(k)) m.set(k,[]); m.get(k).push(v); };
+  for(const c of child(root,"Connections")?.children || []){
+    if(c.name !== "C" && c.name !== "Connect") continue;
+    const [, a, b, prop] = c.props; const ka = key(a), kb = key(b);
+    push(up, ka, {k:kb, prop}); push(down, kb, {k:ka, prop});
+  }
+  const parentsOf = (k, cls) => (up.get(k)||[]).map(e => ({...objs.get(e.k), prop:e.prop})).filter(o => o.key && (!cls || o.cls === cls));
+  const childrenOf = (k, cls) => (down.get(k)||[]).map(e => ({...objs.get(e.k), prop:e.prop})).filter(o => o.key && (!cls || o.cls === cls));
+  const all = [...objs.values()];
+
+  // ---- malhas
+  const meshes = [];
+  const geos = all.filter(o => (o.cls === "Geometry" && o.sub === "Mesh") || ((o.cls === "Geometry" || o.cls === "Model") && child(o.node,"Vertices") && child(o.node,"PolygonVertexIndex")));
+  for(const g of geos){
+    const pvi = await arr(child(g.node,"PolygonVertexIndex"));
+    const verts = Math.round(arrLen(child(g.node,"Vertices")) / 3);
+    let polys=0, tris=0, quads=0, triF=0, ngons=0, n=0, start=0;
+    const edges = pvi.length < 4e6 ? new Map() : null;
+    const vi = x => x < 0 ? ~x : x;
+    for(let k=0;k<pvi.length;k++){
+      n++;
+      if(pvi[k] < 0){
+        polys++; if(n>2) tris += n-2; if(n===3) triF++; else if(n===4) quads++; else if(n>4) ngons++;
+        if(edges) for(let j=start;j<=k;j++){
+          const a = vi(pvi[j]), b = vi(pvi[j === k ? start : j+1]);
+          const ek = a < b ? a*verts + b : b*verts + a;
+          edges.set(ek, (edges.get(ek)||0) + 1);
+        }
+        n = 0; start = k+1;
+      }
+    }
+    let open = 0; if(edges) for(const c of edges.values()) if(c === 1) open++;
+    const uvSets = kids(g.node,"LayerElementUV").filter(u => arrLen(child(u,"UV")) > 0).length;
+    const models = g.cls === "Model" ? [g] : parentsOf(g.key,"Model");
+    const mats = new Set(); models.forEach(m => childrenOf(m.key,"Material").forEach(x => mats.add(x.name)));
+    meshes.push({key:g.key, name: models[0]?.name || g.name, polys, tris, quads, triF, ngons, verts, open: edges ? open : null, uvSets, inst: Math.max(1, models.length), mats:[...mats]});
+  }
+
+  // ---- materiais
+  const texOfMat = new Map();
+  const materials = all.filter(o => o.cls === "Material").map(m => {
+    const list = [];
+    for(const c of childrenOf(m.key)){
+      if(c.cls === "Texture") list.push({key:c.key, slot:c.prop||""});
+      if(c.cls === "LayeredTexture") childrenOf(c.key,"Texture").forEach(t => list.push({key:t.key, slot:c.prop||""}));
+    }
+    list.forEach(t => { if(!texOfMat.has(t.key)) texOfMat.set(t.key,[]); texOfMat.get(t.key).push({mat:m.name, slot:t.slot}); });
+    return {name:m.name, users:parentsOf(m.key,"Model").length};
+  });
+
+  // ---- texturas
+  const texMap = new Map();
+  for(const t of all.filter(o => o.cls === "Texture")){
+    const vids = childrenOf(t.key,"Video");
+    let file = str(child(t.node,"RelativeFilename")) || str(child(t.node,"FileName"));
+    for(const v of vids) if(!file) file = str(child(v.node,"RelativeFilename")) || str(child(v.node,"FileName"));
+    const b = baseName(file) || t.name, id = b.toLowerCase();
+    let content = null;
+    for(const v of vids){
+      const c = child(v.node,"Content"); if(!c) continue;
+      const raw = c.props.find(x => x instanceof Uint8Array && x.length);
+      if(raw){ content = raw; break; }
+      const b64 = c.props.filter(x => typeof x === "string").join("");
+      if(b64.length > 16){ try{ content = Uint8Array.from(atob(b64), ch => ch.charCodeAt(0)); break; }catch(e){} }
+    }
+    if(!texMap.has(id)) texMap.set(id, {file:b, slots:new Set(), mats:new Set(), content:null, linked:true});
+    const e = texMap.get(id);
+    if(content && !e.content) e.content = content;
+    (texOfMat.get(t.key)||[]).forEach(x => { e.mats.add(x.mat); if(x.slot) e.slots.add(x.slot); });
+  }
+  for(const [id, file] of state.tex) if(!texMap.has(id)) texMap.set(id, {file:file.name, slots:new Set(), mats:new Set(), content:null, linked:false});
+  const textures = [];
+  for(const [id, e] of texMap){
+    const ext = e.file.split(".").pop().toLowerCase(), ext2 = state.tex.get(id);
+    let info = null, source, bytes = 0;
+    if(ext2){ setStatus(L("Lendo textura ","Reading texture ") + ext2.name + "…"); info = await imageInfoFromFile(ext2); source = e.linked ? "ext" : "loose"; bytes = ext2.size; }
+    else if(e.content){ info = await imageInfo(e.content, ext); source = "emb"; bytes = e.content.length; }
+    else source = "missing";
+    textures.push({file:e.file, linked:e.linked, slots:[...e.slots], mats:[...e.mats], w:info?.w||0, h:info?.h||0, fmtImg:info?.fmt||"", source, bytes, map:mapType(e.file,[...e.slots])});
+  }
+  textures.sort((a,b) => (b.linked - a.linked) || a.file.localeCompare(b.file));
+
+  // ---- rig (esqueleto + skin)
+  const bones = all.filter(o => o.cls === "Model" && (o.sub === "LimbNode" || o.sub === "Root"));
+  const boneKeys = new Set(bones.map(b => b.key));
+  const roots = bones.filter(b => !parentsOf(b.key,"Model").some(p => boneKeys.has(p.key)));
+  let maxInf = 0, skinned = 0, unweighted = 0;
+  for(const s of all.filter(o => o.cls === "Deformer" && o.sub === "Skin")){
+    const g = parentsOf(s.key,"Geometry")[0]; if(!g) continue; skinned++;
+    const nv = Math.round(arrLen(child(g.node,"Vertices")) / 3);
+    const cnt = new Uint16Array(nv);
+    for(const c of childrenOf(s.key,"Deformer")){
+      const idx = await arr(child(c.node,"Indexes")), w = await arr(child(c.node,"Weights"));
+      for(let k=0;k<idx.length;k++){ if(w.length && !(w[k] > 0)) continue; if(idx[k] < nv) cnt[idx[k]]++; }
+    }
+    for(const x of cnt){ if(x > maxInf) maxInf = x; if(x === 0) unweighted++; }
+  }
+  const bn = bones.map(b => b.name.toLowerCase());
+  const has = re => bn.some(n => re.test(n));
+  const humanoid = bones.length >= 10 && has(/hips|pelvis/) && has(/spine/) && has(/head/) && has(/arm|clavicle|shoulder/) && has(/leg|thigh|knee|foot/);
+  const mixamo = bn.some(n => n.startsWith("mixamorig"));
+  const bindPose = all.some(o => o.cls === "Pose" && /bindpose/i.test(o.sub));
+
+  // ---- blend shapes, ARKit e visemas
+  const shapes = [...new Set(all.filter(o => o.cls === "Deformer" && o.sub === "BlendShapeChannel").map(o => o.name.split(".").pop()))];
+  const shapeSet = new Set(shapes.map(normName));
+  const arkitFound = ARKIT.filter(n => shapeSet.has(normName(n)));
+  const visTokens = new Set(shapes.map(s => { const m = s.match(/^(?:viseme|vrc\.v|v)[_.\- ]?(.+)$/i); return m ? m[1].toLowerCase() : null; }).filter(Boolean));
+  const visFound = VISEMES.filter(([, al]) => al.some(a => visTokens.has(a))).map(([n]) => n);
+
+  state.result = {
+    file:f.name, size:f.size, format, version, meshes, materials, textures,
+    rig:{bones:bones.length, roots:roots.map(r => r.name), skinned, maxInf, unweighted, humanoid, mixamo, bindPose},
+    face:{shapes, arkitFound, visFound},
+    anims: all.filter(o => o.cls === "AnimationStack").map(o => o.name),
+    totals:{
+      meshes: meshes.length,
+      polys: meshes.reduce((s,m) => s + m.polys*m.inst, 0),
+      tris: meshes.reduce((s,m) => s + m.tris*m.inst, 0),
+      verts: meshes.reduce((s,m) => s + m.verts*m.inst, 0),
+      open: meshes.reduce((s,m) => s + (m.open||0), 0)
+    }
+  };
+  render();
+  setStatus(L("Análise concluída: ","Analysis complete: ") + f.name);
+  state.glbBlob = null; showModel();   // mostra o próprio modelo (em GLB) na janela do professor
+  const r = state.result;
+  say(() => L(`Recebi o ${r.file}: ${fmt(r.totals.tris)} triângulos, ${r.materials.length} material(is), ${texturesInScope(r).length} textura(s)${r.rig.bones ? ` e ${r.rig.bones} ossos` : ""}. Clique em "Validar requisitos" que eu corrijo a prova!`,
+                `Got ${r.file}: ${fmt(r.totals.tris)} triangles, ${r.materials.length} material(s), ${texturesInScope(r).length} texture(s)${r.rig.bones ? ` and ${r.rig.bones} bones` : ""}. Hit "Validate" and I'll grade the test!`));
+  if(state.val) runValidation(false);
+}
+function texturesInScope(r){ return r.textures.filter(t => t.linked || cfg.includeLoose); }
+
+// ================================================================ Renderização da análise
+function render(){
+  const r = state.result; if(!r) return;
+  $("#out").classList.remove("hide");
+  const yr = v => v >= 7700 ? "2019+" : v >= 7500 ? "2016–2018" : v >= 7400 ? "2014/2015" : v >= 7300 ? "2013" : "";
+  $("#fileInfo").innerHTML =
+    `<span>${L("Arquivo","File")} <b>${esc(r.file)}</b></span><span>${L("Formato","Format")} <b>${r.format === "bin" ? L("Binário","Binary") : "ASCII"}</b></span>` +
+    `<span>${L("Versão","Version")} <b>FBX ${esc(r.version)}${yr(+r.version) ? " (" + yr(+r.version) + ")" : ""}</b></span><span>${L("Tamanho","Size")} <b>${mb(r.size)}</b></span>` +
+    (r.anims.length ? `<span>${L("Animações","Animations")} <b>${r.anims.length}</b></span>` : "");
+
+  const used = texturesInScope(r), maxRes = used.reduce((m,t) => Math.max(m,t.w,t.h), 0);
+  $("#stats").innerHTML = [
+    [L("Triângulos","Triangles"), fmt(r.totals.tris), L("poly count do jogo","in-game poly count"), true],
+    [L("Polígonos","Polygons"), fmt(r.totals.polys), L("faces como modeladas","faces as modeled")],
+    [L("Vértices","Vertices"), fmt(r.totals.verts), ""],
+    [L("Malhas","Meshes"), fmt(r.totals.meshes), r.totals.open ? L(`${fmt(r.totals.open)} bordas abertas`,`${fmt(r.totals.open)} open edges`) : L("malha fechada","closed mesh")],
+    [L("Materiais","Materials"), fmt(r.materials.length), L("≈ draw calls","≈ draw calls")],
+    [L("Texturas","Textures"), fmt(used.length), maxRes ? L("maior: ","largest: ") + maxRes + " px" : ""],
+    [L("Ossos","Bones"), fmt(r.rig.bones), r.rig.bones ? (r.rig.humanoid ? L("rig humanoide","humanoid rig") : L("rig genérico","generic rig")) : L("sem rig","no rig"), r.rig.bones > 0],
+    [L("Blend shapes","Blend shapes"), fmt(r.face.shapes.length), `ARKit ${r.face.arkitFound.length}/52 · ${L("visemas","visemes")} ${r.face.visFound.length}/15`, r.face.shapes.length > 0]
+  ].map(([k,v,s,hl]) => `<div class="stat${hl?" hl":""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+
+  $("#tMeshes").innerHTML = r.meshes.length ? `<table><thead><tr><th>${L("Malha","Mesh")}</th><th class="n">${L("Triângulos","Triangles")}</th><th class="n">${L("Polígonos","Polygons")}</th><th class="n">Quads</th><th class="n">N-gons</th><th class="n">${L("Vértices","Vertices")}</th><th class="n">${L("Bordas abertas","Open edges")}</th><th>UV</th><th>${L("Materiais","Materials")}</th></tr></thead><tbody>` +
+    r.meshes.map(m => `<tr><td>${esc(m.name)}${m.inst>1?` <span class="tag">×${m.inst}</span>`:""}</td><td class="n">${fmt(m.tris)}</td><td class="n">${fmt(m.polys)}</td><td class="n">${fmt(m.quads)}</td><td class="n">${m.ngons ? `<span class="st warn">${fmt(m.ngons)}</span>` : 0}</td><td class="n">${fmt(m.verts)}</td><td class="n">${m.open === null ? "—" : m.open ? `<span class="st warn">${fmt(m.open)}</span>` : 0}</td><td>${m.uvSets ? `<span class="tag ok">${m.uvSets} ${m.uvSets>1?L("canais","sets"):L("canal","set")}</span>` : `<span class="tag fail">${L("sem UV","no UV")}</span>`}</td><td>${m.mats.map(x=>`<span class="tag">${esc(x)}</span>`).join("") || "—"}</td></tr>`).join("") + `</tbody></table>`
+    : `<div class="empty">${L("Nenhuma malha encontrada no arquivo.","No mesh found in the file.")}</div>`;
+
+  $("#tMats").innerHTML = r.materials.length ? `<table><thead><tr><th>#</th><th>${L("Material","Material")}</th><th>${L("Texturas ligadas","Linked textures")}</th><th class="n">${L("Usado por","Used by")}</th></tr></thead><tbody>` +
+    r.materials.map((m,i) => {
+      const files = r.textures.filter(x => x.mats.includes(m.name));
+      return `<tr><td class="mono">${String(i+1).padStart(2,"0")}</td><td>${esc(m.name)}</td><td>${files.map(x => `<span class="tag y">${esc(x.file)}${x.slots.length?` · ${esc(x.slots.join(", "))}`:""}</span>`).join("") || `<span class="hint">${L("nenhuma","none")}</span>`}</td><td class="n">${m.users} ${L(m.users===1?"malha":"malhas", m.users===1?"mesh":"meshes")}</td></tr>`;
+    }).join("") + `</tbody></table>`
+    : `<div class="empty">${L("Nenhum material encontrado.","No material found.")}</div>`;
+
+  const src = s => ({missing:`<span class="tag fail">${L("não encontrada","missing")}</span>`, loose:`<span class="tag warn">${L("solta (fora do FBX)","loose (not in FBX)")}</span>`, emb:`<span class="tag ok">${L("embutida","embedded")}</span>`, ext:`<span class="tag ok">${L("externa","external")}</span>`})[s];
+  $("#tTex").innerHTML = r.textures.length ? `<table><thead><tr><th>${L("Arquivo","File")}</th><th>${L("Mapa","Map")}</th><th>${L("Slot no FBX","FBX slot")}</th><th class="n">${L("Resolução","Resolution")}</th><th>${L("Pot. de 2","Power of 2")}</th><th>${L("Formato","Format")}</th><th>${L("Origem","Source")}</th><th class="n">${L("Tamanho","Size")}</th></tr></thead><tbody>` +
+    r.textures.map(t => `<tr><td class="mono">${esc(t.file)}${t.mats.length?`<div class="hint">${esc(t.mats.join(", "))}</div>`:""}</td><td>${t.map}</td><td>${esc(t.slots.join(", ")) || "—"}</td>` +
+      `<td class="n">${t.w ? t.w + " × " + t.h : "?"}</td><td>${t.w ? (isPOT(t.w)&&isPOT(t.h) ? `<span class="tag ok">${L("sim","yes")}</span>` : `<span class="tag fail">${L("não","no")}</span>`) : "—"}</td>` +
+      `<td>${t.fmtImg || "—"}</td><td>${src(t.source)}</td><td class="n">${t.bytes ? mb(t.bytes) : "—"}</td></tr>`).join("") + `</tbody></table>`
+    : `<div class="empty">${L("Nenhuma textura ligada ao FBX. Exporte com as texturas conectadas ao material (ou Embed Media), ou arraste as texturas junto e ative \"incluir texturas soltas\" nos requisitos.","No texture is linked to the FBX. Export with textures connected to the material (or Embed Media), or drop the textures too and enable \"include loose textures\" in the requirements.")}</div>`;
+
+  // rig e rosto
+  const rg = r.rig, fc = r.face, yes = L("sim","yes"), no = L("não","no");
+  const arkMiss = ARKIT.filter(n => !fc.arkitFound.includes(n));
+  const visMiss = VISEMES.map(v => v[0]).filter(n => !fc.visFound.includes(n));
+  const chipList = (found, miss) => found.map(n => `<span class="tag ok">${n}</span>`).join("") + miss.map(n => `<span class="tag fail">${n}</span>`).join("");
+  $("#rig").innerHTML =
+    `<div class="col"><span class="eyebrow">${L("Esqueleto","Skeleton")}</span><h4>${L("Rig","Rig")}</h4><div class="big">${rg.bones} <small>${L("ossos","bones")}</small></div>
+      <dl><dt>${L("Malhas com skin","Skinned meshes")}</dt><dd>${rg.skinned}</dd><dt>${L("Máx. influências/vértice","Max influences/vertex")}</dt><dd>${rg.skinned ? rg.maxInf : "—"}</dd>
+      <dt>${L("Vértices sem peso","Unweighted vertices")}</dt><dd>${rg.skinned ? fmt(rg.unweighted) : "—"}</dd><dt>${L("Humanoide","Humanoid")}</dt><dd>${rg.humanoid ? yes : no}${rg.mixamo ? " · Mixamo" : ""}</dd>
+      <dt>Bind pose</dt><dd>${rg.bindPose ? yes : no}</dd><dt>${L("Raiz","Root")}</dt><dd>${esc(rg.roots.slice(0,2).join(", ") || "—")}</dd><dt>${L("Animações","Animations")}</dt><dd>${r.anims.length}</dd></dl></div>` +
+    `<div class="col"><span class="eyebrow">${L("Rosto · captura facial","Face · facial capture")}</span><h4>ARKit</h4><div class="big">${fc.arkitFound.length}<small>/52</small></div>
+      <div class="meter"><i style="width:${fc.arkitFound.length/52*100}%"></i></div>
+      ${fc.shapes.length ? `<div class="chips">${chipList(fc.arkitFound, arkMiss)}</div>` : `<p class="hint">${L("Nenhum blend shape no arquivo.","No blend shapes in the file.")}</p>`}</div>` +
+    `<div class="col"><span class="eyebrow">${L("Boca · lip sync","Mouth · lip sync")}</span><h4>${L("Visemas","Visemes")}</h4><div class="big">${fc.visFound.length}<small>/15</small></div>
+      <div class="meter"><i style="width:${fc.visFound.length/15*100}%"></i></div>
+      ${fc.shapes.length ? `<div class="chips">${chipList(fc.visFound.map(v=>"viseme_"+v), visMiss.map(v=>"viseme_"+v))}</div>` : `<p class="hint">${L("Padrão Oculus/Meta: viseme_sil, viseme_PP, viseme_FF…","Oculus/Meta standard: viseme_sil, viseme_PP, viseme_FF…")}</p>`}
+      ${fc.shapes.length > fc.arkitFound.length + fc.visFound.length ? `<p class="hint" style="margin-top:10px">${L("Outros blend shapes","Other blend shapes")}: ${fc.shapes.length - fc.arkitFound.length - fc.visFound.length}</p>` : ""}</div>`;
+
+  $("#valLead").textContent = L("Confere se o arquivo tem todos os requisitos para publicação Mobile e Web, e diz onde mais ele pode ser usado.","Checks whether the file meets every Mobile and Web publishing requirement, and where else it can be used.");
+  fillTipo();
+  renderStats();
+}
+
+// ================================================================ Tipo de asset
+function tipoReal(r){
+  if(state.tipo !== "auto") return state.tipo;
+  if(r.rig.bones && (r.face.arkitFound.length || r.face.visFound.length)) return "falante";
+  if(r.rig.bones) return "personagem";
+  return "prop";
+}
+const TIPO_NOME = t => ({prop:L("Prop / objeto estático","Prop / static object"), personagem:L("Personagem com rig","Rigged character"), falante:L("Avatar falante (rosto)","Talking avatar (face)")})[t];
+function fillTipo(){
+  const r = state.result;
+  const auto = r && state.tipo === "auto" ? ` (${TIPO_NOME(tipoReal(r))})` : "";
+  $("#selTipo").innerHTML = [["auto", L("Automático","Automatic") + auto],["prop",TIPO_NOME("prop")],["personagem",TIPO_NOME("personagem")],["falante",TIPO_NOME("falante")]]
+    .map(([v,t]) => `<option value="${v}" ${v===state.tipo?"selected":""}>${esc(t)}</option>`).join("");
+}
+
+// ================================================================ Validação
+function safeRe(s){ try{ return s ? new RegExp(s) : null; }catch(e){ return null; } }
+function checksFor(r, lim){
+  const out = [], tipo = tipoReal(r);
+  const add = (id, label, value, ok, sev, limit) => out.push({id, label, value, ok, sev, limit});
+  const tex = texturesInScope(r), known = tex.filter(t => t.w);
+  const texRe = safeRe(cfg.texRegex), meshRe = safeRe(cfg.meshRegex);
+
+  add("malha", L("Malha encontrada","Mesh found"), fmt(r.meshes.length), r.meshes.length > 0, "erro", "≥ 1");
+  add("tris", L("Triângulos (poly count)","Triangles (poly count)"), fmt(r.totals.tris), r.totals.tris > 0 && r.totals.tris <= lim.maxTris, "erro", "≤ " + fmt(lim.maxTris));
+  const noUv = r.meshes.filter(m => !m.uvSets);
+  add("uv", L("UVs em todas as malhas","UVs on every mesh"), noUv.length ? L("sem UV: ","no UV: ") + noUv.map(m=>m.name).join(", ") : "ok", r.meshes.length > 0 && !noUv.length, "erro", L("todas","all"));
+  const ng = r.meshes.reduce((s,m) => s + m.ngons, 0);
+  add("ngons", L("Sem n-gons (5+ lados)","No n-gons (5+ sides)"), fmt(ng), ng === 0, "aviso", "0");
+  const badMesh = r.meshes.filter(m => meshRe && !meshRe.test(m.name));
+  add("meshName", L("Nome das malhas","Mesh names"), badMesh.length ? badMesh.map(m=>m.name).join(", ") : "ok", !badMesh.length, "aviso", "SM_Nome");
+  add("mats", L("Materiais","Materials"), fmt(r.materials.length), r.materials.length >= 1 && r.materials.length <= lim.maxMaterials, "erro", "1 – " + lim.maxMaterials);
+  add("texCount", L("Quantidade de texturas","Texture count"), fmt(tex.length), tex.length >= 1 && tex.length <= lim.maxTextures, "erro", "1 – " + lim.maxTextures);
+  const missing = tex.filter(t => !t.w);
+  add("texFound", L("Texturas encontradas","Textures found"), missing.length ? L("faltando: ","missing: ") + missing.map(t=>t.file).join(", ") : (tex.length ? L("todas","all") : "—"), tex.length > 0 && !missing.length, "erro", L("todas","all"));
+  const maxRes = known.reduce((m,t) => Math.max(m,t.w,t.h), 0);
+  const big = known.filter(t => Math.max(t.w,t.h) > lim.maxRes);
+  add("res", L("Resolução das texturas","Texture resolution"), maxRes ? L("maior: ","largest: ") + maxRes + " px" : "—", known.length > 0 && !big.length, "erro", "≤ " + lim.maxRes + " px");
+  const npot = known.filter(t => !isPOT(t.w) || !isPOT(t.h));
+  add("pot", L("Potência de 2","Power of two"), npot.length ? npot.map(t => `${t.file} (${t.w}×${t.h})`).join(", ") : (known.length ? "ok" : "—"), known.length > 0 && !npot.length, "erro", "512 · 1024 · 2048");
+  const nsq = known.filter(t => t.w !== t.h);
+  add("square", L("Texturas quadradas","Square textures"), nsq.length ? nsq.map(t=>t.file).join(", ") : (known.length ? "ok" : "—"), !nsq.length, "aviso", L("L = A","W = H"));
+  const badName = tex.filter(t => texRe && !texRe.test(stem(t.file)));
+  add("texName", L("Nome das texturas","Texture names"), badName.length ? badName.map(t=>t.file).join(", ") : (tex.length ? "ok" : "—"), tex.length > 0 && !badName.length, "erro", "T_Nome_Mapa");
+  const maps = new Set(tex.map(t => t.map)), need = ["BaseColor","Normal"].filter(m => !maps.has(m));
+  add("maps", L("Mapas BaseColor + Normal","BaseColor + Normal maps"), [...maps].filter(m => m !== "—").join(", ") || L("nenhum","none"), !need.length, "erro", "BaseColor, Normal");
+  add("size", L("Tamanho do FBX","FBX size"), mb(r.size), r.size <= lim.maxMB*1048576, "erro", "≤ " + lim.maxMB + " MB");
+
+  // rig
+  const rg = r.rig, needRig = tipo !== "prop";
+  if(needRig || rg.bones){
+    add("rig", L("Rig com skin","Skinned rig"), rg.bones ? L(`${rg.bones} ossos, ${rg.skinned} malha(s) com skin`,`${rg.bones} bones, ${rg.skinned} skinned mesh(es)`) : L("sem esqueleto","no skeleton"), rg.bones > 0 && rg.skinned > 0, needRig ? "erro" : "aviso", L("ossos + skin","bones + skin"));
+    add("bones", L("Quantidade de ossos","Bone count"), fmt(rg.bones), rg.bones <= lim.maxBones, "erro", "≤ " + lim.maxBones);
+    add("inf", L("Influências por vértice","Influences per vertex"), rg.skinned ? String(rg.maxInf) : "—", !rg.skinned || rg.maxInf <= lim.maxInf, "erro", "≤ " + lim.maxInf);
+    add("weights", L("Vértices sem peso","Unweighted vertices"), rg.skinned ? fmt(rg.unweighted) : "—", !rg.skinned || rg.unweighted === 0, "aviso", "0");
+  }
+  // rosto
+  const needFace = tipo === "falante";
+  add("arkit", L("Blend shapes ARKit","ARKit blend shapes"), r.face.arkitFound.length + "/52", r.face.arkitFound.length === 52, needFace ? "erro" : "info", "52");
+  add("visemes", L("Visemas (lip sync)","Visemes (lip sync)"), r.face.visFound.length + "/15", r.face.visFound.length === 15, needFace ? "erro" : "info", "15");
+  return out;
+}
+const passes = list => !list.some(c => !c.ok && c.sev === "erro");
+
+function runValidation(talk = true){
+  const r = state.result; if(!r) return;
+  const mob = checksFor(r, cfg.mobile), web = checksFor(r, cfg.web);
+  state.val = {mob, web, okMob:passes(mob), okWeb:passes(web)};
+  const count = list => ({err:list.filter(c => !c.ok && c.sev === "erro").length, warn:list.filter(c => !c.ok && c.sev === "aviso").length});
+  const verdict = (name, ok, c) => `<div class="verdict ${ok?"ok":"fail"}"><div class="stamp">${ok ? L("Aprovado","Approved") : L("Reprovado","Rejected")}</div><div><div class="p">${name}</div><h4>${ok ? L("Possui todos os requisitos","Meets every requirement") : L("Ainda não possui todos os requisitos","Doesn't meet every requirement yet")}</h4><div class="d">${c.err} ${L("erro(s)","error(s)")} · ${c.warn} ${L("aviso(s)","warning(s)")}</div></div></div>`;
+  const cell = c => c.sev === "info" ? `<span class="st info">${c.ok ? "✔" : "—"} ${L("opcional","optional")}</span>`
+    : c.ok ? `<span class="st ok">✔ ok</span><div class="hint">${esc(c.limit)}</div>`
+    : `<span class="st ${c.sev==="erro"?"fail":"warn"}">${c.sev==="erro" ? "✖ " + L("erro","error") : "! " + L("aviso","warning")}</span><div class="hint">${esc(c.limit)}</div>`;
+  $("#valOut").innerHTML =
+    `<div class="verdicts">${verdict("Mobile", state.val.okMob, count(mob))}${verdict("Web", state.val.okWeb, count(web))}</div>` +
+    `<p class="hint" style="margin:18px 0 10px">${L("Tipo de asset considerado","Asset type used")}: <b>${TIPO_NOME(tipoReal(r))}</b></p>` +
+    `<div class="tbl"><table><thead><tr><th>${L("Requisito","Requirement")}</th><th>${L("Encontrado","Found")}</th><th>Mobile</th><th>Web</th></tr></thead><tbody>` +
+    mob.map((c,i) => `<tr><td>${esc(c.label)}</td><td class="mono">${esc(c.value)}</td><td>${cell(c)}</td><td>${cell(web[i])}</td></tr>`).join("") + `</tbody></table></div>`;
+  $("#btnReport").disabled = false;
+  renderStats();
+  renderUse(); renderLessons();
+  const nE = new Set([...mob, ...web].filter(c => !c.ok && c.sev === "erro").map(c => c.id)).size;
+  const ok = state.val;
+  say(() => ok.okMob && ok.okWeb ? L("Nota 10! Seu modelo está pronto para mobile e web. Veja abaixo onde mais ele pode brilhar.","Top marks! Your model is ready for mobile and web. See below where else it can shine.")
+    : ok.okWeb ? L(`Aprovado para a web, mas ainda não para mobile. Preparei ${nE} lição(ões) para fechar essa diferença.`,`Approved for the web, not yet for mobile. I prepared ${nE} lesson(s) to close the gap.`)
+    : ok.okMob ? L("Aprovado para mobile, mas a web reprovou, confira a aula abaixo.","Approved for mobile but the web check failed, see the lesson below.")
+    : L(`Ainda não está apto. Separei ${nE} lição(ões) em ordem de prioridade, comece pela Lição 01.`,`Not ready yet. I lined up ${nE} lesson(s) by priority, start with Lesson 01.`));
+  if(talk) $("#aula").scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+// ================================================================ Onde usar
+function usage(r){
+  const t = r.totals.tris, mob = state.val.okMob, web = state.val.okWeb;
+  const uvOk = r.meshes.length > 0 && r.meshes.every(m => m.uvSets), mats = r.materials.length;
+  const known = texturesInScope(r).filter(x => x.w), maxRes = known.reduce((m,x) => Math.max(m,x.w,x.h), 0);
+  const rg = r.rig, ark = r.face.arkitFound.length, vis = r.face.visFound.length;
+  const rows = [];
+  const row = (area, ex, status, why) => rows.push({area, ex, status, why});
+  if(!r.meshes.length){ row(L("Qualquer uso","Any use"), "—", "nao", L("O arquivo não tem malha.","The file has no mesh.")); return rows; }
+
+  row(L("Web","Web"), "three.js · Babylon.js · model-viewer · WebGL", web ? "pronto" : t <= 200000 ? "ajustes" : "nao",
+    web ? L("Passou em todos os requisitos Web.","Passed every Web requirement.") : t <= 200000 ? L("Corrija os erros da coluna Web (veja a aula).","Fix the errors in the Web column (see the lesson).") : L("Pesado demais para navegador (mais de 200 mil triângulos).","Too heavy for browsers (over 200k triangles)."));
+  row(L("Mobile e AR","Mobile & AR"), "Apps · AR Quick Look · Scene Viewer", mob ? "pronto" : t <= 100000 ? "ajustes" : "nao",
+    mob ? L("Passou em todos os requisitos Mobile.","Passed every Mobile requirement.") : t <= 100000 ? L("Corrija os erros da coluna Mobile.","Fix the errors in the Mobile column.") : L("Reduza a malha ou gere LODs, muito denso para celular.","Reduce the mesh or build LODs, too dense for phones."));
+  row(L("Games mobile","Mobile games"), "Unity · Godot · Unreal Mobile", mob ? "pronto" : t <= 60000 ? "ajustes" : "nao",
+    mob ? L("Dentro do orçamento de um game mobile.","Within a mobile game budget.") : L("Mesmo orçamento do Mobile: corrija os erros e crie LODs.","Same budget as Mobile: fix the errors and create LODs."));
+  const pcOk = t <= 150000 && uvOk && mats <= 8 && maxRes <= 4096 && (!rg.skinned || rg.maxInf <= 8);
+  row(L("Games PC e console","PC & console games"), "Unreal Engine 5 · Unity HDRP", pcOk ? "pronto" : "ajustes",
+    pcOk ? L("Cabe no orçamento de um asset de PC/console.","Fits a PC/console asset budget.") : !uvOk ? L("Faltam UVs em alguma malha.","Some mesh is missing UVs.") : L("Use LODs, Nanite (UE5) ou reduza materiais/texturas.","Use LODs, Nanite (UE5) or reduce materials/textures."));
+  const vrOk = t <= 75000 && mats <= 4 && maxRes <= 2048 && uvOk;
+  row(L("Realidade virtual","Virtual reality"), "Meta Quest · Apple Vision Pro · WebXR", vrOk ? "pronto" : t <= 300000 ? "ajustes" : "nao",
+    vrOk ? L("Leve o bastante para rodar a 72–90 fps.","Light enough to run at 72–90 fps.") : L("VR roda em 2 telas: até ~75 mil tris, 4 materiais e 2K.","VR renders twice: up to ~75k tris, 4 materials and 2K."));
+  const cineOk = uvOk && (t >= 20000 || maxRes >= 4096);
+  row(L("Cinema, VFX e render","Film, VFX & rendering"), "Blender Cycles · Arnold · V-Ray · Unreal MRQ", cineOk ? "pronto" : "ajustes",
+    cineOk ? L("Detalhe suficiente para render offline.","Enough detail for offline rendering.") : !uvOk ? L("Abra UVs antes de texturizar para render.","Unwrap UVs before texturing for render.") : L("Malha low poly: use o High Poly ou subdivisão e texturas 4K/UDIM em closes.","Low-poly mesh: use the high poly or subdivision and 4K/UDIM textures for close-ups."));
+  row(L("Animação de personagem","Character animation"), "Mixamo · Unreal · Unity Mecanim", rg.bones && rg.skinned ? (rg.unweighted ? "ajustes" : "pronto") : rg.bones ? "ajustes" : "nao",
+    rg.bones && rg.skinned ? (rg.unweighted ? L(`${fmt(rg.unweighted)} vértices sem peso, corrija o skin.`,`${fmt(rg.unweighted)} unweighted vertices, fix the skin.`) : L(`Rig pronto${rg.humanoid ? " e humanoide (retarget fácil)" : ""}.`,`Rig ready${rg.humanoid ? " and humanoid (easy retarget)" : ""}.`)) : rg.bones ? L("Tem esqueleto mas a malha não está com skin.","Has a skeleton but the mesh isn't skinned.") : L("Sem esqueleto: precisa de rig.","No skeleton: it needs a rig."));
+  row(L("Captura facial","Facial capture"), "Live Link Face · ARKit · Rokoko", ark === 52 ? "pronto" : ark ? "ajustes" : "nao",
+    ark === 52 ? L("Os 52 blend shapes ARKit estão presentes.","All 52 ARKit blend shapes are present.") : ark ? L(`Faltam ${52-ark} blend shapes ARKit.`,`${52-ark} ARKit blend shapes missing.`) : L("Sem blend shapes ARKit.","No ARKit blend shapes."));
+  row(L("Lip sync e avatar falante","Lip sync & talking avatar"), "Oculus Lipsync · Rhubarb · Azure TTS", vis === 15 ? "pronto" : (vis || ark === 52) ? "ajustes" : "nao",
+    vis === 15 ? L("Os 15 visemas estão presentes.","All 15 visemes are present.") : ark === 52 ? L("Dá para gerar os visemas combinando as ARKit.","Visemes can be built by mixing the ARKit shapes.") : vis ? L(`Faltam ${15-vis} visemas.`,`${15-vis} visemes missing.`) : L("Sem visemas.","No visemes."));
+  const avOk = rg.bones && rg.humanoid && ark === 52 && vis === 15 && t <= 70000;
+  row(L("Avatar, VTuber e metaverso","Avatar, VTuber & metaverse"), "VRChat · VSeeFace · Ready-to-use avatars", avOk ? "pronto" : rg.bones && rg.humanoid ? "ajustes" : "nao",
+    avOk ? L("Humanoide, rosto completo e leve.","Humanoid, full face and light.") : rg.bones && rg.humanoid ? L("Falta completar ARKit/visemas ou baixar para ≤ 70 mil tris.","Complete ARKit/visemes or drop to ≤ 70k tris.") : L("Precisa de rig humanoide e rosto com blend shapes.","Needs a humanoid rig and a face with blend shapes."));
+  row(L("Impressão 3D","3D printing"), "Bambu · Prusa · Formlabs", r.totals.open === 0 ? "pronto" : "ajustes",
+    r.totals.open === 0 ? L("Malha fechada. Confira escala real e espessura mínima no fatiador.","Closed mesh. Check real-world scale and minimum thickness in the slicer.") : L(`${fmt(r.totals.open)} bordas abertas, feche a malha (sólido) antes de imprimir.`,`${fmt(r.totals.open)} open edges, make the mesh watertight before printing.`));
+  row(L("Portfólio 3D","3D portfolio"), "Sketchfab · ArtStation · este site", t <= 500000 ? "pronto" : "ajustes",
+    t <= 500000 ? L("Abre bem em visualizadores 3D online.","Opens well in online 3D viewers.") : L("Muito pesado para visualizador online; publique uma versão reduzida.","Too heavy for online viewers; publish a reduced version."));
+  return rows;
+}
+function renderUse(){
+  const r = state.result; if(!r || !state.val) return;
+  $("#useSec").classList.remove("hide");
+  const lab = s => ({pronto:L("Pronto","Ready"), ajustes:L("Com ajustes","Needs work"), nao:L("Não indicado","Not suited")})[s];
+  $("#tUse").innerHTML = `<table><thead><tr><th>${L("Área","Area")}</th><th>${L("Exemplos","Examples")}</th><th>Status</th><th>${L("Por quê","Why")}</th></tr></thead><tbody>` +
+    usage(r).map(u => `<tr><td><b>${esc(u.area)}</b></td><td class="hint">${esc(u.ex)}</td><td><span class="pill ${u.status}">${lab(u.status)}</span></td><td>${esc(u.why)}</td></tr>`).join("") + `</tbody></table>`;
+}
+
+// ================================================================ A aula do Prof. Vértice
+function lessonFor(c, r){
+  const lm = cfg.mobile, lw = cfg.web, t = r.totals.tris;
+  const cut = lim => t > lim ? L(`, precisa cortar ${fmt(t-lim)} (${Math.round((t-lim)/t*100)}%)`,`, cut ${fmt(t-lim)} (${Math.round((t-lim)/t*100)}%)`) : "";
+  const tex = texturesInScope(r);
+  const L2 = (pt, en) => L(pt, en);
+  switch(c.id){
+    case "malha": return {t:L2("Cadê a malha?","Where is the mesh?"), why:L2("O FBX chegou sem nenhuma geometria, só vazios, câmeras ou ossos.","The FBX arrived with no geometry, only empties, cameras or bones."),
+      s:[L2("No export, marque o tipo Mesh (Blender: Object Types → Mesh).","In the exporter, enable Mesh (Blender: Object Types → Mesh)."), L2("Se usar \"Selected Objects\", selecione a malha antes de exportar.","If using \"Selected Objects\", select the mesh before exporting.")]};
+    case "tris": return {t:L2("Poly count acima do orçamento","Poly count over budget"), why:L2(`Você tem ${fmt(t)} triângulos. Mobile: até ${fmt(lm.maxTris)}${cut(lm.maxTris)}. Web: até ${fmt(lw.maxTris)}${cut(lw.maxTris)}.`,`You have ${fmt(t)} triangles. Mobile: up to ${fmt(lm.maxTris)}${cut(lm.maxTris)}. Web: up to ${fmt(lw.maxTris)}${cut(lw.maxTris)}.`),
+      s:[L2("Refaça a retopologia: ZRemesher no ZBrush como base e ajuste manual no Blender/Maya.","Redo the retopology: ZRemesher in ZBrush as a base, then hand-fix in Blender/Maya."), L2("Apague faces que nunca aparecem (dentro da roupa, embaixo do objeto).","Delete faces that are never seen (inside clothes, under the object)."), L2("Use Decimate só em áreas planas e passe o detalhe para o Normal map no bake.","Use Decimate only on flat areas and move detail into the Normal map bake."), L2("Gere LODs: LOD0 completo, LOD1 com 50%, LOD2 com 25%.","Build LODs: LOD0 full, LOD1 at 50%, LOD2 at 25%.")]};
+    case "uv": return {t:L2("Malha sem UV não recebe textura","No UVs, no textures"), why:L2("Sem UV, o Substance Painter não tem onde pintar e o bake não funciona.","Without UVs, Substance Painter has nowhere to paint and the bake fails."),
+      s:[L2("Marque seams nas áreas escondidas e faça Unwrap.","Mark seams in hidden areas and Unwrap."), L2("Empacote as ilhas com padding de 8 px (1K) a 16 px (2K).","Pack islands with 8 px (1K) to 16 px (2K) padding."), L2("Confira a densidade de texel com um checker antes do bake.","Check texel density with a checker before baking.")]};
+    case "ngons": return {t:L2("N-gons quebram o shading","N-gons break shading"), why:L2("Faces de 5+ lados são trianguladas de jeito imprevisível na engine e o normal map deixa de casar com o bake.","Faces with 5+ sides get triangulated unpredictably in the engine and the normal map stops matching the bake."),
+      s:[L2("Blender: Select → Select All by Trait → Faces by Sides (maior que 4).","Blender: Select → Select All by Trait → Faces by Sides (greater than 4)."), L2("Converta em quads/triângulos e triangule antes do bake.","Convert to quads/triangles and triangulate before baking.")]};
+    case "meshName": return {t:L2("Dê nome às malhas","Name your meshes"), why:L2("Nomes como \"Cube.001\" confundem a engine e quem pega o arquivo depois.","Names like \"Cube.001\" confuse the engine and whoever opens the file next."), s:[L2("Use SM_NomeDoAsset (ex.: SM_Espada_low).","Use SM_AssetName (e.g. SM_Sword_low).")]};
+    case "mats": return r.materials.length ? {t:L2("Materiais demais = draw calls demais","Too many materials = too many draw calls"), why:L2(`São ${r.materials.length} materiais; cada um vira uma chamada de desenho. Mobile: até ${lm.maxMaterials}. Web: até ${lw.maxMaterials}.`,`${r.materials.length} materials; each one is a draw call. Mobile: up to ${lm.maxMaterials}. Web: up to ${lw.maxMaterials}.`),
+      s:[L2("Junte as UVs das peças num único atlas.","Merge the parts' UVs into a single atlas."), L2("No Substance, trabalhe com um único Texture Set por asset.","In Substance, use a single Texture Set per asset."), L2("Separe só o que precisa de shader diferente (vidro, cabelo).","Split only what needs a different shader (glass, hair).")]}
+      : {t:L2("Falta material","Missing material"), why:L2("A malha está sem material, a engine vai mostrar tudo cinza.","The mesh has no material, the engine will show it grey."), s:[L2("Crie um material M_NomeDoAsset e aplique antes de exportar.","Create an M_AssetName material and assign it before exporting.")]};
+    case "texCount": return tex.length ? {t:L2("Texturas demais","Too many textures"), why:L2(`São ${tex.length} texturas. Mobile: até ${lm.maxTextures}. Web: até ${lw.maxTextures}.`,`${tex.length} textures. Mobile: up to ${lm.maxTextures}. Web: up to ${lw.maxTextures}.`),
+      s:[L2("Empacote AO + Roughness + Metallic num mapa ORM (canais R, G, B).","Pack AO + Roughness + Metallic into one ORM map (R, G, B channels)."), L2("No Substance, use o preset de export \"glTF PBR Metal Roughness\" ou \"Unreal Engine (Packed)\".","In Substance, use the \"glTF PBR Metal Roughness\" or \"Unreal Engine (Packed)\" export preset.")]}
+      : {t:L2("Nenhuma textura ligada","No texture linked"), why:L2("O material não aponta para nenhuma textura, então a engine não sabe o que aplicar.","The material points to no texture, so the engine doesn't know what to apply."), s:[L2("Conecte BaseColor, Normal e ORM ao material antes de exportar.","Connect BaseColor, Normal and ORM to the material before exporting."), L2("Ou arraste as texturas aqui e ative \"incluir texturas soltas\".","Or drop the textures here and enable \"include loose textures\".")]};
+    case "texFound": return {t:L2("Texturas perdidas no caminho","Textures lost on the way"), why:L2("O FBX aponta para arquivos que não vieram junto.","The FBX points to files that didn't come along."),
+      s:[L2("Blender: Path Mode = Copy e ative o ícone Embed Textures.","Blender: Path Mode = Copy and enable Embed Textures."), L2("Maya/3ds Max: marque Embed Media.","Maya/3ds Max: enable Embed Media."), L2("Ou arraste a pasta de texturas junto com o FBX.","Or drop the texture folder together with the FBX.")]};
+    case "res": return {t:L2("Texturas grandes demais","Textures too large"), why:L2(`A maior textura tem ${c.value.replace(/\D+/g," ").trim().split(" ")[0]} px. Mobile: até ${lm.maxRes} px. Web: até ${lw.maxRes} px.`,`The largest texture is ${c.value.replace(/\D+/g," ").trim().split(" ")[0]} px. Mobile: up to ${lm.maxRes} px. Web: up to ${lw.maxRes} px.`),
+      s:[L2("Mantenha o projeto do Substance em 4K para o bake e exporte em 1K (mobile) e 2K (web).","Keep the Substance project at 4K for baking and export at 1K (mobile) and 2K (web)."), L2("Salve cada versão em 06_Texturas\\Mobile_1K e Web_2K.","Save each version in 06_Texturas\\Mobile_1K and Web_2K.")]};
+    case "pot": return {t:L2("Use potência de 2","Use powers of two"), why:L2("GPUs de celular precisam de 512, 1024, 2048… para gerar mipmaps e comprimir (ASTC/ETC2).","Mobile GPUs need 512, 1024, 2048… for mipmaps and compression (ASTC/ETC2)."),
+      s:[L2("No Substance, mude o tamanho do documento para 1024/2048 e exporte de novo.","In Substance, set the document size to 1024/2048 and export again."), L2("Nunca redimensione para tamanhos quebrados como 1000 ou 1500.","Never resize to odd sizes like 1000 or 1500.")]};
+    case "square": return {t:L2("Prefira texturas quadradas","Prefer square textures"), why:L2("Retangulares funcionam, mas desperdiçam memória em alguns aparelhos.","Rectangular ones work but waste memory on some devices."), s:[L2("Reorganize as UVs para preencher um quadrado.","Rearrange UVs to fill a square.")]};
+    case "texName": return {t:L2("Padronize o nome das texturas","Standardize texture names"), why:L2("Nomes padronizados permitem que a engine e os scripts encontrem cada mapa sozinhos.","Standard names let the engine and scripts find each map on their own."),
+      s:[L2("Formato: T_NomeDoAsset_Mapa (ex.: T_Espada_BaseColor.png).","Format: T_AssetName_Map (e.g. T_Sword_BaseColor.png)."), L2("No Substance, edite o Output Template: T_$mesh_BaseColor, T_$mesh_Normal, T_$mesh_ORM.","In Substance, edit the Output Template: T_$mesh_BaseColor, T_$mesh_Normal, T_$mesh_ORM.")]};
+    case "maps": return {t:L2("Faltam mapas essenciais","Essential maps missing"), why:L2("Todo asset PBR precisa pelo menos de BaseColor (cor) e Normal (detalhe do high poly).","Every PBR asset needs at least BaseColor (color) and Normal (high-poly detail)."),
+      s:[L2("Exporte BaseColor + Normal + ORM do Substance.","Export BaseColor + Normal + ORM from Substance."), L2("Normal OpenGL para Blender, Unity e three.js; DirectX para Unreal.","OpenGL normal for Blender, Unity and three.js; DirectX for Unreal.")]};
+    case "size": return {t:L2("Arquivo pesado demais","File too heavy"), why:L2(`O FBX tem ${mb(r.size)}. Mobile: até ${lm.maxMB} MB. Web: até ${lw.maxMB} MB.`,`The FBX is ${mb(r.size)}. Mobile: up to ${lm.maxMB} MB. Web: up to ${lw.maxMB} MB.`),
+      s:[L2("Remova animações, câmeras, luzes e objetos escondidos que não serão usados.","Remove unused animations, cameras, lights and hidden objects."), L2("Exporte em binário (não ASCII) e aplique os modificadores.","Export as binary (not ASCII) and apply modifiers."), L2("Na web, entregue também um GLB com Draco e texturas KTX2.","For the web, also deliver a GLB with Draco and KTX2 textures.")]};
+    case "rig": return {t:L2("Personagem sem rig pronto","Character without a ready rig"), why:L2("Sem esqueleto com skin o personagem não anima.","Without a skinned skeleton the character can't animate."),
+      s:[L2("Faça o rig com Rigify, Auto-Rig Pro ou o Mixamo (humanoide).","Rig with Rigify, Auto-Rig Pro or Mixamo (humanoid)."), L2("Exporte Armature + Mesh juntos e desligue \"Add Leaf Bones\".","Export Armature + Mesh together and turn off \"Add Leaf Bones\".")]};
+    case "bones": return {t:L2("Ossos demais","Too many bones"), why:L2(`São ${r.rig.bones} ossos. Mobile: até ${lm.maxBones}. Web: até ${lw.maxBones}.`,`${r.rig.bones} bones. Mobile: up to ${lm.maxBones}. Web: up to ${lw.maxBones}.`),
+      s:[L2("Remova ossos de controle/IK e os \"_end\" antes de exportar (Deform Bones Only).","Remove control/IK bones and \"_end\" bones before exporting (Deform Bones Only)."), L2("No mobile, junte ossos de dedos e troque ossos faciais por blend shapes.","On mobile, merge finger bones and swap facial bones for blend shapes.")]};
+    case "inf": return {t:L2("Influências demais por vértice","Too many influences per vertex"), why:L2(`Há vértices puxados por ${r.rig.maxInf} ossos; celular e navegador usam no máximo 4.`,`Some vertices are driven by ${r.rig.maxInf} bones; phones and browsers use at most 4.`),
+      s:[L2("Blender: Weight Paint → Weights → Limit Total (4) e depois Normalize All.","Blender: Weight Paint → Weights → Limit Total (4), then Normalize All."), L2("Maya: Skin → Edit Smooth Skin → Prune/Max Influences = 4.","Maya: Skin → Edit Smooth Skin → Prune/Max Influences = 4.")]};
+    case "weights": return {t:L2("Vértices sem peso","Unweighted vertices"), why:L2(`${fmt(r.rig.unweighted)} vértices não seguem nenhum osso, vão ficar parados quando o personagem mexer.`,`${fmt(r.rig.unweighted)} vertices follow no bone, they'll stay put when the character moves.`), s:[L2("Selecione-os (Select → Ungrouped Verts) e pinte peso.","Select them (Select → Ungrouped Verts) and paint weights.")]};
+    case "arkit": return {t:L2("Rosto incompleto para captura (ARKit)","Face incomplete for capture (ARKit)"), why:L2(`Encontrei ${r.face.arkitFound.length} de 52 blend shapes ARKit. Captura facial do iPhone (Live Link Face) precisa dos 52 com os nomes exatos.`,`Found ${r.face.arkitFound.length} of 52 ARKit blend shapes. iPhone facial capture (Live Link Face) needs all 52 with exact names.`),
+      s:[L2("Gere as 52 com o Faceit (Blender) ou esculpa no ZBrush em Layers.","Generate all 52 with Faceit (Blender) or sculpt them in ZBrush Layers."), L2("Nomes em camelCase exatos: eyeBlinkLeft, jawOpen, mouthSmileLeft…","Exact camelCase names: eyeBlinkLeft, jawOpen, mouthSmileLeft…"), L2("Exporte com Shape Keys/Blend Shapes ligados.","Export with Shape Keys/Blend Shapes enabled.")]};
+    case "visemes": return {t:L2("Faltam visemas para lip sync","Visemes missing for lip sync"), why:L2(`Encontrei ${r.face.visFound.length} de 15 visemas (padrão Oculus/Meta). Sem eles, a boca não acompanha a fala.`,`Found ${r.face.visFound.length} of 15 visemes (Oculus/Meta standard). Without them the mouth won't follow speech.`),
+      s:[L2("Crie viseme_sil, viseme_PP, viseme_FF, viseme_TH, viseme_DD, viseme_kk, viseme_CH, viseme_SS, viseme_nn, viseme_RR, viseme_aa, viseme_E, viseme_I, viseme_O, viseme_U.","Create viseme_sil, viseme_PP, viseme_FF, viseme_TH, viseme_DD, viseme_kk, viseme_CH, viseme_SS, viseme_nn, viseme_RR, viseme_aa, viseme_E, viseme_I, viseme_O, viseme_U."), L2("Se já tem as 52 ARKit, monte cada visema misturando jawOpen, mouthFunnel, mouthPucker e mouthClose.","If you already have the 52 ARKit, build each viseme by mixing jawOpen, mouthFunnel, mouthPucker and mouthClose.")]};
+  }
+  return null;
+}
+function renderLessons(){
+  const r = state.result, v = state.val; if(!r || !v) return;
+  $("#aula").classList.remove("hide");
+  const fails = [];
+  v.mob.forEach((c,i) => {
+    const w = v.web[i], where = [];
+    if(!c.ok && c.sev !== "info") where.push(["Mobile", c.sev]);
+    if(!w.ok && w.sev !== "info") where.push(["Web", w.sev]);
+    if(where.length) fails.push({c: c.ok ? w : c, where, sev: where.some(x => x[1] === "erro") ? 0 : 1});
+  });
+  fails.sort((a,b) => a.sev - b.sev);
+  const nMob = v.mob.filter(c => c.sev !== "info"), nWeb = v.web.filter(c => c.sev !== "info");
+  const okM = nMob.filter(c => c.ok).length, okW = nWeb.filter(c => c.ok).length;
+  $("#lessonIntro").textContent = v.okMob && v.okWeb
+    ? L(`Parabéns! O ${r.file} passou em todos os requisitos de mobile e web. Agora é capricho: gere LODs, exporte um GLB com Draco para a web e teste num celular de entrada, é lá que o modelo mostra se está mesmo leve.`,
+        `Congratulations! ${r.file} passed every mobile and web requirement. Now it's polish: build LODs, export a Draco GLB for the web and test on an entry-level phone, that's where a model proves it's truly light.`)
+    : L(`O ${r.file} passou em ${okM} de ${nMob.length} requisitos para mobile e ${okW} de ${nWeb.length} para web. Organizei as correções em ordem de prioridade: primeiro o que reprova, depois os avisos. Siga as lições na ordem e valide de novo a cada etapa.`,
+        `Your file ${r.file} passed ${okM} of ${nMob.length} requirements for mobile and ${okW} of ${nWeb.length} for web. I sorted the fixes by priority: blockers first, then warnings. Follow the lessons in order and validate again after each step.`);
+  $("#lessons").innerHTML = fails.length ? fails.map((f,i) => {
+    const ls = lessonFor(f.c, r); if(!ls) return "";
+    return `<article class="lesson"><div class="num">${L("Lição","Lesson")} ${String(i+1).padStart(2,"0")} · ${f.sev ? L("aviso","warning") : L("obrigatório","required")}</div><h5>${esc(ls.t)}</h5><p class="why">${esc(ls.why)}</p><ol>${ls.s.map(x => `<li>${esc(x)}</li>`).join("")}</ol>` +
+      `<div class="where">${f.where.map(([p,s]) => `<span class="tag ${s==="erro"?"fail":"warn"}">${p}</span>`).join("")}</div></article>`;
+  }).join("") : `<article class="lesson"><div class="num">${L("Próximos passos","Next steps")}</div><h5>${L("Leve o modelo além","Take the model further")}</h5><ol><li>${L("Crie LODs (50% e 25%).","Create LODs (50% and 25%).")}</li><li>${L("Exporte GLB com Draco + KTX2 para a web.","Export GLB with Draco + KTX2 for the web.")}</li><li>${L("Publique no portfólio e no Sketchfab.","Publish on the portfolio and Sketchfab.")}</li></ol></article>`;
+  const tip = TIPS[(r.totals.tris + fails.length) % TIPS.length];
+  $("#quote").innerHTML = `<strong>${L("Dica de sucesso do Prof. Vértice","Prof. Vértice's tip for success")}</strong><p>“${esc(L(tip[0], tip[1]))}”</p>`;
+}
+
+// ================================================================ Relatório
+function report(){
+  const r = state.result, v = state.val; if(!r || !v) return;
+  const o = [];
+  o.push("# " + L("Relatório de validação FBX","FBX validation report"), "");
+  o.push(`- ${L("Arquivo","File")}: ${r.file} (FBX ${r.version}, ${mb(r.size)})`, `- ${L("Data","Date")}: ${new Date().toLocaleString(EN_ON()?"en-US":"pt-BR")}`, `- ${L("Tipo de asset","Asset type")}: ${TIPO_NOME(tipoReal(r))}`);
+  o.push(`- Mobile: ${v.okMob ? L("APROVADO","APPROVED") : L("REPROVADO","REJECTED")}`, `- Web: ${v.okWeb ? L("APROVADO","APPROVED") : L("REPROVADO","REJECTED")}`, "");
+  o.push("## " + L("Malhas","Meshes"), "", `${fmt(r.totals.tris)} ${L("triângulos","triangles")} · ${fmt(r.totals.polys)} ${L("polígonos","polygons")} · ${fmt(r.totals.verts)} ${L("vértices","vertices")}`, "");
+  r.meshes.forEach(m => o.push(`- ${m.name}: ${fmt(m.tris)} tris, ${m.ngons} n-gons, UV ${m.uvSets ? L("sim","yes") : L("não","no")}`));
+  o.push("", `## ${L("Materiais","Materials")} (${r.materials.length})`, ""); r.materials.forEach((m,i) => o.push(`${i+1}. ${m.name}`));
+  const tex = texturesInScope(r);
+  o.push("", `## ${L("Texturas","Textures")} (${tex.length})`, ""); tex.forEach(t => o.push(`- ${t.file}, ${t.map}, ${t.w ? t.w+"×"+t.h : "?"}`));
+  o.push("", "## " + L("Rig e rosto","Rig & face"), "", `- ${L("Ossos","Bones")}: ${r.rig.bones} · ${L("máx. influências","max influences")}: ${r.rig.maxInf}`, `- ARKit: ${r.face.arkitFound.length}/52`, `- ${L("Visemas","Visemes")}: ${r.face.visFound.length}/15`);
+  o.push("", "## " + L("Requisitos","Requirements"), "", `| ${L("Requisito","Requirement")} | ${L("Encontrado","Found")} | Mobile | Web |`, "|---|---|---|---|");
+  const s = c => c.sev === "info" ? L("opcional","optional") : c.ok ? "ok" : (c.sev === "erro" ? L("ERRO","ERROR") : L("aviso","warning")) + ` (${c.limit})`;
+  v.mob.forEach((c,i) => o.push(`| ${c.label} | ${String(c.value).replace(/\|/g,"/")} | ${s(c)} | ${s(v.web[i])} |`));
+  o.push("", "## " + L("Onde usar","Where to use"), "");
+  const lab = x => ({pronto:L("Pronto","Ready"), ajustes:L("Com ajustes","Needs work"), nao:L("Não indicado","Not suited")})[x];
+  usage(r).forEach(u => o.push(`- **${u.area}**, ${lab(u.status)}: ${u.why}`));
+  o.push("", "## " + L("Aula do Prof. Vértice","Prof. Vértice's lesson"), "", $("#lessonIntro").textContent, "");
+  document.querySelectorAll("#lessons .lesson").forEach(el => { o.push("### " + el.querySelector("h5").textContent); el.querySelectorAll("li").forEach(li => o.push("- " + li.textContent)); o.push(""); });
+  const blob = new Blob([o.join("\n") + "\n"], {type:"text/markdown;charset=utf-8"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `Relatorio_${stem(r.file)}_${new Date().toISOString().slice(0,10)}.md`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+// ================================================================ Professor falando
+let typing = null;
+function say(fn){
+  state.say = fn;
+  const text = fn(), el = $("#bubble"), robo = $("#roboHero .robo");
+  clearInterval(typing);
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches){ el.textContent = text; return; }
+  let i = 0; robo && robo.classList.add("falando");
+  playAnim("Falando");
+  typing = setInterval(() => {
+    i += 2; el.innerHTML = esc(text.slice(0, i)) + '<span class="cur"></span>';
+    if(i >= text.length){ clearInterval(typing); el.textContent = text; robo && robo.classList.remove("falando"); playAnim("Idle"); }
+  }, 22);
+}
+
+// ================================================================ Web player 3D (model-viewer + GLB)
+// O GLB fica em portfolio\modelos\prof-vertice.glb (no site) ou ao lado do HTML (cópia offline).
+// Gerado por ferramentas\projeto-3d\fonte\criar_prof_vertice.py, animações: Idle, Falando, Aceno.
+const mv = $("#roboMV"), player = $("#player");
+let animTimer = null;
+function playAnim(nome, ms){
+  if(!mv || player.classList.contains("fallback")) return;
+  clearTimeout(animTimer);
+  mv.setAttribute("animation-name", nome);
+  if(typeof mv.play === "function") mv.play();   // o componente pode ainda estar carregando
+  $("#plAnim").textContent = nome;
+  if(ms) animTimer = setTimeout(() => playAnim("Idle"), ms);
+}
+function usarSvg(){ player.classList.add("fallback"); $("#plAnim").textContent = "SVG"; }
+if(mv){
+  // PROF_GLB = GLB embutido (só na cópia avulsa, para abrir com duplo clique sem servidor)
+  mv.src = window.PROF_GLB || (document.body.classList.contains("standalone") ? "prof-vertice.glb" : "modelos/prof-vertice.glb");
+  mv.addEventListener("error", usarSvg);
+  setTimeout(() => { if(!customElements.get("model-viewer") || !mv.loaded) usarSvg(); }, 9000);
+  mv.addEventListener("load", () => { player.classList.remove("fallback"); playAnim("Aceno", 2000); });
+  (function tick(){ if(mv.duration) $("#plTime").style.width = (mv.currentTime % mv.duration) / mv.duration * 100 + "%"; requestAnimationFrame(tick); })();
+  let arrastou = false;
+  mv.addEventListener("pointerdown", e => { arrastou = false; mv._x = e.clientX; mv._y = e.clientY; });
+  mv.addEventListener("pointermove", e => { if(Math.abs(e.clientX - (mv._x||0)) + Math.abs(e.clientY - (mv._y||0)) > 6) arrastou = true; });
+  mv.addEventListener("click", () => { if(arrastou) return; playAnim("Aceno", 2000); const t = TIPS[state.tip++ % TIPS.length]; setTimeout(() => say(() => L(t[0], t[1])), 600); });
+}
+document.querySelectorAll(".pl-btn[data-anim]").forEach(b => b.onclick = () => {
+  if(b.dataset.anim === "Falando"){ const t = TIPS[state.tip++ % TIPS.length]; say(() => L(t[0], t[1])); }
+  else playAnim(b.dataset.anim, 2000);
+});
+$("#plRotate").onclick = e => { mv.autoRotate = !mv.autoRotate; e.currentTarget.classList.toggle("on", mv.autoRotate); };
+$("#plReset").onclick = () => { mv.cameraOrbit = "18deg 78deg 7.2m"; mv.cameraTarget = "0.15m 1.15m 0m"; };
+// ================================================================ "Seu modelo": FBX → GLB (three.js) → Babylon Viewer
+// O FBX escolhido é convertido em GLB no próprio navegador e exibido no player oficial do Babylon.js,
+// girando sozinho, na mesma janela do professor. Nada é enviado para servidor.
+const BV_URL = "https://cdn.jsdelivr.net/npm/@babylonjs/viewer/dist/babylon-viewer.esm.min.js";
+let bvLib = null, glbUrl = null, convToken = 0;
+function setView(v){
+  player.dataset.view = v;
+  document.querySelectorAll(".pl-tab").forEach(t => t.classList.toggle("on", t.dataset.view === v));
+  $("#plFile").textContent = v === "modelo" && state.glbName ? state.glbName : "prof-vertice.glb";
+}
+document.querySelectorAll(".pl-tab").forEach(t => t.onclick = () => { if(!t.disabled) setView(t.dataset.view); });
+function plMsg(txt, err){ const m = $("#plMsg"); m.textContent = txt || ""; m.className = "pl-msg" + (err ? " err" : ""); }
+
+async function fbxToGlb(file){
+  const THREE = await import("three");
+  const {FBXLoader} = await import("three/addons/loaders/FBXLoader.js");
+  const {TGALoader} = await import("three/addons/loaders/TGALoader.js");
+  const {GLTFExporter} = await import("three/addons/exporters/GLTFExporter.js");
+  const manager = new THREE.LoadingManager(), temp = [];
+  manager.setURLModifier(url => {                    // texturas externas: usa os arquivos que o usuário arrastou
+    if(/^(blob|data):/.test(url)) return url;
+    const f = state.tex.get(baseName(decodeURIComponent(url)).toLowerCase());
+    if(f){ const u = URL.createObjectURL(f); temp.push(u); return u; }
+    return url;
+  });
+  manager.addHandler(/\.tga$/i, new TGALoader(manager));
+  let started = false; manager.onStart = () => { started = true; };
+  const done = new Promise(res => { manager.onLoad = res; });
+  const obj = new FBXLoader(manager).parse(await file.arrayBuffer(), "");
+  if(started) await Promise.race([done, new Promise(r => setTimeout(r, 10000))]);
+  const ok = t => t && t.isTexture && t.image && (t.image.width || t.image.data) ? t : null;   // texturas que carregaram
+  const pbr = new Map();                              // Phong/Lambert do FBX → PBR (o que o GLB usa)
+  const toStd = m => {
+    if(pbr.has(m)) return pbr.get(m);
+    const s = new THREE.MeshStandardMaterial({
+      name: m.name, color: m.color ? m.color.clone() : new THREE.Color(1,1,1), map: ok(m.map), normalMap: ok(m.normalMap) || null,
+      aoMap: ok(m.aoMap), alphaMap: ok(m.alphaMap), transparent: !!m.transparent, opacity: m.opacity ?? 1, side: m.side,
+      metalness: 0, roughness: m.shininess !== undefined ? Math.min(1, Math.sqrt(2 / (m.shininess + 2))) : 0.8
+    });
+    if(s.map) s.color.setRGB(1, 1, 1);                // no FBX a cor costuma multiplicar a textura (cinza 0.8)
+    const ei = m.emissiveIntensity ?? 1;
+    if(m.emissiveMap && ok(m.emissiveMap)){ s.emissiveMap = m.emissiveMap; s.emissive.setRGB(1, 1, 1); }
+    else if(m.emissive && ei > 0) s.emissive.copy(m.emissive).multiplyScalar(Math.min(ei, 1));
+    pbr.set(m, s); return s;
+  };
+  obj.traverse(o => { if(o.isMesh) o.material = Array.isArray(o.material) ? o.material.map(toStd) : toStd(o.material); });
+  // 1) Achata escalas uniformes da hierarquia (o FBX costuma trazer Armature/malha com escala 100×):
+  //    a escala passa para posições, geometria, blend shapes e trilhas de animação; todos os nós ficam com escala 1.
+  const uni = v => Math.abs(v.x - v.y) <= 1e-6 * Math.abs(v.x) && Math.abs(v.x - v.z) <= 1e-6 * Math.abs(v.x) && v.x !== 0;
+  const accPai = new Map(), escOrig = new Map();
+  (function achatar(n, acc){
+    accPai.set(n.name, acc);
+    n.position.multiplyScalar(acc);
+    let a = acc;
+    if(uni(n.scale)){ escOrig.set(n.name, n.scale.x); a = acc * n.scale.x; n.scale.set(1, 1, 1); }
+    if(n.isMesh && a !== 1){
+      n.geometry = n.geometry.clone(); n.geometry.scale(a, a, a);
+      for(const m of n.geometry.morphAttributes.position || []){ for(let i = 0; i < m.array.length; i++) m.array[i] *= a; m.needsUpdate = true; }
+    }
+    n.children.forEach(c => achatar(c, a));
+  })(obj, 1);
+  for(const clip of obj.animations || []) for(const tr of clip.tracks){
+    const [no, prop] = [tr.name.slice(0, tr.name.lastIndexOf(".")), tr.name.slice(tr.name.lastIndexOf(".") + 1)];
+    if(prop === "position" && accPai.has(no)){ const k = accPai.get(no); for(let i = 0; i < tr.values.length; i++) tr.values[i] *= k; }
+    if(prop === "scale" && escOrig.has(no)){ const k = escOrig.get(no); for(let i = 0; i < tr.values.length; i++) tr.values[i] /= k; }
+  }
+  // 2) glTF ignora o transform do nó de malhas com skin: "assamos" o que sobrou na geometria e refazemos o bind.
+  obj.updateMatrixWorld(true);
+  const skinned = []; obj.traverse(o => { if(o.isSkinnedMesh) skinned.push(o); });
+  for(const o of skinned){
+    const m = o.matrix.clone(), lin = new THREE.Matrix4().extractRotation(m), s = new THREE.Vector3().setFromMatrixScale(m);
+    lin.scale(s);                                           // só rotação+escala, para os deltas das blend shapes
+    o.geometry.applyMatrix4(m);
+    for(const a of o.geometry.morphAttributes.position || []) a.applyMatrix4(o.geometry.morphTargetsRelative ? lin : m);
+    o.position.set(0,0,0); o.quaternion.identity(); o.scale.set(1,1,1);
+    o.updateMatrixWorld(true);
+    o.skeleton.calculateInverses();
+    o.bind(o.skeleton, o.matrixWorld);
+  }
+  obj.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(obj, true);              // limites reais (com skin aplicada)
+  const glb = await new GLTFExporter().parseAsync(obj, {binary:true, animations:obj.animations || [], onlyVisible:true, maxTextureSize:2048});
+  temp.forEach(u => URL.revokeObjectURL(u));
+  const c = box.getCenter(new THREE.Vector3()), raio = Math.max(box.getSize(new THREE.Vector3()).length() / 2, 1e-3);
+  return {blob: new Blob([glb], {type:"model/gltf-binary"}), centro: c, raio, skin: skinned.length > 0};
+}
+
+async function showModel(){
+  const f = state.fbx; if(!f) return;
+  const token = ++convToken;
+  $("#tabModelo").disabled = false; state.glbName = stem(f.name) + ".glb";
+  setView("modelo"); renderStats();
+  plMsg(L("Convertendo FBX → GLB…","Converting FBX → GLB…"));
+  try{
+    const conv = await fbxToGlb(f), blob = conv.blob;
+    if(token !== convToken) return;
+    state.glbBlob = blob;
+    if(glbUrl) URL.revokeObjectURL(glbUrl);
+    glbUrl = URL.createObjectURL(blob);
+    plMsg(L("Carregando no Babylon Viewer…","Loading in Babylon Viewer…"));
+    bvLib = bvLib || import(BV_URL);
+    await bvLib;
+    let bv = $("#bv");
+    if(!bv){
+      bv = document.createElement("babylon-viewer"); bv.id = "bv";
+      const at = {"extension":".glb","camera-auto-orbit":"","camera-auto-orbit-delay":"1500","animation-auto-play":"","environment-lighting":"auto","clear-color":"#00000000","tone-mapping":"neutral","shadow-quality":"normal"};
+      for(const [k,v] of Object.entries(at)) bv.setAttribute(k, v);
+      bv.addEventListener("modelchange", () => { plMsg(""); setTimeout(enquadrar, 60); });
+      bv.addEventListener("click", e => {             // botão "Reset Camera Pose" da barra do Babylon → reenquadra certo
+        if(e.composedPath().some(n => n.getAttribute && /reset/i.test(n.getAttribute("aria-label") || ""))){ setTimeout(enquadrar, 30); setTimeout(enquadrar, 900); }
+      });
+      bv.addEventListener("modelerror", () => plMsg(L("O Babylon Viewer não conseguiu abrir o GLB convertido.","Babylon Viewer couldn't open the converted GLB."), true));
+      $("#plModel").prepend(bv);
+    }
+    if(!$("#bvRotate").classList.contains("on")) bv.removeAttribute("camera-auto-orbit");
+    bv.setAttribute("shadow-quality", conv.skin ? "none" : "normal");
+    bv.setAttribute("source", glbUrl);
+    renderStats();
+  }catch(e){
+    console.error(e);
+    if(token === convToken) plMsg(L("Não foi possível exibir em 3D (sem internet ou FBX não suportado). A análise continua válida.","Couldn't show it in 3D (offline or unsupported FBX). The analysis is still valid."), true);
+  }
+}
+// O enquadramento automático do Babylon Viewer erra em malhas com skin (câmera a milhões de unidades).
+// Recalculamos pelos limites reais das malhas e ajustamos a câmera orbital da cena.
+function enquadrar(){
+  const d = $("#bv") && $("#bv").viewerDetails; if(!d || !d.scene) return;
+  const sc = d.scene, cam = sc.activeCamera; if(!cam || cam.radius === undefined) return;
+  let mn = [Infinity,Infinity,Infinity], mx = [-Infinity,-Infinity,-Infinity];
+  for(const m of sc.meshes){
+    if(!m.getTotalVertices() || /^shadow|ground|skybox|hdr/i.test(m.name) || !m.isEnabled()) continue;
+    m.refreshBoundingInfo({applySkeleton:true, applyMorph:true});
+    const b = m.getBoundingInfo().boundingBox, a = b.minimumWorld.asArray(), z = b.maximumWorld.asArray();
+    for(let i = 0; i < 3; i++){ mn[i] = Math.min(mn[i], a[i]); mx[i] = Math.max(mx[i], z[i]); }
+  }
+  if(!isFinite(mn[0])) return;
+  const c = mn.map((v,i) => (v + mx[i]) / 2), raio = Math.max(Math.hypot(mx[0]-mn[0], mx[1]-mn[1], mx[2]-mn[2]) / 2, 1e-3);
+  const fov = cam.fov || 0.8, dist = raio / Math.sin(fov / 2) * 1.05;
+  cam.setTarget(cam.target.constructor ? new cam.target.constructor(c[0], c[1], c[2]) : cam.target);
+  cam.radius = dist; cam.beta = 1.2;
+  cam.lowerRadiusLimit = dist * 0.15; cam.upperRadiusLimit = dist * 4;
+  cam.minZ = dist * 0.01; cam.maxZ = dist * 20;
+  cam.wheelPrecision = 50 / raio; cam.panningSensibility = 1000 / raio;
+}
+function renderStats(){
+  const r = state.result, el = $("#plStats"); if(!r || !el) return;
+  const tex = texturesInScope(r), maxRes = tex.reduce((m,t) => Math.max(m,t.w,t.h), 0);
+  const rows = [[L("Triângulos","Triangles"), fmt(r.totals.tris)], [L("Vértices","Vertices"), fmt(r.totals.verts)], [L("Malhas","Meshes"), r.totals.meshes],
+    [L("Materiais","Materials"), r.materials.length], [L("Texturas","Textures"), tex.length + (maxRes ? ` · ${maxRes}px` : "")],
+    [L("Ossos","Bones"), r.rig.bones], ["ARKit", r.face.arkitFound.length + "/52"], [L("Visemas","Visemes"), r.face.visFound.length + "/15"]];
+  if(state.glbBlob) rows.push(["GLB", mb(state.glbBlob.size)]);
+  const v = state.val;
+  el.innerHTML = `<b>${esc(r.file)}</b>` + rows.map(([k,x]) => `<div class="rw"><span>${k}</span><span>${esc(x)}</span></div>`).join("") +
+    (v ? `<div class="vd"><i class="${v.okMob?"ok":"no"}">Mobile ${v.okMob?"✔":"✖"}</i><i class="${v.okWeb?"ok":"no"}">Web ${v.okWeb?"✔":"✖"}</i></div>` : "");
+}
+$("#bvRotate").onclick = e => { const b = e.currentTarget, bv = $("#bv"); b.classList.toggle("on"); if(bv) bv.toggleAttribute("camera-auto-orbit", b.classList.contains("on")); };
+$("#bvStats").onclick = e => { e.currentTarget.classList.toggle("on"); $("#plStats").classList.toggle("off"); };
+$("#bvDown").onclick = () => {
+  if(!state.glbBlob) return;
+  const a = document.createElement("a"); a.href = URL.createObjectURL(state.glbBlob); a.download = state.glbName; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+function resetModelView(){ convToken++; state.glbBlob = null; state.glbName = ""; $("#tabModelo").disabled = true; const bv = $("#bv"); if(bv) bv.remove(); plMsg(""); setView("robo"); }
+
+$("#plFull").onclick = () => { const s = $(".pl-stage"); document.fullscreenElement ? document.exitFullscreen() : s.requestFullscreen && s.requestFullscreen(); };
+
+// ================================================================ Requisitos (UI)
+function buildCfg(){
+  const c = $("#cfg");
+  c.innerHTML = `<div class="h">${L("Requisito","Requirement")}</div><div class="h">Mobile</div><div class="h">Web</div>` +
+    LIMITS().map(([k,l]) => `<div>${l}</div><input type="number" min="0" data-p="mobile" data-k="${k}" value="${cfg.mobile[k]}"><input type="number" min="0" data-p="web" data-k="${k}" value="${cfg.web[k]}">`).join("") +
+    `<div class="full h" style="margin-top:10px">${L("Regex do nome das texturas (sem extensão)","Texture name regex (no extension)")}</div><input class="full" type="text" data-k="texRegex" value="${esc(cfg.texRegex)}">` +
+    `<div class="full h">${L("Regex do nome das malhas","Mesh name regex")}</div><input class="full" type="text" data-k="meshRegex" value="${esc(cfg.meshRegex)}">` +
+    `<label class="chk full"><input type="checkbox" data-k="includeLoose" ${cfg.includeLoose?"checked":""}> ${L("Incluir texturas soltas (arrastadas, mas não ligadas a nenhum material do FBX)","Include loose textures (dropped, but not linked to any FBX material)")}</label>` +
+    `<p class="full hint">${L("Erros reprovam; avisos só alertam. As alterações ficam salvas neste navegador.","Errors fail the check; warnings only alert. Changes are saved in this browser.")}</p>` +
+    `<div class="full"><button type="button" class="neon sm" id="btnReset">${L("Restaurar padrão","Restore defaults")}</button></div>`;
+  c.oninput = e => {
+    const el = e.target, k = el.dataset.k; if(!k) return;
+    if(el.dataset.p) cfg[el.dataset.p][k] = Math.max(0, +el.value || 0);
+    else if(el.type === "checkbox") cfg[k] = el.checked;
+    else cfg[k] = el.value;
+    saveCfg(); render(); if(state.val) runValidation(false);
+  };
+  $("#btnReset").onclick = () => { cfg = JSON.parse(JSON.stringify(DEFAULTS)); saveCfg(); buildCfg(); render(); if(state.val) runValidation(false); };
+}
+
+// ================================================================ Arquivos
+function setStatus(msg, err){ const s = $("#status"); s.textContent = msg; s.className = err ? "err" : ""; }
+function resetVal(){ state.val = null; $("#valOut").innerHTML = ""; $("#btnReport").disabled = true; $("#useSec").classList.add("hide"); $("#aula").classList.add("hide"); }
+async function addFiles(files){
+  const fbx = [];
+  for(const f of files){
+    const ext = f.name.split(".").pop().toLowerCase();
+    if(ext === "fbx") fbx.push(f); else if(IMG_EXT.has(ext)) state.tex.set(f.name.toLowerCase(), f);
+  }
+  if(fbx.length){
+    state.fbxList = fbx;
+    state.fbx = fbx.find(f => /low/i.test(f.name)) || fbx.find(f => !/high/i.test(f.name)) || fbx[0];
+    resetVal();
+  }
+  $("#fbxPick").classList.toggle("hide", state.fbxList.length < 2);
+  $("#selFbx").innerHTML = state.fbxList.map((f,i) => `<option value="${i}" ${f===state.fbx?"selected":""}>${esc(f.webkitRelativePath || f.name)}</option>`).join("");
+  if(!state.fbx){ setStatus(state.tex.size ? L(`${state.tex.size} textura(s) carregada(s). Agora arraste o .fbx.`,`${state.tex.size} texture(s) loaded. Now drop the .fbx.`) : L("Nenhum .fbx encontrado.","No .fbx found."), !state.tex.size); return; }
+  try{ await analyze(); }catch(e){ console.error(e); setStatus(L("Erro ao ler o FBX: ","Error reading the FBX: ") + e.message, true); }
+}
+async function filesFromDrop(dt){
+  const entries = [...dt.items].map(it => it.webkitGetAsEntry && it.webkitGetAsEntry()).filter(Boolean);
+  if(!entries.length) return [...dt.files];
+  const out = [];
+  async function walk(en){
+    if(en.isFile) out.push(await new Promise((res,rej) => en.file(res,rej)));
+    else if(en.isDirectory){ const rd = en.createReader(); let batch; do{ batch = await new Promise((res,rej) => rd.readEntries(res,rej)); for(const e of batch) await walk(e); } while(batch.length); }
+  }
+  for(const e of entries) await walk(e);
+  return out;
+}
+const drop = $("#drop");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", async e => { setStatus(L("Lendo arquivos…","Reading files…")); addFiles(await filesFromDrop(e.dataTransfer)); });
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => e.preventDefault());
+$("#inFiles").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+$("#inDir").onchange = e => { addFiles([...e.target.files]); e.target.value = ""; };
+$("#selFbx").onchange = e => { state.fbx = state.fbxList[+e.target.value]; resetVal(); analyze().catch(err => setStatus(L("Erro ao ler o FBX: ","Error reading the FBX: ") + err.message, true)); };
+$("#selTipo").onchange = e => { state.tipo = e.target.value; fillTipo(); if(state.val) runValidation(false); };
+$("#btnValidate").onclick = () => runValidation(true);
+$("#btnReport").onclick = report;
+$("#btnTip").onclick = () => { const t = TIPS[state.tip++ % TIPS.length]; say(() => L(t[0], t[1])); };
+$("#btnClear").onclick = () => { state.fbxList = []; state.fbx = null; state.tex.clear(); state.result = null; resetVal(); $("#out").classList.add("hide"); $("#fbxPick").classList.add("hide"); setStatus(""); resetModelView(); sayIntro(); };
+function sayIntro(){ say(() => L("Olá! Eu sou o Prof. Vértice. Arraste seu FBX e eu digo se ele está pronto para mobile e web, e o que fazer para chegar lá.","Hi! I'm Prof. Vértice. Drop your FBX and I'll tell you if it's ready for mobile and web, and how to get there.")); }
+
+// troca de idioma (PT | EN do menu): redesenha o que é gerado aqui
+document.addEventListener("click", e => { if(e.target.closest(".idioma button")) setTimeout(() => {
+  buildCfg(); fillTipo(); if(state.result) render(); if(state.val) runValidation(false); if(state.say) say(state.say);
+}, 0); });
+buildCfg(); fillTipo(); sayIntro();
+</script>
+</body>
+</html>

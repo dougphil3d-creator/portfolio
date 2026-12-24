@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<style>
+  /* mesmo template da Galeria 3D */
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --cyan:#28F0FF; --pink:#FF2E9A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 28px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  /* subabas do QA (Checklist | Game) */
+  .subtabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:22px;border:1px solid var(--line);border-radius:30px;background:var(--bg-2)}
+  .subtabs a{padding:7px 18px;border-radius:30px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.2s}
+  .subtabs a:hover{color:var(--text)}
+  .subtabs a.on{background:var(--yolk);color:var(--on-acc)}
+  .subtabs + .eyebrow{display:block}
+  /* banner do topo com a imagem do próprio game, mesma estrutura, só o fundo muda */
+  .head.com-capa{background:
+      linear-gradient(90deg,rgba(var(--bg-rgb),.96) 0%,rgba(var(--bg-rgb),.78) 34%,rgba(var(--bg-rgb),.1) 62%,rgba(var(--bg-rgb),0) 100%),
+      linear-gradient(0deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),0) 22%),
+      var(--banner) 72% 62%/cover no-repeat}
+  .head.com-capa::before{display:none}
+  @media (max-width:760px){ .head.com-capa{background:linear-gradient(0deg,rgba(var(--bg-rgb),.9),rgba(var(--bg-rgb),.55)),var(--banner) 75% 60%/cover no-repeat} }
+  .head{--banner:url(../imagem_meta_v2/games/jogo-neon-runner_dougphil.jpg)}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:18px}
+
+  /* ---------- jogo ---------- */
+  .game{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#05060c;height:min(74vh,780px);min-height:460px;cursor:crosshair;user-select:none}
+  .game canvas{display:block;width:100%;height:100%}
+  .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;padding:20px 24px;pointer-events:none;z-index:2}
+  .hud .cat{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk);font-weight:700}
+  .hud .big{font-size:34px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  .hud .r{text-align:right}
+  .hp{display:flex;gap:5px;margin-top:8px}
+  .hp i{width:22px;height:8px;border-radius:2px;background:var(--cyan);box-shadow:0 0 8px var(--cyan)}
+  .hp i.off{background:rgba(255,255,255,.12);box-shadow:none}
+  .keys{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;display:flex;gap:6px;padding:6px 10px;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:40px;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
+  .keys span{padding:4px 10px}
+  .keys b{color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-right:6px;font-size:11px}
+  .overlay{position:absolute;inset:0;z-index:3;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,rgba(5,6,12,.55),rgba(5,6,12,.88));cursor:default}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-size:clamp(36px,5vw,64px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+  .overlay h2 span{color:var(--cyan);text-shadow:0 0 24px rgba(40,240,255,.6)}
+  .overlay p{color:var(--muted);margin:14px 0 26px;font-size:16px}
+  .hit{position:absolute;inset:0;z-index:1;pointer-events:none;box-shadow:inset 0 0 120px rgba(255,46,154,.0);transition:box-shadow .25s}
+  .hit.on{box-shadow:inset 0 0 140px rgba(255,46,154,.65);transition:none}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px;margin-top:60px}
+  @media (max-width:960px){ .wrap{padding:0 20px} .keys{display:none} }
+</style>
+<style>
+  /* modo capa (?capa): mostra só a cena do jogo, para gerar a imagem do banner e do cartão */
+  html.capa body>:not(main){display:none!important}
+  html.capa main{max-width:none!important;padding:0!important;margin:0!important}
+  html.capa .game{height:100vh!important;min-height:0!important;border:0!important;border-radius:0!important}
+  html.capa .game>:not(canvas){display:none!important}
+  html.capa .game:has(#capa-img)>canvas:not(#capa-img){display:none!important}
+  html.capa #capa-img{width:100%;height:100%;display:block}
+</style><script>if(/[?&]capa/.test(location.search))document.documentElement.classList.add('capa')</script>
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="../galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="../galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="../galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="../galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="../validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab active" href="../qa.html"><span class="n">06</span>QA</a>
+    <a class="tab" href="../pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="../conceito.html"><span class="n">08</span>Conceito</a>
+  </div>
+</nav>
+<script src="../menu-abas.js"></script>
+
+<header class="head com-capa">
+  <div class="wrap">
+    <div class="subtabs" role="navigation" aria-label="QA"><a href="../qa.html">Checklist</a><a class="on" href="game.html">Game</a><a href="luta.html">Luta</a><a href="vila.html">Vila</a><a href="vila-sombria.html">Sombria</a><a href="vila-a1.html">A1</a><a href="mercado.html">Mercado</a></div>
+    <span class="eyebrow">Aba 06 · QA · Protótipo jogável</span>
+    <h1>Neon <span>Runner</span></h1>
+    <p>Um game simples no navegador: personagem low poly em estilo cyber numa arena neon. Desvie dos drones e acerte o máximo que conseguir.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="game" id="game">
+    <div class="hit" id="hit"></div>
+    <div class="hud">
+      <div><span class="cat" id="h-score-l"></span><div class="big" id="h-score">0</div><div class="hp" id="h-hp"></div></div>
+      <div class="r"><span class="cat" id="h-wave-l"></span><div class="big" id="h-wave">1</div><span class="cat" id="h-best"></span></div>
+    </div>
+    <div class="keys" id="keys"></div>
+    <div class="overlay" id="ov">
+      <div>
+        <h2 id="ov-t"></h2>
+        <p id="ov-p"></p>
+        <button class="btn btn-primary" id="ov-b"></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 Doug Phil · Game</div></footer>
+<script src="../whatsapp.js"></script>
+
+<script type="module">
+/* =====================================================================
+   Neon Runner, protótipo simples em three.js
+   Controles: W A S D / setas = andar · Espaço = pular
+              mouse = mirar · clique (segurar) = atirar
+   Ajustes rápidos em CONFIG.
+   ===================================================================== */
+import * as THREE from 'three';
+
+const CAPA = /[?&]capa/.test(location.search);   // modo capa: gera a imagem do banner
+const CONFIG = { arena:24, vel:9, pulo:10, gravidade:28, cadencia:0.12, velTiro:42, vida:5, droneVel:3.2 };
+const $ = id => document.getElementById(id);
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+const L = (pt, en) => EN() ? en : pt;
+
+// ---------- cena
+const box = $('game');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+box.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x05060c);
+scene.fog = new THREE.Fog(0x05060c, 28, 62);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
+
+scene.add(new THREE.HemisphereLight(0x6a7cff, 0x120818, 0.9));
+const sol = new THREE.DirectionalLight(0xffffff, 1.4);
+sol.position.set(8, 20, 6); sol.castShadow = true;
+sol.shadow.mapSize.set(1024, 1024);
+Object.assign(sol.shadow.camera, { left:-30, right:30, top:30, bottom:-30 });
+scene.add(sol);
+
+// chão neon
+const A = CONFIG.arena;
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(A*2+12, A*2+12), new THREE.MeshStandardMaterial({ color:0x0b0d1a, roughness:0.85 }));
+chao.rotation.x = -Math.PI/2; chao.receiveShadow = true; scene.add(chao);
+const grid = new THREE.GridHelper(A*2, 24, 0xff2e9a, 0x1f6f8b); grid.position.y = 0.01; scene.add(grid);
+// borda da arena
+const borda = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(A*2, 0.6, A*2)), new THREE.LineBasicMaterial({ color:0x28f0ff }));
+borda.position.y = 0.3; scene.add(borda);
+
+const flat = (c, e = 0x000000, ei = 0) => new THREE.MeshStandardMaterial({ color:c, emissive:e, emissiveIntensity:ei, flatShading:true, roughness:0.55, metalness:0.3 });
+// colunas low poly nos cantos
+for(const [x, z] of [[-A, -A], [A, -A], [-A, A], [A, A], [0, -A-4], [-A-4, 0], [A+4, 0]]){
+  const h = 4 + Math.random()*5;
+  const c = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, h, 6), flat(0x1a1c2e));
+  c.position.set(x, h/2, z); c.castShadow = true; scene.add(c);
+  const anel = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.25, 6), flat(0x000000, Math.random() < .5 ? 0x28f0ff : 0xff2e9a, 2.2));
+  anel.position.set(x, h*0.7, z); scene.add(anel);
+}
+
+// ---------- personagem low poly cyber
+const jogador = new THREE.Group(); scene.add(jogador);
+const corpo = new THREE.Group(); jogador.add(corpo);
+const mCasco = flat(0x2a2f45), mEscuro = flat(0x12131c), mNeon = flat(0x000000, 0x28f0ff, 2.5), mRosa = flat(0x000000, 0xff2e9a, 2.2);
+const peca = (geo, mat, x, y, z, p = corpo) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; };
+peca(new THREE.CylinderGeometry(0.42, 0.34, 0.9, 6), mCasco, 0, 1.45, 0);                 // tronco
+peca(new THREE.BoxGeometry(0.5, 0.12, 0.3), mNeon, 0, 1.55, 0.3);                          // faixa neon no peito
+peca(new THREE.DodecahedronGeometry(0.33, 0), mCasco, 0, 2.15, 0);                          // cabeça
+peca(new THREE.BoxGeometry(0.46, 0.12, 0.2), mNeon, 0, 2.18, 0.24);                        // visor
+peca(new THREE.ConeGeometry(0.08, 0.35, 4), mRosa, 0.18, 2.5, -0.05).rotation.z = -0.4;     // antena
+peca(new THREE.BoxGeometry(0.34, 0.22, 0.4), mEscuro, -0.5, 1.82, 0);                      // ombreiras
+peca(new THREE.BoxGeometry(0.34, 0.22, 0.4), mEscuro, 0.5, 1.82, 0);
+const bracoE = peca(new THREE.BoxGeometry(0.18, 0.6, 0.18), mCasco, -0.52, 1.45, 0);
+const bracoD = new THREE.Group(); bracoD.position.set(0.52, 1.75, 0); corpo.add(bracoD);   // braço da arma, aponta para frente
+peca(new THREE.BoxGeometry(0.18, 0.18, 0.55), mCasco, 0, 0, 0.25, bracoD);
+peca(new THREE.BoxGeometry(0.14, 0.2, 0.55), mEscuro, 0, -0.02, 0.7, bracoD);              // arma
+peca(new THREE.BoxGeometry(0.06, 0.06, 0.2), mRosa, 0, -0.02, 1.0, bracoD);                // boca da arma
+const pernaE = new THREE.Group(), pernaD = new THREE.Group();
+for(const [p, x] of [[pernaE, -0.2], [pernaD, 0.2]]){
+  p.position.set(x, 1.0, 0); corpo.add(p);
+  peca(new THREE.BoxGeometry(0.22, 0.95, 0.26), mEscuro, 0, -0.47, 0, p);
+  peca(new THREE.BoxGeometry(0.26, 0.08, 0.36), mNeon, 0, -0.92, 0.04, p);                // sola neon
+}
+const luzJ = new THREE.PointLight(0x28f0ff, 6, 7); luzJ.position.y = 2; jogador.add(luzJ);
+const sombraMira = new THREE.Mesh(new THREE.RingGeometry(0.35, 0.5, 6), new THREE.MeshBasicMaterial({ color:0xff2e9a, transparent:true, opacity:0.8 }));
+sombraMira.rotation.x = -Math.PI/2; sombraMira.position.y = 0.03; scene.add(sombraMira);
+
+// ---------- estado do jogo
+let rodando = false, pontos = 0, onda = 1, vida = CONFIG.vida, vy = 0, noChao = true, invul = 0, recarga = 0, tempoOnda = 0, passo = 0;
+let melhor = +(localStorage.getItem('game-neon-melhor') || 0);
+const teclas = new Set(), mira = new THREE.Vector3(0, 0, 5);
+let atirando = false;
+const tiros = [], drones = [], faiscas = [];
+
+// ---------- entrada
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), planoMira = new THREE.Plane(new THREE.Vector3(0, 1, 0), -1.75);
+box.addEventListener('pointermove', e => {
+  const r = box.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+});
+box.addEventListener('pointerdown', e => { if(rodando && e.button === 0) atirando = true; });
+addEventListener('pointerup', () => atirando = false);
+addEventListener('keydown', e => {
+  if(!rodando) return;
+  const k = e.code;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(k)) e.preventDefault();   // não rolar a página
+  teclas.add(k);
+  if(k === 'Space' && noChao){ vy = CONFIG.pulo; noChao = false; }
+  if(k === 'Escape') pausar();
+});
+addEventListener('keyup', e => teclas.delete(e.code));
+addEventListener('blur', () => { teclas.clear(); atirando = false; });
+document.addEventListener('visibilitychange', () => { if(document.hidden && rodando) pausar(); });
+
+// ---------- objetos
+const geoTiro = new THREE.BoxGeometry(0.1, 0.1, 0.6), matTiro = new THREE.MeshBasicMaterial({ color:0x28f0ff });
+function atirar(){
+  const m = new THREE.Mesh(geoTiro, matTiro);
+  const origem = new THREE.Vector3(0, -0.02, 1.1); bracoD.localToWorld(origem);
+  const dir = new THREE.Vector3(mira.x - origem.x, 0, mira.z - origem.z).normalize();
+  m.position.copy(origem); m.lookAt(origem.clone().add(dir));
+  scene.add(m); tiros.push({ m, dir, vida:1.2 });
+}
+const geoDrone = new THREE.OctahedronGeometry(0.6, 0);
+function novoDrone(){
+  const g = new THREE.Group();
+  const nucleo = new THREE.Mesh(geoDrone, flat(0x1b0f22, 0xff2e9a, 1.6)); nucleo.castShadow = true; g.add(nucleo);
+  const anel = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.06, 4, 6), flat(0x000000, 0xff2e9a, 2.5)); anel.rotation.x = Math.PI/2; g.add(anel);
+  const ang = Math.random() * Math.PI * 2, R = A + 4;
+  g.position.set(Math.cos(ang) * R, 1.6, Math.sin(ang) * R);
+  scene.add(g);
+  drones.push({ g, nucleo, vel: CONFIG.droneVel + onda * 0.35 + Math.random(), fase: Math.random() * 6 });
+}
+const geoFaisca = new THREE.TetrahedronGeometry(0.16, 0);
+function explodir(p, cor){
+  const mat = new THREE.MeshBasicMaterial({ color:cor });
+  for(let i = 0; i < 14; i++){
+    const m = new THREE.Mesh(geoFaisca, mat); m.position.copy(p); scene.add(m);
+    faiscas.push({ m, v: new THREE.Vector3((Math.random() - .5) * 12, Math.random() * 9, (Math.random() - .5) * 12), vida: 0.7 });
+  }
+}
+function remover(lista, i){ scene.remove(lista[i].m || lista[i].g); lista.splice(i, 1); }
+
+// ---------- HUD
+function hud(){
+  $('h-score-l').textContent = L('Pontos', 'Score'); $('h-score').textContent = pontos;
+  $('h-wave-l').textContent = L('Onda', 'Wave'); $('h-wave').textContent = onda;
+  $('h-best').textContent = L('Recorde ', 'Best ') + melhor;
+  $('h-hp').innerHTML = Array.from({ length: CONFIG.vida }, (_, i) => `<i class="${i < vida ? '' : 'off'}"></i>`).join('');
+  $('keys').innerHTML = `<span><b>WASD</b>${L('andar','move')}</span><span><b>${L('Espaço','Space')}</b>${L('pular','jump')}</span><span><b>Mouse</b>${L('mirar e atirar','aim & shoot')}</span><span><b>Esc</b>${L('pausar','pause')}</span>`;
+}
+let telaAtual = 'inicio';
+function tela(tipo){
+  telaAtual = tipo;
+  const ov = $('ov'); ov.hidden = tipo === null; if(tipo === null) return;
+  const T = {
+    inicio: [`Neon <span>Runner</span>`, L('Desvie dos drones e acerte o máximo que conseguir.', 'Dodge the drones and hit as many as you can.'), L('Jogar', 'Play')],
+    pausa:  [L('Pausado', 'Paused'), L('Clique para continuar.', 'Click to continue.'), L('Continuar', 'Resume')],
+    fim:    [`Game <span>Over</span>`, L(`Você fez ${pontos} pontos e chegou à onda ${onda}.`, `You scored ${pontos} points and reached wave ${onda}.`), L('Jogar de novo', 'Play again')],
+  }[tipo];
+  $('ov-t').innerHTML = T[0]; $('ov-p').textContent = T[1]; $('ov-b').textContent = T[2];
+}
+$('ov-b').onclick = () => { if(telaAtual === 'pausa') continuar(); else iniciar(); };
+
+function iniciar(){
+  for(const l of [tiros, drones, faiscas]) while(l.length) remover(l, 0);
+  pontos = 0; onda = 1; vida = CONFIG.vida; invul = 0; tempoOnda = 0; vy = 0; noChao = true;
+  jogador.position.set(0, 0, 0); jogador.visible = true;
+  for(let i = 0; i < 3; i++) novoDrone();
+  continuar();
+}
+function continuar(){ rodando = true; tela(null); relogio.getDelta(); hud(); }
+function pausar(){ rodando = false; atirando = false; teclas.clear(); tela('pausa'); }
+function fimDeJogo(){
+  rodando = false; atirando = false; teclas.clear();
+  explodir(jogador.position.clone().setY(1.5), 0x28f0ff); jogador.visible = false;
+  if(pontos > melhor){ melhor = pontos; localStorage.setItem('game-neon-melhor', melhor); }
+  hud(); setTimeout(() => tela('fim'), 700);
+}
+
+// ---------- loop
+const relogio = new THREE.Clock(), alvoCam = new THREE.Vector3(), offCam = new THREE.Vector3(0, 15, 13);
+function quadro(){
+  requestAnimationFrame(quadro);
+  const dt = Math.min(relogio.getDelta(), 0.05), t = relogio.elapsedTime;
+
+  // mira: ponteiro do mouse projetado na altura da arma
+  ray.setFromCamera(mouse, camera); ray.ray.intersectPlane(planoMira, mira);
+  sombraMira.position.set(mira.x, 0.03, mira.z); sombraMira.rotation.z += dt * 2;
+
+  if(rodando){
+    // andar (relativo à tela) e pular
+    const dx = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft'));
+    const dz = (teclas.has('KeyS') || teclas.has('ArrowDown')) - (teclas.has('KeyW') || teclas.has('ArrowUp'));
+    const len = Math.hypot(dx, dz) || 1;
+    jogador.position.x = THREE.MathUtils.clamp(jogador.position.x + dx / len * CONFIG.vel * dt, -A + 1, A - 1);
+    jogador.position.z = THREE.MathUtils.clamp(jogador.position.z + dz / len * CONFIG.vel * dt, -A + 1, A - 1);
+    vy -= CONFIG.gravidade * dt; jogador.position.y += vy * dt;
+    if(jogador.position.y <= 0){ jogador.position.y = 0; vy = 0; noChao = true; }
+
+    // virar para a mira + animação das pernas
+    jogador.rotation.y = Math.atan2(mira.x - jogador.position.x, mira.z - jogador.position.z);
+    const andando = dx || dz;
+    passo += dt * (andando ? 12 : 0);
+    const balanco = noChao ? Math.sin(passo) * (andando ? 0.6 : 0) : 0.5;
+    pernaE.rotation.x = balanco; pernaD.rotation.x = noChao ? -balanco : -0.3; bracoE.rotation.x = -balanco * 0.6;
+    corpo.position.y = andando && noChao ? Math.abs(Math.sin(passo)) * 0.08 : 0;
+
+    // tiros
+    recarga -= dt;
+    if(atirando && recarga <= 0){ atirar(); recarga = CONFIG.cadencia; bracoD.position.z = -0.08; }
+    bracoD.position.z += (0 - bracoD.position.z) * 0.3;
+    for(let i = tiros.length - 1; i >= 0; i--){
+      const s = tiros[i]; s.m.position.addScaledVector(s.dir, CONFIG.velTiro * dt); s.vida -= dt;
+      let acertou = false;
+      for(let j = drones.length - 1; j >= 0; j--){
+        if(s.m.position.distanceTo(drones[j].g.position) < 0.95){
+          explodir(drones[j].g.position, 0xff2e9a); remover(drones, j); pontos += 10; acertou = true; hud(); break;
+        }
+      }
+      if(acertou || s.vida <= 0) remover(tiros, i);
+    }
+
+    // drones: perseguem o jogador; pulando dá para passar por cima
+    for(let j = drones.length - 1; j >= 0; j--){
+      const d = drones[j], p = d.g.position;
+      const alvo = new THREE.Vector3(jogador.position.x - p.x, 0, jogador.position.z - p.z);
+      if(alvo.lengthSq() > 0.01) p.addScaledVector(alvo.normalize(), d.vel * dt);
+      p.y = 1.6 + Math.sin(t * 3 + d.fase) * 0.25;
+      d.nucleo.rotation.y += dt * 3; d.g.rotation.y += dt;
+      const peito = jogador.position.clone().setY(jogador.position.y + 1.5);
+      if(p.distanceTo(peito) < 1.1 && invul <= 0){
+        explodir(p, 0xff2e9a); remover(drones, j);
+        vida--; invul = 1; $('hit').classList.add('on'); setTimeout(() => $('hit').classList.remove('on'), 120); hud();
+        if(vida <= 0){ fimDeJogo(); break; }
+      }
+    }
+    invul -= dt;
+    jogador.visible = vida <= 0 ? false : invul > 0 ? Math.floor(t * 20) % 2 === 0 : true;
+
+    // ondas: novos drones com o tempo, mais rápidos a cada onda
+    tempoOnda += dt;
+    if(drones.length < 3 + onda * 2 && Math.random() < dt * (0.8 + onda * 0.25)) novoDrone();
+    if(tempoOnda > 20){ onda++; tempoOnda = 0; hud(); }
+  }
+
+  // faíscas
+  for(let i = faiscas.length - 1; i >= 0; i--){
+    const f = faiscas[i]; f.v.y -= 20 * dt; f.m.position.addScaledVector(f.v, dt); f.m.rotation.x += dt * 8; f.vida -= dt;
+    f.m.scale.setScalar(Math.max(f.vida / 0.7, 0.01));
+    if(f.vida <= 0) remover(faiscas, i);
+  }
+
+  // câmera acompanha o jogador
+  alvoCam.lerp(new THREE.Vector3(jogador.position.x, 0, jogador.position.z), 0.08);
+  camera.position.copy(alvoCam).add(offCam); camera.lookAt(alvoCam.x, 1, alvoCam.z);
+  if(CAPA){ camera.position.set(jogador.position.x - 1.2, 2.2, jogador.position.z + 5.2); camera.lookAt(jogador.position.x - 2.6, 1.3, jogador.position.z); }   // modo capa: personagem de perto, à direita
+  sol.position.set(alvoCam.x + 8, 20, alvoCam.z + 6); sol.target.position.copy(alvoCam); sol.target.updateMatrixWorld();
+  renderer.render(scene, camera);
+}
+
+// tamanho da janela do jogo
+new ResizeObserver(() => {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}).observe(box);
+
+// troca de idioma: refaz os textos do jogo
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(() => { hud(); if(!$('ov').hidden) tela(telaAtual); }, 0); });
+
+hud(); tela('inicio'); quadro();
+window.NEON = { get estado(){ return { rodando, pontos, onda, vida, drones: drones.length, tiros: tiros.length, y: jogador.position.y }; } };
+</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+</body>
+</html>

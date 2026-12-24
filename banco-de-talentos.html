@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de talentos | Doug Phil</title>
+<meta name="description" content="Cadastro de artistas para projetos futuros. Nosso objetivo é unir artistas para que todos prosperem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="paginas/pagina.css">
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+<style>
+  .head{padding-bottom:40px}
+  .tl{max-width:900px;margin:0 0 100px;display:grid;gap:22px}
+  .tl fieldset{border:1px solid var(--line);border-radius:14px;padding:28px;background:var(--bg-2);min-width:0}
+  .tl h2{font-size:20px;font-weight:800;margin-bottom:18px}
+  .tl h2 i{font:800 13px var(--font);color:var(--yolk);margin-right:10px}
+  .tl h4{font-size:13px;font-weight:700;color:var(--muted);margin:20px 0 10px}
+  .tl .dica{color:var(--muted);font-size:14px;margin-top:-10px}
+  .tl-grade{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .tl .campo{display:grid;gap:7px;font-size:13px;font-weight:600;color:var(--muted)}
+  .tl :is(.campo input,select,textarea){width:100%;height:48px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--text);font:400 15px var(--font);outline:none}
+  .tl .campo textarea{height:150px;padding:14px;resize:vertical;line-height:1.6}
+  .tl select option{background:var(--bg-2)}
+  .tl :is(input,select,textarea):focus{border-color:var(--yolk)}
+  .tl-chips{display:flex;flex-wrap:wrap;gap:8px}
+  .tl-chips label{position:relative}
+  .tl .tl-chips input{position:absolute;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+  .tl #tl-modo .tl-chips span{color:var(--text);font-weight:400}
+  .tl #tl-modo .tl-chips input:checked+span{color:var(--on-acc);font-weight:700}
+  .tl-chips span{display:block;padding:9px 15px;border:1px solid var(--line);border-radius:30px;font-size:14px;cursor:pointer;transition:.2s}
+  .tl-chips span:hover{border-color:var(--yolk)}
+  .tl-chips input:checked+span{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc);font-weight:700}
+  .tl-chips input:focus-visible+span{outline:2px solid var(--yolk);outline-offset:2px}
+  .tl .aceite{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--muted)}
+  .tl .aceite input{width:18px;height:18px;margin-top:2px;accent-color:var(--yolk);flex:none}
+  .tl .aceite a{color:var(--yolk);text-decoration:underline}
+  .tl-fim{display:grid;gap:16px;justify-items:start}
+  .tl-erro{color:#ff7a7a;font-size:14px;min-height:20px}
+  .tl-juntos{max-width:900px;margin-bottom:32px;padding:6px 0 6px 24px;border-left:3px solid var(--yolk)}
+  .tl-juntos h2{font-size:clamp(26px,3vw,38px);font-weight:800;line-height:1.1;margin-bottom:10px}
+  .tl-juntos p{color:var(--texto-fundo,#CFCBD4);font-size:17px}
+  .tl-ok{max-width:900px;margin-bottom:100px;border:1px solid rgba(31,184,102,.5);border-radius:14px;padding:34px;background:rgba(31,184,102,.08)}
+  .tl-ok h2{font-size:28px;font-weight:800;margin-bottom:8px}.tl-ok p{color:var(--texto-fundo,#CFCBD4)}
+  /* personagem ao lado: a janela fica parada na tela e a imagem desce, da cabeça aos sapatos, com a rolagem */
+  .tl-lado{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,34%);gap:36px;align-items:start}
+  .tl-lado .tl,.tl-lado .tl-ok{max-width:none}
+  .tl-img{position:sticky;top:134px;height:calc(100vh - 150px);min-height:380px;max-height:900px;overflow:hidden;margin-bottom:100px;
+    background:radial-gradient(closest-side,rgba(214,222,236,.5),rgba(var(--a1),.16) 62%,transparent);
+    -webkit-mask-image:linear-gradient(transparent,#000 7%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 7%,#000 90%,transparent)}
+  .tl-img img{position:absolute;top:0;left:50%;width:168%;max-width:none;height:auto;margin-left:-91%;will-change:transform;filter:brightness(1.25) drop-shadow(0 18px 30px rgba(0,0,0,.45))}
+  @media (max-width:1000px){.tl-lado{grid-template-columns:1fr;gap:26px}.tl-img{order:-1;position:relative;top:0;height:300px;min-height:0;margin-bottom:0}.tl-img img{width:420px;margin-left:-226px}}
+  @media (max-width:640px){.tl-grade{grid-template-columns:1fr}.tl fieldset{padding:22px 18px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">Comunidade de artistas</span>
+  <h1>Banco de <span>talentos</span></h1>
+  <p>Nosso objetivo é unir artistas para que todos prosperem, com mais projetos e trabalhos em equipe. Preencha o cadastro e faça parte do nosso banco de talentos para projetos futuros.</p>
+</div></header>
+
+<main class="wrap"><div class="tl-lado"><div class="tl-col">
+  <section class="tl-juntos">
+    <h2>Juntos vamos mais longe</h2>
+    <p>Aqui o recrutamento é feito por artistas que entendem artistas. Olhamos para o seu trabalho, o seu processo e o que você gosta de criar.</p>
+  </section>
+  <!-- No site publicado (Netlify) cada cadastro fica em: painel > Forms > "talentos" (exporta em CSV).
+       No localhost o cadastro fica só neste navegador (localStorage "leads"). -->
+  <form class="tl" id="tl" name="talentos" method="POST" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="talentos"><input type="hidden" name="habilidades"><input type="hidden" name="modalidade">
+    <p hidden><label>Não preencha: <input name="bot-field"></label></p>
+    <fieldset>
+      <h2><i>01</i><span>Seus dados</span></h2>
+      <div class="tl-grade">
+        <label class="campo"><span>Nome</span><input name="nome" autocomplete="name" maxlength="120" required></label>
+        <label class="campo"><span>E-mail</span><input name="email" type="email" autocomplete="email" maxlength="160" required></label>
+        <label class="campo"><span>Link do portfólio</span><input name="portfolio" type="url" placeholder="https://www.artstation.com/..." maxlength="300" required></label>
+        <label class="campo"><span>Área de atuação</span><select name="area" required><option value="">Escolha uma área</option><option value="Modelagem 3D">Modelagem 3D</option><option value="Personagens">Personagens</option><option value="Ambientes e cenários">Ambientes e cenários</option><option value="Escultura digital">Escultura digital</option><option value="Texturização">Texturização</option><option value="Rig e animação">Rig e animação</option><option value="Iluminação e render">Iluminação e render</option><option value="Concept art">Concept art</option><option value="VFX">VFX</option><option value="Technical art">Technical art</option><option value="UI e UX">UI e UX</option><option value="Programação de games">Programação de games</option><option value="Outra área">Outra área</option></select></label>
+        <label class="campo"><span>País de origem (opcional)</span><select name="pais" id="tl-pais"><option value="">Escolha um país</option></select></label>
+        <div class="campo" id="tl-modo" role="group" aria-label="Modalidade de trabalho"><span>Modalidade de trabalho</span><div class="tl-chips"><label><input type="checkbox" value="Home office"><span>Home office</span></label><label><input type="checkbox" value="Presencial"><span>Presencial</span></label></div></div>
+      </div>
+      <p class="dica" style="margin:16px 0 0">O país ajuda com fuso horário, idioma e contrato. Não é critério de seleção. Na modalidade, você pode marcar as duas.</p>
+    </fieldset>
+    <fieldset id="tl-skills">
+      <h2><i>02</i><span>Suas skills</span></h2>
+      <p class="dica">Marque tudo o que você domina.</p>
+      <h4>Habilidades</h4>
+      <div class="tl-chips"><label><input type="checkbox" value="Modelagem orgânica"><span>Modelagem orgânica</span></label><label><input type="checkbox" value="Hard surface"><span>Hard surface</span></label><label><input type="checkbox" value="Retopologia e UV"><span>Retopologia e UV</span></label><label><input type="checkbox" value="Texturas PBR"><span>Texturas PBR</span></label><label><input type="checkbox" value="Anatomia"><span>Anatomia</span></label><label><input type="checkbox" value="Roupas e tecidos"><span>Roupas e tecidos</span></label><label><input type="checkbox" value="Cabelo"><span>Cabelo</span></label><label><input type="checkbox" value="Rig"><span>Rig</span></label><label><input type="checkbox" value="Animação"><span>Animação</span></label><label><input type="checkbox" value="Blend Shapes"><span>Blend Shapes</span></label><label><input type="checkbox" value="Iluminação"><span>Iluminação</span></label><label><input type="checkbox" value="Shaders"><span>Shaders</span></label><label><input type="checkbox" value="Impressão 3D"><span>Impressão 3D</span></label><label><input type="checkbox" value="Ilustração"><span>Ilustração</span></label><label><input type="checkbox" value="Direção de arte"><span>Direção de arte</span></label></div>
+      <h4>Softwares</h4>
+      <div class="tl-chips"><label><input type="checkbox" value="ZBrush"><span>ZBrush</span></label><label><input type="checkbox" value="Blender"><span>Blender</span></label><label><input type="checkbox" value="Maya"><span>Maya</span></label><label><input type="checkbox" value="3ds Max"><span>3ds Max</span></label><label><input type="checkbox" value="Substance Painter"><span>Substance Painter</span></label><label><input type="checkbox" value="Marvelous Designer"><span>Marvelous Designer</span></label><label><input type="checkbox" value="Houdini"><span>Houdini</span></label><label><input type="checkbox" value="Unreal Engine"><span>Unreal Engine</span></label><label><input type="checkbox" value="Unity"><span>Unity</span></label><label><input type="checkbox" value="MetaHuman"><span>MetaHuman</span></label><label><input type="checkbox" value="Marmoset"><span>Marmoset</span></label><label><input type="checkbox" value="Photoshop"><span>Photoshop</span></label><label><input type="checkbox" value="After Effects"><span>After Effects</span></label><label><input type="checkbox" value="Python"><span>Python</span></label></div>
+      <label class="campo" style="margin-top:22px"><span>Outras skills</span><input name="outras" placeholder="Separe por vírgulas" maxlength="300"></label>
+    </fieldset>
+    <fieldset>
+      <h2><i>03</i><span>O que você gosta de criar</span></h2>
+      <label class="campo"><span>Conte o que você mais gosta de produzir e o que se sente à vontade em criar.</span><textarea name="gosta_de_criar" placeholder="Escreva com as suas palavras..." maxlength="2000" required></textarea></label>
+    </fieldset>
+    <div class="tl-fim">
+      <label class="aceite"><input type="checkbox" name="aceite" value="sim" required><span><span>Tenho 18 anos ou mais e autorizo guardar meus dados por até 24 meses para contato sobre projetos futuros. Posso pedir a exclusão quando quiser. Veja a</span> <a href="paginas/privacidade.html" target="_blank" rel="noopener">Política de privacidade</a>. <span>Seus dados são confidenciais e não são vendidos.</span></span></label>
+      <button type="submit" class="btn btn-primary">Entrar para o banco de talentos</button>
+      <div class="tl-erro" aria-live="polite"></div>
+    </div>
+  </form>
+  <div class="tl-ok" id="tl-ok" role="status" hidden><h2>Cadastro recebido!</h2><p>Obrigado por fazer parte. Quando surgir um projeto com o seu perfil, entraremos em contato pelo seu e-mail.</p></div>
+  </div>
+  <!-- personagem que acompanha o formulário: PNG ou WEBP em pé, com fundo transparente -->
+  <aside class="tl-img" aria-hidden="true"><img src="imagem_meta_v2/projetos/outfit-inverno-xadrez_dougphil.webp" width="1080" height="1920" alt=""></aside>
+</div></main>
+
+<footer><div class="wrap">Banco de talentos</div></footer>
+
+<script src="whatsapp.js"></script>
+<script>window.EN_EXTRA = {
+ "Juntos vamos mais longe": "Together we go further",
+ "Aqui o recrutamento é feito por artistas que entendem artistas. Olhamos para o seu trabalho, o seu processo e o que você gosta de criar.": "Here, recruitment is done by artists who understand artists. We look at your work, your process and what you enjoy creating.",
+ "Banco de talentos | Doug Phil": "Talent pool | Doug Phil",
+ "Banco de talentos": "Talent pool",
+ "Comunidade de artistas": "Artist community",
+ "Banco de": "Talent",
+ "talentos": "pool",
+ "Nosso objetivo é unir artistas para que todos prosperem, com mais projetos e trabalhos em equipe. Preencha o cadastro e faça parte do nosso banco de talentos para projetos futuros.": "Our goal is to bring artists together so everyone can thrive, with more projects and more teamwork. Fill in the form and join our talent pool for future projects.",
+ "Seus dados": "Your details",
+ "Nome": "Name",
+ "E-mail": "Email",
+ "Link do portfólio": "Portfolio link",
+ "Área de atuação": "Field of work",
+ "Escolha uma área": "Choose a field",
+ "Suas skills": "Your skills",
+ "Marque tudo o que você domina.": "Select everything you are good at.",
+ "Outras skills": "Other skills",
+ "Separe por vírgulas": "Separate with commas",
+ "O que você gosta de criar": "What you like to create",
+ "Conte o que você mais gosta de produzir e o que se sente à vontade em criar.": "Tell us what you most enjoy producing and feel comfortable creating.",
+ "Escreva com as suas palavras...": "Write it in your own words...",
+ "Tenho 18 anos ou mais e autorizo guardar meus dados por até 24 meses para contato sobre projetos futuros. Posso pedir a exclusão quando quiser. Veja a": "I am 18 or over and agree to my details being stored for up to 24 months for contact about future projects. I can ask for deletion at any time. See the",
+ "País de origem (opcional)": "Country of origin (optional)",
+ "Escolha um país": "Choose a country",
+ "Modalidade de trabalho": "Work arrangement",
+ "Home office": "Remote",
+ "Presencial": "On-site",
+ "O país ajuda com fuso horário, idioma e contrato. Não é critério de seleção. Na modalidade, você pode marcar as duas.": "Your country helps with time zone, language and contract. It is not a selection criterion. For work arrangement, you can choose both.",
+ "Escolha home office, presencial ou os dois.": "Choose remote, on-site or both.",
+ "Seus dados são confidenciais e não são vendidos.": "Your data is confidential and is not sold.",
+ "Entrar para o banco de talentos": "Join the talent pool",
+ "Escolha pelo menos uma skill.": "Choose at least one skill.",
+ "Não foi possível enviar agora. Tente de novo em alguns minutos.": "We could not send it right now. Please try again in a few minutes.",
+ "Cadastro recebido!": "You are in!",
+ "Obrigado por fazer parte. Quando surgir um projeto com o seu perfil, entraremos em contato pelo seu e-mail.": "Thank you for joining. When a project matches your profile, we will contact you by email.",
+ "← Voltar ao portfólio": "← Back to portfolio",
+ "Modelagem 3D": "3D modeling",
+ "Personagens": "Characters",
+ "Ambientes e cenários": "Environments and sets",
+ "Escultura digital": "Digital sculpting",
+ "Texturização": "Texturing",
+ "Rig e animação": "Rigging and animation",
+ "Iluminação e render": "Lighting and rendering",
+ "Concept art": "Concept art",
+ "VFX": "VFX",
+ "Technical art": "Technical art",
+ "UI e UX": "UI and UX",
+ "Programação de games": "Game programming",
+ "Outra área": "Other area",
+ "Habilidades": "Skills",
+ "Modelagem orgânica": "Organic modeling",
+ "Hard surface": "Hard surface",
+ "Retopologia e UV": "Retopology and UV",
+ "Texturas PBR": "PBR textures",
+ "Anatomia": "Anatomy",
+ "Roupas e tecidos": "Clothing and fabrics",
+ "Cabelo": "Hair",
+ "Rig": "Rigging",
+ "Animação": "Animation",
+ "Blend Shapes": "Blend Shapes",
+ "Iluminação": "Lighting",
+ "Shaders": "Shaders",
+ "Impressão 3D": "3D printing",
+ "Ilustração": "Illustration",
+ "Direção de arte": "Art direction",
+ "Softwares": "Software",
+ "ZBrush": "ZBrush",
+ "Blender": "Blender",
+ "Maya": "Maya",
+ "3ds Max": "3ds Max",
+ "Substance Painter": "Substance Painter",
+ "Marvelous Designer": "Marvelous Designer",
+ "Houdini": "Houdini",
+ "Unreal Engine": "Unreal Engine",
+ "Unity": "Unity",
+ "MetaHuman": "MetaHuman",
+ "Marmoset": "Marmoset",
+ "Photoshop": "Photoshop",
+ "After Effects": "After Effects",
+ "Python": "Python"
+};</script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+<script>
+(function () {
+  var f = document.getElementById('tl'), erro = f.querySelector('.tl-erro'), local = true; // envia pelo WhatsApp (leads.js)
+  // países no idioma da página, em ordem alfabética; o valor enviado é sempre o nome em português
+  var PAISES = 'AF ZA AL DE AD AO AG SA DZ AR AM AU AT AZ BS BD BB BH BE BZ BJ BY BO BA BW BR BN BG BF BI BT CV KH CM CA QA KZ TD CL CN CY CO KM CG CD KP KR CI CR HR CU DK DJ DM EG SV AE EC ER SK SI ES US EE SZ ET FJ PH FI FR GA GM GH GE GD GR GT GY GN GW GQ HT HN HK HU YE MH SB IN ID IR IQ IE IS IL IT JM JP JO KI KW LA LS LV LB LR LY LI LT LU MK MG MY MW MV ML MT MA MU MR MX MM FM MZ MD MC MN ME NA NR NP NI NE NG NO NZ OM NL PW PS PA PG PK PY PE PL PR PT KE KG GB CF CZ DO RO RW RU WS SM LC KN ST VC SN SL RS SC SG SY SO LK SD SS SE CH SR TH TW TZ TJ TL TG TO TT TN TM TR TV UA UG UY UZ VU VA VE VN ZM ZW'.split(' ');
+  function paises() {
+    var s = document.getElementById('tl-pais'), en = document.documentElement.lang.slice(0, 2) === 'en', atual = s.value;
+    if (!window.Intl || !Intl.DisplayNames) return;
+    var pt = new Intl.DisplayNames(['pt-BR'], { type: 'region' }), ver = en ? new Intl.DisplayNames(['en'], { type: 'region' }) : pt;
+    while (s.options.length > 1) s.remove(1);
+    PAISES.map(function (c) { return [ver.of(c), pt.of(c)]; }).sort(function (a, b) { return a[0].localeCompare(b[0], en ? 'en' : 'pt-BR'); }).forEach(function (p) { s.add(new Option(p[0], p[1])); });
+    s.value = atual;
+  }
+  paises(); document.addEventListener('idioma', paises);
+  // quem digita só "artstation.com/nome" não precisa lembrar do https://
+  f.portfolio.addEventListener('blur', function () { var v = this.value.trim(); if (v && !/^https?:\/\//i.test(v)) this.value = 'https://' + v; });
+  f.addEventListener('submit', async function (e) {
+    e.preventDefault(); erro.textContent = '';
+    var modo = [].map.call(f.querySelectorAll('#tl-modo input:checked'), function (c) { return c.value; });
+    if (!modo.length) { erro.textContent = 'Escolha home office, presencial ou os dois.'; document.getElementById('tl-modo').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    f.modalidade.value = modo.join(', ');
+    var skills = [].map.call(f.querySelectorAll('#tl-skills .tl-chips input:checked'), function (c) { return c.value; });
+    if (!skills.length && !f.outras.value.trim()) { erro.textContent = 'Escolha pelo menos uma skill.'; document.getElementById('tl-skills').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    f.habilidades.value = skills.join(', ');
+    var bt = f.querySelector('[type=submit]'); bt.disabled = true;
+    try {
+      if (local) {
+        var d = Object.fromEntries(new FormData(f).entries()); delete d['form-name']; delete d['bot-field']; d.tipo = 'talento';
+        var env = await window.LEADS.enviar(d); if (!env.ok) throw new Error('envio');
+      } else {
+        var r = await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(new FormData(f)).toString() });
+        if (!r.ok) throw new Error(r.status);
+      }
+      f.hidden = true; f.style.display = 'none'; var ok = document.getElementById('tl-ok'); ok.hidden = false; ok.scrollIntoView({ block: 'center' });
+    } catch (x) { erro.textContent = 'Não foi possível enviar agora. Tente de novo em alguns minutos.'; bt.disabled = false; }
+  });
+})();
+
+/* a imagem desce junto com a rolagem da página */
+(function () {
+  var q = document.querySelector('.tl-img'), foto = q.firstElementChild, col = document.querySelector('.tl-col'), atual = -1, vivo = false;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  function alvo() {
+    var p;
+    if (matchMedia('(max-width:1000px)').matches) { var b = q.getBoundingClientRect().bottom + scrollY; p = scrollY / Math.max(1, b - 130); }
+    else { var r = col.getBoundingClientRect(); p = (134 - r.top) / Math.max(1, r.height - q.offsetHeight - 100); }
+    return Math.min(1, Math.max(0, p));
+  }
+  function passo() {
+    var a = alvo(); atual = atual < 0 ? a : atual + (a - atual) * .14; if (Math.abs(a - atual) < .0005) atual = a;
+    var h = q.offsetHeight, folga = h * .07;   // folga: cabeça e sapatos ficam fora da borda esfumada
+    foto.style.transform = 'translate3d(0,' + (folga - atual * Math.max(0, foto.offsetHeight - h + folga * 2)) + 'px,0)';
+    vivo = atual !== a; if (vivo) requestAnimationFrame(passo);
+  }
+  function mexer() { if (!vivo) { vivo = true; requestAnimationFrame(passo); } }
+  addEventListener('scroll', mexer, { passive: true }); addEventListener('resize', mexer); addEventListener('load', mexer); passo();
+})();
+</script>
+</body>
+</html>

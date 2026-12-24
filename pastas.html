@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pastas do Projeto | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* mesmo template da Galeria 3D / QA */
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --ok:#5BD47A; --fail:#FF6B5E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,select,input,textarea{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 22px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+  .btn-ghost{background:none;border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  /* ---------- cabeçalho da aba ---------- */
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:18px}
+
+  /* ---------- palco: estrutura ao lado do formulário ---------- */
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:20px;padding-bottom:60px;align-items:start}
+  .tree-col{position:sticky;top:150px}
+  .tree-box{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(ellipse at 50% 0%,var(--bg-3),var(--bg-2) 70%);height:min(72vh,760px);min-height:440px;display:flex;flex-direction:column;overflow:hidden}
+  .tree-head{padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+  .tree-head .cat{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk);font-weight:700}
+  .tree-head h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin-top:6px;word-break:break-word}
+  .tree-head .cnt{font-size:13px;color:var(--muted);margin-top:4px}
+  .tree{flex:1;overflow:auto;padding:18px 24px 24px;font-size:14px}
+  .tree ul{list-style:none;padding-left:22px;border-left:1px dashed rgba(var(--a2),.25);margin-left:8px}
+  .tree>ul{padding-left:0;border-left:0;margin-left:0}
+  .tree li{padding:3px 0}
+  .tree .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tree .ico{width:18px;height:18px;flex:none;color:var(--yolk)}
+  .tree .file .ico{color:var(--muted)}
+  .tree .nm{font-weight:600}
+  .tree .file .nm{font-weight:400;color:var(--muted)}
+  .chip{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--yolk);border:1px solid rgba(var(--a1),.35);border-radius:20px;padding:0 7px;line-height:17px}
+  .tree .empty{color:var(--muted);font-size:13px;padding:20px 0}
+
+  /* ---------- formulário ---------- */
+  .form{display:flex;flex-direction:column;gap:20px}
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:24px}
+  .panel h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .panel h3 .gn{font-size:11px;color:var(--yolk-dark)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid2 .full{grid-column:1/-1}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field>span{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .field small{font-size:12px;color:var(--muted)}
+  .inp{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:14px;outline:none;transition:.2s}
+  .inp:focus{border-color:var(--yolk)}
+  select.inp option{background:var(--bg-2)}
+  textarea.inp{resize:vertical;min-height:70px}
+
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .rows-head,.frow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.9fr) 34px;gap:8px;align-items:center}
+  .pattern{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .pattern b{color:var(--text);font-weight:600}
+  .dest{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:10px}
+  .dest i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .dest.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .dest b{color:var(--text);font-weight:600;word-break:break-all}
+  .rows-head span{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .frow .inp{padding:8px 10px;font-size:13px}
+  .frow .del{height:34px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:var(--radius);cursor:pointer;font-size:16px;transition:.2s}
+  .frow .del:hover{border-color:var(--fail);color:var(--fail)}
+  .add{margin-top:6px;border:1px dashed rgba(var(--a2),.4);border-radius:var(--radius);padding:10px;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+  .add:hover{border-color:var(--yolk);color:var(--yolk)}
+  .tip{font-size:12px;color:var(--muted);margin-top:10px}
+  .tip code{color:var(--yolk);font-size:12px}
+  .check{display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer;padding:4px 0}
+  .check input{accent-color:var(--yolk);width:16px;height:16px;margin-top:3px}
+  .check small{display:block;color:var(--muted);font-size:12px}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions .btn-primary{grid-column:1/-1;padding:15px 22px;font-size:13px}
+  .msg{font-size:14px;border-radius:var(--radius);padding:12px 16px;border:1px solid var(--line);display:none}
+  .msg.show{display:block}
+  .msg.ok{border-color:rgba(91,212,122,.4);color:var(--ok)}
+  .msg.fail{border-color:rgba(255,107,94,.4);color:var(--fail)}
+  .msg.info{color:var(--muted)}
+
+  /* ---------- orçamento de horas ---------- */
+  .orc-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid rgba(var(--a1),.35);border-radius:var(--radius);background:rgba(var(--a1),.06)}
+  .orc-total b{font-size:32px;font-weight:900;color:var(--yolk);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .orc-total small{font-size:13px;color:var(--muted)}
+  .orc-send{width:100%;margin-top:16px;padding:15px 22px;font-size:13px}
+  .orc-num{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);letter-spacing:.06em;margin:-4px 0 16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  .orc-num b{color:var(--text);font-variant-numeric:tabular-nums}
+  .orc-conc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--muted);padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius);background:var(--bg)}
+  .orc-conc img{width:46px;height:46px;object-fit:cover;border-radius:3px;border:1px solid var(--line)}
+  .orc-conc a{color:var(--yolk);font-weight:600}
+  .orc-escopo:empty{display:none}
+  .orc-escopo{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:12px;border:1px dashed rgba(var(--a1),.4);border-radius:var(--radius);font-size:13px;color:var(--muted)}
+  .orc-escopo b{color:var(--text)}
+  .orc-escopo em{font-style:normal;font-size:12px}
+  .orc-escopo .alerta{color:var(--fail);font-weight:700}
+  .orc-escopo .ok{color:var(--ok);font-weight:700}
+  .orc-escopo .btn{margin-left:8px;padding:6px 12px;font-size:10px}
+
+  /* ---------- produtividade e valores de referência ---------- */
+  .produt{display:grid;grid-template-columns:1fr 1.5fr;gap:14px 60px;padding-bottom:60px}
+  .produt h2{font-size:clamp(26px,3vw,40px);font-weight:800;line-height:1.1;margin-top:10px}
+  .produt p{color:var(--texto-fundo,#CFCBD4);font-size:17px;line-height:1.65}
+  .produt p+p{margin-top:14px}
+  .vals{width:100%;border-collapse:collapse;font-size:14px;margin-top:14px}
+  .vals th{text-align:left;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:8px 6px;border-bottom:1px solid var(--line)}
+  .vals td{padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .vals td:nth-child(2){white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:700}
+  .vals td small{display:block;font-weight:500;font-size:12px;color:var(--muted)}
+  .vals a:hover{color:var(--yolk)}
+  .vals td:last-child{text-align:right}
+  .vals button{padding:7px 14px;border:1px solid var(--line);border-radius:20px;background:none;color:var(--yolk);font-weight:700;font-size:12px;cursor:pointer}
+  .vals button:hover{border-color:var(--yolk)}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:1100px){ .stage{grid-template-columns:1fr} .tree-col{position:static} .tree-box{height:auto;max-height:520px} }
+  @media (max-width:960px){ .produt{grid-template-columns:1fr} .wrap{padding:0 20px} .grid2{grid-template-columns:1fr} }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab" href="qa.html"><span class="n">06</span>QA</a>
+    <a class="tab active" href="pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="conceito.html"><span class="n">08</span>Conceito</a>  </div>
+</nav>
+<script src="menu-abas.js"></script>
+
+<header class="head">
+  <div class="wrap">
+    <span class="eyebrow">Aba 07 · Início do projeto</span>
+    <h1>Pastas <span>do projeto</span></h1>
+    <p>Preencha o formulário e crie a estrutura de pastas do projeto de uma vez, já organizada por etapa e tipo de arquivo.</p>
+  </div>
+</header>
+
+<section class="wrap produt" aria-label="Produtividade">
+  <div><span class="eyebrow">Produtividade</span><h2>Organize uma vez, produza melhor sempre</h2></div>
+  <div><p>Este sistema foi criado para dar mais organização às pastas dos seus projetos. Com a mesma estrutura em todos eles, a equipe encontra os arquivos rápido e a pipeline segue um padrão, da referência à entrega.</p><p>O orçamento já vem pré-configurado e ajuda na hora de calcular os valores de produção: informe o valor da hora e as horas estimadas e gere o PDF para o cliente.</p></div>
+</section>
+
+<main class="wrap stage">
+  <!-- prévia da estrutura (fica parada ao rolar o formulário) -->
+  <div class="tree-col">
+    <div class="tree-box">
+      <div class="tree-head">
+        <span class="cat">Prévia da estrutura</span>
+        <h2 id="t-root"></h2>
+        <div class="cnt" id="t-cnt"></div>
+      </div>
+      <div class="tree" id="tree"></div>
+    </div>
+  </div>
+
+  <!-- formulário -->
+  <form class="form" id="form" autocomplete="off" onsubmit="return false">
+    <div class="panel">
+      <h3><span class="gn">01</span>Projeto</h3>
+      <div class="grid2">
+        <label class="field full"><span>Nome do projeto</span><input class="inp" id="f-proj" placeholder="Ex.: Formulario Briefing"></label>
+        <label class="field full"><span>Nome da pasta</span><input class="inp" id="f-pasta" placeholder="Igual ao nome do projeto"><small id="f-pasta-ok"></small></label>
+        <label class="field"><span>Tipo de projeto</span>
+          <select class="inp" id="f-tipo">
+            <option value="personagem">Personagem 3D</option>
+            <option value="prop">Prop / Asset</option>
+            <option value="cenario">Cenário</option>
+            <option value="web">Web / GLB</option>
+            <option value="vazio">Em branco</option>
+          </select></label>
+        <label class="field"><span>Cliente</span><input class="inp" id="f-cli" placeholder="Opcional"></label>
+        <label class="field full"><span>Briefing</span><textarea class="inp" id="f-brief" rows="3" placeholder="Objetivo, referências, prazo, entrega…"></textarea></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="gn">02</span>Subpastas e softwares</h3>
+      <p class="pattern">Padrão: <b>Nome do projeto</b> › <b>Subpasta</b> › <b>Software</b></p>
+      <div class="rows">
+        <div class="rows-head"><span>Subpasta</span><span>Software</span><span>Tipo de arquivo</span><span></span></div>
+        <div id="rows" class="rows"></div>
+      </div>
+      <datalist id="softs"></datalist>
+      <button type="button" class="add" id="b-add">+ Adicionar subpasta</button>
+      <p class="tip">Deixe o software vazio para criar só a subpasta. Repita a subpasta para ter mais de um software nela. Os tipos de arquivo vão para o LEIAME.</p>
+    </div>
+
+    <div class="panel">
+      <h3><span class="gn">03</span>Arquivos extras</h3>
+      <label class="check"><input type="checkbox" id="o-leiame" checked><span>LEIAME.md na pasta do projeto<small>Briefing, fluxo e tabela de pastas com os tipos de arquivo.</small></span></label>
+      <label class="check"><input type="checkbox" id="o-leia"><span>Um LEIA.txt dentro de cada pasta<small>Lembra quais tipos de arquivo vão ali.</small></span></label>
+    </div>
+
+    <div id="msg" class="msg"></div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="b-criar">Criar pastas</button>
+      <button type="button" class="btn btn-ghost" id="b-zip">Baixar .zip</button>
+      <button type="button" class="btn btn-ghost" id="b-ps1">Baixar script .ps1</button>
+    </div>
+    <div class="dest" id="dest"><i></i><span id="dest-txt"></span></div>
+
+    <!-- orçamento de horas: calculadora + envio por e-mail -->
+    <div class="panel" id="orc">
+      <h3><span class="gn">04</span>Orçamento de horas</h3>
+      <div class="orc-num"><span>Orçamento nº <b id="o-num">ORC-0000</b></span><span>Ordem de serviço <b id="o-os">OS-0000</b></span></div>
+      <div class="grid2">
+        <label class="field full"><span>Nome do cliente</span><input class="inp" id="o-cliente" placeholder="Nome ou empresa"></label>
+        <label class="field"><span>E-mail</span><input class="inp" id="o-email" type="email" placeholder="cliente@exemplo.com"><small id="o-email-ok"></small></label>
+        <label class="field"><span>Telefone</span><input class="inp" id="o-fone" type="tel" inputmode="tel" placeholder="(11) 90000-0000"></label>
+        <label class="field"><span>Valor da hora (R$)</span><input class="inp" id="o-valor" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ex.: 120"></label>
+        <label class="field"><span>Horas estimadas</span><input class="inp" id="o-horas" type="number" min="0" step="0.5" inputmode="decimal" placeholder="Ex.: 40"></label>
+        <div class="field full"><span>Previsão do orçamento</span>
+          <div class="orc-total" id="o-total" aria-live="polite"><b id="o-total-v">R$ 0,00</b><small id="o-total-c"></small></div>
+        </div>
+        <div class="field full"><span>Briefing e conceito</span>
+          <div class="orc-conc" id="o-conc"></div>
+          <div class="orc-escopo" id="o-escopo" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="o-msg" class="msg" style="margin-top:16px"></div>
+      <button type="button" class="btn btn-primary orc-send" id="b-orc">Gerar PDF e enviar orçamento</button>
+      <p class="tip">Gera o PDF com número, ordem de serviço, dados do cliente, valores, briefing e imagens de conceito. O PDF é baixado, salvo na pasta do projeto (00_Orcamentos) e o seu e-mail abre com a mensagem pronta para o cliente; é só anexar o PDF.</p>
+    </div>
+
+    <!-- valores de referência: US$ por hora em Nova York (ZipRecruiter); "Usar" leva o valor em reais para o orçamento -->
+    <div class="panel" id="valores">
+      <h3><span class="gn">05</span>Valores médios de mercado</h3>
+      <p class="tip" style="margin-top:0">Quanto ganha por hora, em média, um artista em Nova York. Use como ponto de partida para o seu orçamento.</p>
+      <table class="vals"><thead><tr><th>Função</th><th>Valor por hora</th><th></th></tr></thead><tbody>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/Character-Rigger-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 08/2026">Rigger</a></td><td><span data-us="28.46">US$ 28,46</span><small data-usd="28.46"></small></td><td><button type="button" data-usar="28.46">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/Environment-Artist-Salary-in-Manhattan,NY" target="_blank" rel="noopener" title="ZipRecruiter 12/2025">Artista de cenários</a></td><td><span data-us="33.38">US$ 33,38</span><small data-usd="33.38"></small></td><td><button type="button" data-usar="33.38">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/3D-Animator-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 10/2025">Animador 3D</a></td><td><span data-us="33.59">US$ 33,59</span><small data-usd="33.59"></small></td><td><button type="button" data-usar="33.59">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/3D-Modeler-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 08/2026">Modelador 3D</a></td><td><span data-us="41.27">US$ 41,27</span><small data-usd="41.27"></small></td><td><button type="button" data-usar="41.27">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/3D-Artist-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 08/2026">Artista 3D generalista</a></td><td><span data-us="43.17">US$ 43,17</span><small data-usd="43.17"></small></td><td><button type="button" data-usar="43.17">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Jobs/3D-Lighting-Artist/-in-New-York,NY" target="_blank" rel="noopener" title="ZipRecruiter 06/2026">Artista de iluminação 3D</a></td><td><span data-us="43.5">US$ 43,50</span><small data-usd="43.5"></small></td><td><button type="button" data-usar="43.5">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Jobs/Vfx-Artist/-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 10/2026">Artista de VFX</a></td><td><span data-us="55.75">US$ 55,75</span><small data-usd="55.75"></small></td><td><button type="button" data-usar="55.75">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/3D-Character-Artist-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 08/2026">Artista de personagens 3D</a></td><td><span data-us="63.4">US$ 63,40</span><small data-usd="63.4"></small></td><td><button type="button" data-usar="63.4">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/Art-Director-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 09/2026">Diretor de arte</a></td><td><span data-us="64.04">US$ 64,04</span><small data-usd="64.04"></small></td><td><button type="button" data-usar="64.04">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/Concept-Artist-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 07/2026">Concept artist</a></td><td><span data-us="69.86">US$ 69,86</span><small data-usd="69.86"></small></td><td><button type="button" data-usar="69.86">Usar</button></td></tr>
+        <tr><td><a href="https://www.ziprecruiter.com/Salaries/Technical-Artist-Salary-in-New-York-City,NY" target="_blank" rel="noopener" title="ZipRecruiter 09/2026">Technical artist</a></td><td><span data-us="72.96">US$ 72,96</span><small data-usd="72.96"></small></td><td><button type="button" data-usar="72.96">Usar</button></td></tr>
+      </tbody></table>
+      <p class="tip">São estimativas de salário de contratados, por título de vaga, e variam conforme a experiência e a fonte. Um rigger, por exemplo, aparece entre US$ 28 e US$ 50 por hora. Em trabalho freelancer, some impostos, equipamentos e licenças.</p>
+      <p class="tip"><span>Fonte: ZipRecruiter, Nova York, dados de outubro de 2025 a outubro de 2026. Clique na função para ver a página de origem.</span> <span id="v-cot"></span></p>
+    </div>
+  </form>
+</main>
+
+<footer><div class="wrap">© 2026 Doug Phil · Pastas do projeto</div></footer>
+<script>window.EN_EXTRA = Object.assign(window.EN_EXTRA || {}, {"Produtividade":"Productivity","Organize uma vez, produza melhor sempre":"Organize once, produce better every time","Este sistema foi criado para dar mais organização às pastas dos seus projetos. Com a mesma estrutura em todos eles, a equipe encontra os arquivos rápido e a pipeline segue um padrão, da referência à entrega.":"This system was created to bring more organization to your project folders. With the same structure in every project, the team finds files quickly and the pipeline follows a standard, from reference to delivery.","O orçamento já vem pré-configurado e ajuda na hora de calcular os valores de produção: informe o valor da hora e as horas estimadas e gere o PDF para o cliente.":"The quote comes pre-configured and helps you calculate production costs: enter the hourly rate and the estimated hours, then generate the PDF for your client.","Valores médios de mercado":"Average market rates","Quanto ganha por hora, em média, um artista em Nova York. Use como ponto de partida para o seu orçamento.":"What an artist earns per hour, on average, in New York. Use it as a starting point for your quote.","Função":"Role","Valor por hora":"Hourly rate","Usar":"Use","São estimativas de salário de contratados, por título de vaga, e variam conforme a experiência e a fonte. Um rigger, por exemplo, aparece entre US$ 28 e US$ 50 por hora. Em trabalho freelancer, some impostos, equipamentos e licenças.":"These are salary estimates for employees, by job title, and they vary with experience and source. A rigger, for example, appears between US$ 28 and US$ 50 per hour. For freelance work, add taxes, equipment and licenses.","Fonte: ZipRecruiter, Nova York, dados de outubro de 2025 a outubro de 2026. Clique na função para ver a página de origem.":"Source: ZipRecruiter, New York, data from October 2025 to October 2026. Click a role to see the original page.","Rigger":"Rigger","Artista de cenários":"Environment artist","Animador 3D":"3D animator","Modelador 3D":"3D modeler","Artista 3D generalista":"3D generalist","Artista de iluminação 3D":"3D lighting artist","Artista de VFX":"VFX artist","Artista de personagens 3D":"3D character artist","Diretor de arte":"Art director","Concept artist":"Concept artist","Technical artist":"Technical artist"});</script>
+<script src="whatsapp.js"></script>
+<script src="conceito-db.js"></script>
+
+<script>
+/* =====================================================================
+   Pastas do projeto, cria a estrutura inicial de um projeto 3D
+   - MODELOS: pastas padrão de cada tipo de projeto (edite à vontade).
+   - "Criar pastas" usa a File System Access API (Chrome/Edge): o usuário
+     escolhe o local e o navegador cria as pastas ali.
+   - Alternativas: .zip com as pastas, ou script .ps1 que cria na
+     Área de Trabalho (botão direito → Executar com o PowerShell).
+   ===================================================================== */
+// padrão: Nome do projeto / Subpasta / Software   →   [subpasta, software, tipos de arquivo]
+const MODELOS = {
+  personagem: [
+    ['01_Referencias', 'PureRef', '.pur .jpg .png'],
+    ['02_HighPoly', 'ZBrush', '.ztl .zpr .fbx'],
+    ['03_LowPoly', 'Blender', '.blend .fbx'],
+    ['04_Baking', 'Marmoset Toolbag', '.tbscene .png'],
+    ['05_Texturas', 'Substance Painter', '.spp .png'],
+    ['06_Rig_Animacao', 'Blender', '.blend .fbx'],
+    ['07_Export', 'Web', '.glb .gltf'],
+    ['07_Export', 'Mobile', '.glb .fbx'],
+    ['08_Render', 'Marmoset Toolbag', '.png .jpg .mp4'],
+  ],
+  prop: [
+    ['01_Referencias', 'PureRef', '.pur .jpg .png'],
+    ['02_HighPoly', 'ZBrush', '.ztl .fbx'],
+    ['03_LowPoly', 'Blender', '.blend .fbx'],
+    ['04_Baking', 'Marmoset Toolbag', '.tbscene .png'],
+    ['05_Texturas', 'Substance Painter', '.spp .png'],
+    ['06_Export', '', '.glb .fbx'],
+    ['07_Render', 'Marmoset Toolbag', '.png .jpg'],
+  ],
+  cenario: [
+    ['01_Referencias', 'PureRef', '.pur .jpg .png'],
+    ['02_Blockout', 'Blender', '.blend .fbx'],
+    ['03_Modulos', 'ZBrush', '.ztl .fbx'],
+    ['03_Modulos', 'Blender', '.blend .fbx'],
+    ['04_Texturas', 'Substance Designer', '.sbs .sbsar .png'],
+    ['04_Texturas', 'Substance Painter', '.spp .png'],
+    ['05_Cena', 'Unreal Engine', '.umap .uasset'],
+    ['06_Export', '', '.glb .fbx'],
+    ['07_Render', 'Unreal Engine', '.png .mp4'],
+  ],
+  web: [
+    ['01_Fonte', 'Blender', '.blend .fbx'],
+    ['02_Texturas', 'Substance Painter', '.spp .png'],
+    ['02_Texturas', 'Photoshop', '.psd .png .webp'],
+    ['03_Export_GLB', 'Blender', '.glb .gltf'],
+    ['04_Otimizado', 'glTF Transform', '.glb .ktx2'],
+    ['05_QA', 'Navegador', '.md .html'],
+  ],
+  vazio: [],
+};
+const SOFTWARES = ['ZBrush','Blender','Maya','3ds Max','Substance Painter','Substance Designer','Marmoset Toolbag','Photoshop','PureRef','RizomUV','Marvelous Designer','Unreal Engine','Unity','After Effects','Premiere'];
+const CHAVE = 'pastas3d-v2';
+
+const $ = id => document.getElementById(id);
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+const L = (pt, en) => EN() ? en : pt;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// nome válido no Windows: tira < > : " | ? * e pontos/espaços no fim
+const limpar = s => String(s || '').replace(/[<>:"|?*\x00-\x1f]/g, '').replace(/[. ]+$/, '').trim();
+const caminho = s => String(s || '').split(/[\\/]+/).map(limpar).filter(p => p && p !== '..' && p !== '.').join('/');
+
+// ---------- estado do formulário (salvo no navegador)
+let st = { proj:'', pasta:'', tipo:'personagem', cli:'', brief:'', pastas: MODELOS.personagem.map(x => [...x]), leiame:true, leia:false };
+try{ st = {...st, ...JSON.parse(localStorage.getItem(CHAVE) || '{}')}; }catch(e){}
+const salvar = () => { try{ localStorage.setItem(CHAVE, JSON.stringify(st)); }catch(e){} };
+
+function raiz(){ return limpar(st.pasta) || limpar(st.proj) || L('Novo_Projeto', 'New_Project'); }
+function listaPastas(){
+  // caminhos únicos, incluindo as pastas-mãe
+  const tipos = new Map();
+  for(const [sub, soft, t] of st.pastas){
+    const c = caminho([sub, soft].filter(x => x && x.trim()).join('/')); if(!c) continue;
+    const partes = c.split('/');
+    partes.forEach((_, i) => { const p = partes.slice(0, i + 1).join('/'); if(!tipos.has(p)) tipos.set(p, ''); });
+    if(t && t.trim()) tipos.set(c, t.trim());
+  }
+  return tipos;   // Map caminho → tipos
+}
+function arquivosExtras(){
+  const arq = [];
+  if(st.leiame) arq.push(['LEIAME.md', textoLeiame()]);
+  if(st.leia) for(const [p, t] of listaPastas()) arq.push([p + '/LEIA.txt', textoLeia(p, t)]);
+  return arq;
+}
+function nomeTipo(){ return $('f-tipo').selectedOptions[0]?.text || st.tipo; }
+function hoje(){ return new Date().toLocaleString(EN() ? 'en-US' : 'pt-BR', {dateStyle:'short', timeStyle:'short'}); }
+function textoLeiame(){
+  const pastas = [...listaPastas()];
+  let md = `# ${st.proj || raiz()}\n\n`;
+  md += `- ${L('Tipo','Type')}: ${nomeTipo()}\n`;
+  if(st.cli) md += `- ${L('Cliente','Client')}: ${st.cli}\n`;
+  md += `- ${L('Criado em','Created on')}: ${hoje()}\n\n`;
+  if(st.brief) md += `## Briefing\n\n${st.brief}\n\n`;
+  md += `## ${L('Pastas','Folders')}\n\n| ${L('Pasta','Folder')} | ${L('Tipos de arquivo','File types')} |\n|---|---|\n`;
+  for(const [p, t] of pastas) md += `| ${p} | ${t || '—'} |\n`;
+  return md;
+}
+function textoLeia(p, t){
+  return `${st.proj || raiz()}, ${p}\r\n\r\n${L('Tipos de arquivo desta pasta','File types for this folder')}: ${t || L('livre','any')}\r\n`;
+}
+
+// ---------- formulário
+function desenharLinhas(){
+  $('rows').innerHTML = st.pastas.map(([n, s, t], i) => `
+    <div class="frow" data-i="${i}">
+      <input class="inp" data-k="0" value="${esc(n)}" placeholder="${L('Ex.: 03_LowPoly','E.g.: 03_LowPoly')}">
+      <input class="inp" data-k="1" value="${esc(s)}" placeholder="${L('Ex.: Blender','E.g.: Blender')}" list="softs">
+      <input class="inp" data-k="2" value="${esc(t)}" placeholder=".blend .fbx">
+      <button type="button" class="del" title="${L('Remover pasta','Remove folder')}">×</button>
+    </div>`).join('') || `<p class="tip">${L('Nenhuma pasta. Adicione abaixo ou escolha um tipo de projeto.','No folders. Add one below or pick a project type.')}</p>`;
+}
+function preencher(){
+  $('f-proj').value = st.proj; $('f-pasta').value = st.pasta; $('f-tipo').value = st.tipo;
+  $('f-cli').value = st.cli; $('f-brief').value = st.brief;
+  $('o-leiame').checked = st.leiame; $('o-leia').checked = st.leia;
+  desenharLinhas(); arvore();
+}
+$('rows').addEventListener('input', e => {
+  const row = e.target.closest('.frow'); if(!row) return;
+  st.pastas[+row.dataset.i][+e.target.dataset.k] = e.target.value; salvar(); arvore();
+});
+$('rows').addEventListener('click', e => {
+  if(!e.target.closest('.del')) return;
+  st.pastas.splice(+e.target.closest('.frow').dataset.i, 1); salvar(); desenharLinhas(); arvore();
+});
+$('b-add').onclick = () => {
+  st.pastas.push(['', '', '']); salvar(); desenharLinhas(); arvore();
+  $('rows').lastElementChild.querySelector('input').focus();
+};
+for(const [id, k] of [['f-proj','proj'],['f-pasta','pasta'],['f-cli','cli'],['f-brief','brief']])
+  $(id).addEventListener('input', e => { st[k] = e.target.value; salvar(); arvore(); });
+$('f-tipo').onchange = e => {
+  const temEdicao = st.pastas.length && JSON.stringify(st.pastas) !== JSON.stringify(MODELOS[st.tipo]);
+  if(temEdicao && !confirm(L('Trocar o tipo substitui a lista de pastas. Continuar?','Changing the type replaces the folder list. Continue?'))){ e.target.value = st.tipo; return; }
+  st.tipo = e.target.value; st.pastas = MODELOS[st.tipo].map(x => [...x]); salvar(); desenharLinhas(); arvore();
+};
+$('o-leiame').onchange = e => { st.leiame = e.target.checked; salvar(); arvore(); };
+$('o-leia').onchange = e => { st.leia = e.target.checked; salvar(); arvore(); };
+
+// ---------- prévia em árvore
+const ICO_PASTA = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const ICO_ARQ = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>';
+function arvore(){
+  const pastas = listaPastas(), extras = arquivosExtras();
+  const no = () => ({ dirs:new Map(), files:[] }), topo = no();
+  const achar = p => { let n = topo; if(p) for(const parte of p.split('/')){ if(!n.dirs.has(parte)) n.dirs.set(parte, no()); n = n.dirs.get(parte); } return n; };
+  for(const p of pastas.keys()) achar(p);
+  for(const [f] of extras){ const i = f.lastIndexOf('/'); achar(i < 0 ? '' : f.slice(0, i)).files.push(f.slice(i + 1)); }
+  const html = (n, base) => '<ul>' +
+    [...n.dirs].map(([nome, filho]) => { const p = base ? base + '/' + nome : nome, t = pastas.get(p);
+      return `<li><div class="row">${ICO_PASTA}<span class="nm">${esc(nome)}</span>${t ? t.split(/[\s,;]+/).filter(Boolean).map(x => `<span class="chip">${esc(x)}</span>`).join('') : ''}</div>${filho.dirs.size || filho.files.length ? html(filho, p) : ''}</li>`; }).join('') +
+    n.files.map(f => `<li class="file"><div class="row">${ICO_ARQ}<span class="nm">${esc(f)}</span></div></li>`).join('') + '</ul>';
+  $('t-root').textContent = raiz();
+  $('t-cnt').textContent = `${pastas.size} ${L(pastas.size === 1 ? 'pasta' : 'pastas', pastas.size === 1 ? 'folder' : 'folders')} · ${extras.length} ${L(extras.length === 1 ? 'arquivo' : 'arquivos', extras.length === 1 ? 'file' : 'files')}`;
+  $('tree').innerHTML = pastas.size || extras.length ? html(topo, '') : `<p class="empty">${L('Adicione pastas no formulário.','Add folders in the form.')}</p>`;
+  $('f-pasta-ok').textContent = L('Será criada como: ','Will be created as: ') + raiz();
+  mostrarDestino();
+}
+
+// ---------- mensagens
+function aviso(tipo, txt){ const m = $('msg'); m.className = 'msg show ' + tipo; m.textContent = txt; }
+
+// ---------- 1) criar direto na Área de Trabalho (servidor local: ferramentas\servidor-local.ps1)
+let desktop = null;      // caminho da Área de Trabalho, se o servidor local responder
+async function checarServidor(){
+  try{ const r = await fetch('api/criar-pastas', { cache:'no-store' }); const j = r.ok ? await r.json() : null; desktop = j?.destino || null; }catch(e){ desktop = null; }
+  mostrarDestino();
+}
+function mostrarDestino(){
+  $('dest').classList.toggle('on', !!desktop);
+  $('dest-txt').innerHTML = desktop
+    ? L('Cria direto em: ','Creates directly in: ') + `<b>${esc(desktop)}\\${esc(raiz())}</b>`
+    : esc(L('Pela internet, “Criar pastas” abre a janela na Área de Trabalho para você confirmar (Chrome/Edge). Para criar direto nela, use “Baixar script .ps1”.','Online, “Create folders” opens the window at your Desktop for you to confirm (Chrome/Edge). To create straight there, use “Download .ps1 script”.'));
+}
+$('b-criar').onclick = async () => {
+  if(!st.proj.trim() && !st.pasta.trim()){ aviso('fail', L('Preencha o nome do projeto.','Fill in the project name.')); $('f-proj').focus(); return; }
+  if(!desktop) await checarServidor();   // o servidor pode ter demorado: confere de novo antes de abrir a janela
+  if(desktop){
+    const b = $('b-criar'), txt = b.textContent;
+    b.disabled = true; b.textContent = L('Criando…','Creating…'); aviso('info', L('Criando as pastas na Área de Trabalho…','Creating the folders on the Desktop…'));
+    try{
+      const r = await fetch('api/criar-pastas', { method:'POST', headers:{ 'Content-Type':'application/json' },
+        body: JSON.stringify({ raiz: raiz(), pastas: [...listaPastas().keys()], arquivos: arquivosExtras().map(([caminho, texto]) => ({ caminho, texto })) }) });
+      const j = await r.json();
+      if(!j.ok) throw new Error(j.erro || r.status);
+      aviso('ok', (j.existia ? L('Estrutura completada em: ','Structure filled in at: ') : L('Pronto! Pasta criada em: ','Done! Folder created at: ')) + j.caminho +
+        L(` · ${j.pastas} pastas, ${j.arquivos} arquivo(s)`, ` · ${j.pastas} folders, ${j.arquivos} file(s)`) + (j.pulados ? L(` · ${j.pulados} já existia(m) e foi(ram) mantido(s)`, ` · ${j.pulados} already existed and were kept`) : ''));
+      return;
+    }catch(e){ console.warn('servidor local', e); aviso('fail', L('O servidor local não criou as pastas: ','The local server did not create the folders: ') + e.message); return; }
+    finally{ b.disabled = false; b.textContent = txt; }
+  }
+  if(!window.showDirectoryPicker){ aviso('fail', L('Este navegador não cria pastas direto. Use “Baixar .zip” ou “Baixar script .ps1”.','This browser cannot create folders directly. Use “Download .zip” or “Download .ps1 script”.')); return; }
+  let destino;
+  try{ destino = await showDirectoryPicker({ mode:'readwrite', startIn:'desktop' }); }
+  catch(e){ if(e.name !== 'AbortError') aviso('fail', e.message); return; }
+  const nome = raiz();
+  let existe = false;
+  try{ await destino.getDirectoryHandle(nome); existe = true; }catch(e){}
+  if(existe && !confirm(L(`A pasta “${nome}” já existe em ${destino.name}. Completar a estrutura dentro dela? Nada será apagado.`, `The folder “${nome}” already exists in ${destino.name}. Fill in the structure inside it? Nothing will be deleted.`))) return;
+  try{
+    const r = await criarEm(destino, nome);
+    aviso('ok', L(`Pronto: “${nome}” criada em ${destino.name} com ${r.pastas} pastas e ${r.arquivos} arquivo(s).`, `Done: “${nome}” created in ${destino.name} with ${r.pastas} folders and ${r.arquivos} file(s).`) + (r.pulados ? L(` ${r.pulados} arquivo(s) já existiam e foram mantidos.`, ` ${r.pulados} file(s) already existed and were kept.`) : ''));
+  }catch(e){ console.error(e); aviso('fail', L('Não foi possível criar as pastas: ','Could not create the folders: ') + e.message); }
+};
+async function criarEm(destino, nome){
+  const raizH = await destino.getDirectoryHandle(nome, { create:true });
+  const cache = new Map([['', raizH]]);
+  const dir = async p => {
+    if(cache.has(p)) return cache.get(p);
+    const i = p.lastIndexOf('/'), pai = await dir(i < 0 ? '' : p.slice(0, i));
+    const h = await pai.getDirectoryHandle(p.slice(i + 1), { create:true }); cache.set(p, h); return h;
+  };
+  const pastas = listaPastas(); let arquivos = 0, pulados = 0;
+  for(const p of pastas.keys()) await dir(p);
+  for(const [f, txt] of arquivosExtras()){
+    const i = f.lastIndexOf('/'), d = await dir(i < 0 ? '' : f.slice(0, i)), n = f.slice(i + 1);
+    try{ await d.getFileHandle(n); pulados++; continue; }catch(e){}            // não sobrescreve
+    const w = await (await d.getFileHandle(n, { create:true })).createWritable();
+    await w.write(txt); await w.close(); arquivos++;
+  }
+  return { pastas: pastas.size, arquivos, pulados };
+}
+
+// ---------- 2) .zip (qualquer navegador), zip simples, sem compressão
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for(const x of b) c = CRC[(c ^ x) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zip(entradas){        // [[caminho, Uint8Array|null(pasta)]]
+  const enc = new TextEncoder(), partes = [], central = []; let off = 0;
+  const d = new Date(), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  for(const [nome, dados] of entradas){
+    const n = enc.encode(nome), b = dados || new Uint8Array(0), crc = dados ? crc32(b) : 0;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true);
+    h.setUint32(14, crc, true); h.setUint32(18, b.length, true); h.setUint32(22, b.length, true); h.setUint16(26, n.length, true);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(12, tm, true); c.setUint16(14, dt, true);
+    c.setUint32(16, crc, true); c.setUint32(20, b.length, true); c.setUint32(24, b.length, true); c.setUint16(28, n.length, true);
+    c.setUint32(38, dados ? 0 : 0x10, true); c.setUint32(42, off, true);
+    partes.push(h, n, b); central.push(c, n); off += 30 + n.length + b.length;
+  }
+  const tam = central.reduce((s, x) => s + x.byteLength, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, entradas.length, true); e.setUint16(10, entradas.length, true); e.setUint32(12, tam, true); e.setUint32(16, off, true);
+  return new Blob([...partes, ...central, e], { type:'application/zip' });
+}
+function baixar(blob, nome){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 3000);
+}
+$('b-zip').onclick = () => {
+  const r = raiz(), enc = new TextEncoder();
+  const ent = [[r + '/', null], ...[...listaPastas().keys()].map(p => [`${r}/${p}/`, null]), ...arquivosExtras().map(([f, t]) => [`${r}/${f}`, enc.encode(t)])];
+  baixar(zip(ent), r.replace(/\s+/g, '_') + '.zip');
+  aviso('info', L('Zip baixado. Extraia na Área de Trabalho (ou onde preferir).','Zip downloaded. Extract it to your Desktop (or anywhere you like).'));
+};
+
+// ---------- 3) script PowerShell (cria na Área de Trabalho)
+function scriptPs1(){
+  const q = s => "'" + String(s).replace(/'/g, "''") + "'";
+  const pastas = [...listaPastas().keys()].map(p => '    ' + q(p.replace(/\//g, '\\')));
+  let s = `# ${L('Cria a estrutura do projeto','Creates the project structure')} "${raiz()}"\r\n# ${L('Gerado pela aba 07 · Pastas do portfólio Doug Phil','Generated by the Doug Phil portfolio, tab 07 · Folders')}\r\n` +
+    `# ${L('Uso: botão direito → Executar com o PowerShell (cria na Área de Trabalho)','Usage: right-click → Run with PowerShell (creates on the Desktop)')}\r\n` +
+    `param([string]$Destino = [Environment]::GetFolderPath('Desktop'))\r\n$ErrorActionPreference = 'Stop'\r\n` +
+    `$raiz = Join-Path $Destino ${q(raiz())}\r\n$pastas = @(\r\n${pastas.join(",\r\n")}\r\n)\r\n` +
+    `New-Item -ItemType Directory -Force -Path $raiz | Out-Null\r\n` +
+    `foreach ($p in $pastas) { New-Item -ItemType Directory -Force -Path (Join-Path $raiz $p) | Out-Null }\r\n`;
+  for(const [f, txt] of arquivosExtras()){
+    s += `$arq = Join-Path $raiz ${q(f.replace(/\//g, '\\'))}\r\nif (-not (Test-Path -LiteralPath $arq)) {\r\n  Set-Content -LiteralPath $arq -Encoding UTF8 -Value @'\r\n${txt.replace(/\r?\n/g, '\r\n').replace(/^'@/gm, " '@")}\r\n'@\r\n}\r\n`;
+  }
+  s += `Write-Host (${q(L('Projeto criado em: ','Project created at: '))} + $raiz)\r\n`;
+  return s;
+}
+window.PASTAS = { scriptPs1, listaPastas, raiz };
+$('b-ps1').onclick = () => {
+  baixar(new Blob(['\uFEFF' + scriptPs1()], { type:'text/plain' }), 'Criar_' + raiz().replace(/[^\w-]+/g, '_') + '.ps1');
+  aviso('info', L('Script baixado. Clique com o botão direito nele → Executar com o PowerShell. As pastas aparecem na Área de Trabalho.','Script downloaded. Right-click it → Run with PowerShell. The folders show up on your Desktop.'));
+};
+
+// troca de idioma: redesenha os textos montados
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(() => { desenharLinhas(); arvore(); }, 0); });
+
+$('softs').innerHTML = SOFTWARES.map(s => `<option value="${esc(s)}">`).join('');
+preencher();
+checarServidor();
+
+// ---------- 04 · orçamento de horas: cliente, nº do orçamento, ordem de serviço, PDF e envio
+const ORC_KEY = 'pastas3d-orc', SEQ_KEY = 'orc-seq', HIST_KEY = 'orc-historico';
+const brl = v => v.toLocaleString(EN() ? 'en-US' : 'pt-BR', { style:'currency', currency:'BRL' });
+const num = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return isFinite(v) && v > 0 ? v : 0; };
+const emailOk = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
+const pastaProj = () => (st.pasta.trim() || st.proj.trim()).replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim();
+
+// numeração: ORC-AAAA-0001 e OS-AAAA-0001 (sobe 1 a cada PDF gerado; reinicia a cada ano)
+function proximoNumero(){
+  const ano = new Date().getFullYear();
+  let s = { ano, n:0 }; try{ s = { ...s, ...JSON.parse(localStorage.getItem(SEQ_KEY) || '{}') }; }catch(e){}
+  const n = s.ano === ano ? s.n + 1 : 1, pad = String(n).padStart(4, '0');
+  return { ano, n, orc:`ORC-${ano}-${pad}`, os:`OS-${ano}-${pad}` };
+}
+function mostrarNumero(){ const p = proximoNumero(); $('o-num').textContent = p.orc; $('o-os').textContent = p.os; }
+
+function orcamento(){
+  const valor = num('o-valor'), horas = num('o-horas'), total = valor * horas;
+  $('o-total-v').textContent = brl(total);
+  $('o-total-c').textContent = valor && horas
+    ? `${horas.toLocaleString(EN() ? 'en-US' : 'pt-BR')} h × ${brl(valor)}${EN() ? '/h' : '/hora'}`
+    : L('Preencha o valor da hora e as horas.', 'Fill in the hourly rate and the hours.');
+  const em = $('o-email').value.trim();
+  $('o-email-ok').textContent = em && !emailOk(em) ? L('E-mail incompleto.', 'Incomplete e-mail.') : '';
+  try{ localStorage.setItem(ORC_KEY, JSON.stringify({ valor:$('o-valor').value, horas:$('o-horas').value, email:$('o-email').value, cliente:$('o-cliente').value, fone:$('o-fone').value })); }catch(e){}
+  setTimeout(mostrarEscopo, 0);
+  return { valor, horas, total };
+}
+
+// cruzamento análise do conceito × orçamento: horas sugeridas pelo escopo da imagem
+// (ajuste os pesos aqui: horas-base por tipo de projeto, por elemento de personagem e por objeto de cenário)
+const HORAS_ANALISE = { base:{ personagem:12, prop:4, cenario:8, web:6, vazio:0 }, porElemento:2, porObjeto:1.5, blocagem:4 };
+function escopo(){
+  const an = conceitos.map(c => c.analise).filter(Boolean);
+  if(!an.length) return null;
+  const mx = k => Math.max(...an.map(a => +a[k] || 0));
+  const e = { personagens: mx('personagens'), elementos: mx('elementos_personagem'), objetos: mx('objetos_cenario'), estimado: an.some(a => a.estimado) };
+  const H = HORAS_ANALISE;
+  e.horas = Math.round((H.base[st.tipo] ?? 8) + e.personagens * e.elementos * H.porElemento + e.objetos * H.porObjeto + H.blocagem);
+  return e;
+}
+function mostrarEscopo(){
+  const e = escopo(), box = $('o-escopo'); if(!box) return;
+  if(!e){ box.innerHTML = ''; return; }
+  const hs = num('o-horas'), dif = hs ? hs - e.horas : 0;
+  box.innerHTML = `<div><b>${L('Pela análise do conceito', 'From the concept analysis')}:</b> ${e.personagens} ${L('personagem(ns)', 'character(s)')} × ${e.elementos} ${L('elementos', 'items')} · ${e.objetos} ${L('objetos de cenário', 'set objects')}${e.estimado ? ` <em>(${L('estimativa automática', 'automatic estimate')})</em>` : ''}</div>
+    <div>${L('Sugestão', 'Suggestion')}: <b>${e.horas} h</b>${hs ? ` · ${L('você estimou', 'you estimated')} ${hs} h <span class="${Math.abs(dif) > e.horas * .2 ? 'alerta' : 'ok'}">(${dif > 0 ? '+' : ''}${dif} h)</span>` : ''}
+    <button type="button" class="btn btn-ghost" id="b-sug">${L('Usar horas sugeridas', 'Use suggested hours')}</button></div>`;
+  $('b-sug').onclick = () => { $('o-horas').value = e.horas; orcamento(); mostrarEscopo(); };
+}
+
+// imagens de conceito do projeto (aba 08), entram no briefing do PDF
+let conceitos = [];
+async function carregarConceitos(){
+  conceitos = (window.CONCEITO && pastaProj()) ? await CONCEITO.listar(pastaProj()).catch(() => []) : [];
+  setTimeout(mostrarEscopo, 0);
+  $('o-conc').innerHTML = (conceitos.length
+    ? conceitos.slice(0, 6).map(c => `<img src="${c.dataURL}" alt="">`).join('') + `<span>${conceitos.length} ${L(conceitos.length > 1 ? 'imagens de conceito' : 'imagem de conceito', conceitos.length > 1 ? 'concept images' : 'concept image')} + ${L('briefing do bloco 01', 'brief from block 01')}</span>`
+    : `<span>${L('Briefing do bloco 01, sem imagens.', 'Brief from block 01, no images.')}</span>`)
+    + ` <a href="conceito.html">${L('Enviar imagens na aba Conceito →', 'Send images in the Concept tab →')}</a>`;
+}
+
+function avisoOrc(tipo, txt){ const m = $('o-msg'); m.className = 'msg show ' + tipo; m.textContent = txt; }
+
+// carrega o jsPDF só quando precisar
+let jspdf = null;
+function carregarPDF(){
+  if(jspdf) return Promise.resolve(jspdf);
+  return new Promise((ok, erro) => {
+    const s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+    s.onload = () => { jspdf = window.jspdf.jsPDF; ok(jspdf); }; s.onerror = () => erro(new Error('jsPDF')); document.head.appendChild(s);
+  });
+}
+
+// monta o PDF do orçamento (A4)
+async function montarPDF(d){
+  const PDF = await carregarPDF(), doc = new PDF({ unit:'mm', format:'a4' });
+  const W = 210, M = 16, LW = W - M * 2, AM = [246, 178, 27], ESC = [28, 24, 18], CIN = [120, 112, 100];
+  let y = 0;
+  const novaPagina = () => { doc.addPage(); y = 20; };
+  const garante = h => { if(y + h > 280) novaPagina(); };
+  const titulo = t => { garante(14); y += 4; doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...AM); doc.text(t.toUpperCase(), M, y); y += 2; doc.setDrawColor(230, 222, 205); doc.line(M, y, W - M, y); y += 6; };
+  const linha = (rot, val) => { garante(7); doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...CIN); doc.text(rot, M, y); doc.setTextColor(...ESC); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(String(val || '-'), M + 42, y); y += 6.5; };
+
+  // cabeçalho
+  doc.setFillColor(...ESC); doc.rect(0, 0, W, 38, 'F');
+  doc.setFillColor(...AM); doc.circle(M + 7, 19, 7, 'F');
+  doc.setTextColor(...ESC); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text('DP', M + 7, 20.5, { align:'center' });
+  doc.setTextColor(255, 255, 255); doc.setFontSize(15); doc.text('DOUG PHIL', M + 18, 17.5);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(200, 192, 176); doc.text(L('Artista 3D · Personagens, cenários e 3D para web', '3D Artist · Characters, environments and web 3D'), M + 18, 23);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...AM); doc.text(L('ORÇAMENTO', 'QUOTE'), W - M, 17, { align:'right' });
+  doc.setFontSize(9.5); doc.setTextColor(255, 255, 255); doc.text(`${L('Nº', 'No.')} ${d.orc}`, W - M, 23.5, { align:'right' });
+  doc.setFont('helvetica', 'normal'); doc.setTextColor(200, 192, 176); doc.text(`${L('Ordem de serviço', 'Service order')} ${d.os}`, W - M, 29, { align:'right' });
+  y = 48;
+  doc.setFontSize(9); doc.setTextColor(...CIN);
+  doc.text(`${L('Emitido em', 'Issued on')} ${d.data}  ·  ${L('Válido até', 'Valid until')} ${d.validade}`, M, y); y += 6;
+
+  titulo(L('Cliente', 'Client'));
+  linha(L('Nome', 'Name'), d.cliente); linha('E-mail', d.email); linha(L('Telefone', 'Phone'), d.fone);
+
+  titulo(L('Projeto', 'Project'));
+  linha(L('Projeto', 'Project'), d.projeto); linha(L('Tipo', 'Type'), d.tipo); linha(L('Pasta', 'Folder'), d.pasta);
+  if(d.escopo){                                                          // escopo vindo da análise do conceito (aba 08)
+    titulo(L('Escopo pela análise do conceito', 'Scope from the concept analysis'));
+    linha(L('Personagens', 'Characters'), d.escopo.personagens); linha(L('Elementos/personagem', 'Items/character'), d.escopo.elementos);
+    linha(L('Objetos de cenário', 'Set objects'), d.escopo.objetos); linha(L('Horas sugeridas', 'Suggested hours'), d.escopo.horas + ' h');
+  }
+
+  // serviço e valores
+  titulo(L('Serviço e valores', 'Service and pricing'));
+  garante(30);
+  doc.setFillColor(246, 241, 230); doc.rect(M, y - 4.5, LW, 8, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...CIN);
+  doc.text(L('DESCRIÇÃO', 'DESCRIPTION'), M + 2, y); doc.text(L('HORAS', 'HOURS'), M + 104, y, { align:'right' }); doc.text(L('VALOR/HORA', 'RATE/HOUR'), M + 140, y, { align:'right' }); doc.text('TOTAL', W - M - 2, y, { align:'right' });
+  y += 9; doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...ESC);
+  doc.text(`${L('Produção 3D', '3D production')} - ${d.tipo}`, M + 2, y); doc.text(d.horasTxt, M + 104, y, { align:'right' }); doc.text(d.valorTxt, M + 140, y, { align:'right' }); doc.text(d.totalTxt, W - M - 2, y, { align:'right' });
+  y += 5; doc.setDrawColor(230, 222, 205); doc.line(M, y, W - M, y); y += 9;
+  doc.setFillColor(...ESC); doc.rect(W - M - 78, y - 6.5, 78, 12, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(200, 192, 176); doc.text(L('TOTAL PREVISTO', 'ESTIMATED TOTAL'), W - M - 74, y + 1);
+  doc.setFontSize(13); doc.setTextColor(...AM); doc.text(d.totalTxt, W - M - 3, y + 1.2, { align:'right' }); y += 14;
+
+  // briefing + imagens de conceito
+  titulo('Briefing');
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.setTextColor(...ESC);
+  for(const l of doc.splitTextToSize(d.briefing || L('Sem briefing.', 'No brief.'), LW)){ garante(6); doc.text(l, M, y); y += 5.2; }
+  if(d.imagens.length){
+    y += 4; garante(10); doc.setFont('helvetica', 'bold'); doc.setFontSize(8.5); doc.setTextColor(...CIN);
+    doc.text(L(`IMAGENS DE CONCEITO (${d.imagens.length})`, `CONCEPT IMAGES (${d.imagens.length})`), M, y); y += 5;
+    const colW = (LW - 6) / 2;
+    for(let k = 0; k < d.imagens.length; k += 2){
+      const par = d.imagens.slice(k, k + 2);
+      const alturas = par.map(im => Math.min(85, colW * im.h / im.w));
+      const hMax = Math.max(...alturas);
+      const notas = par.map(im => im.nota ? doc.splitTextToSize(im.nota, colW) : []);
+      garante(hMax + 8 + Math.max(...notas.map(n => n.length)) * 4.5);
+      par.forEach((im, i) => {
+        const x = M + i * (colW + 6), h = alturas[i], w = h * im.w / im.h;
+        doc.addImage(im.dataURL, 'JPEG', x, y, w, h);
+        doc.setDrawColor(230, 222, 205); doc.rect(x, y, w, h);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...CIN);
+        doc.text(doc.splitTextToSize(im.nome, colW)[0], x, y + h + 4);
+        if(notas[i].length){ doc.setTextColor(...ESC); doc.setFontSize(8.5); doc.text(notas[i], x, y + h + 8.5); }
+      });
+      y += hMax + 8 + Math.max(...notas.map(n => n.length)) * 4.5 + 4;
+    }
+  }
+
+  // condições + rodapé em todas as páginas
+  garante(30); titulo(L('Condições', 'Terms'));   // título e texto das condições ficam na mesma página
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...ESC);
+  for(const l of doc.splitTextToSize(L('Valores baseados nas horas estimadas. Alterações de escopo após a aprovação podem mudar o total. A ordem de serviço só começa depois da aprovação deste orçamento.', 'Pricing based on the estimated hours. Scope changes after approval may change the total. The service order only starts after this quote is approved.'), LW)){ garante(6); doc.text(l, M, y); y += 4.8; }
+  const tot = doc.getNumberOfPages();
+  for(let p = 1; p <= tot; p++){
+    doc.setPage(p); doc.setFontSize(8); doc.setTextColor(...CIN);
+    doc.text(`Doug Phil · ${d.orc} · ${d.os}`, M, 290); doc.text(`${p}/${tot}`, W - M, 290, { align:'right' });
+  }
+  return doc;
+}
+
+const blobBase64 = b => new Promise(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(b); });
+
+async function enviarOrcamento(){
+  const { valor, horas, total } = orcamento();
+  const cliente = $('o-cliente').value.trim(), em = $('o-email').value.trim(), fone = $('o-fone').value.trim();
+  if(!cliente){ avisoOrc('fail', L('Preencha o nome do cliente.', 'Fill in the client name.')); $('o-cliente').focus(); return; }
+  if(!emailOk(em)){ avisoOrc('fail', L('Digite um e-mail válido.', 'Enter a valid e-mail.')); $('o-email').focus(); return; }
+  if(!valor || !horas){ avisoOrc('fail', L('Preencha o valor da hora e as horas estimadas.', 'Fill in the hourly rate and the estimated hours.')); $(valor ? 'o-horas' : 'o-valor').focus(); return; }
+  const b = $('b-orc'), txt = b.textContent; b.disabled = true; b.textContent = L('Gerando PDF…', 'Building PDF…');
+  try{
+    await carregarConceitos();
+    const n = proximoNumero(), hoje = new Date(), val = new Date(hoje.getTime() + 15 * 864e5);
+    const fmt = dt => dt.toLocaleDateString(EN() ? 'en-US' : 'pt-BR');
+    const proj = st.proj.trim() || st.pasta.trim() || L('Projeto', 'Project');
+    const d = { orc:n.orc, os:n.os, data:fmt(hoje), validade:fmt(val), cliente, email:em, fone, projeto:proj, tipo:nomeTipo(), pasta:pastaProj() || '-',
+      horasTxt: `${horas.toLocaleString(EN() ? 'en-US' : 'pt-BR')} h`, valorTxt: brl(valor), totalTxt: brl(total),
+      briefing: st.brief.trim(), imagens: conceitos, escopo: escopo() };
+    const doc = await montarPDF(d), nome = `Orcamento_${n.orc}.pdf`, blob = doc.output('blob');
+    doc.save(nome);                                                         // 1) baixa o PDF
+    let salvo = '';
+    if(servidorOk && pastaProj()){                                          // 2) guarda na pasta do projeto
+      try{
+        const r = await fetch('/api/salvar-arquivo', { method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ raiz: pastaProj(), caminho: `00_Orcamentos/${nome}`, base64: await blobBase64(blob) }) });
+        const j = await r.json(); if(j.ok) salvo = j.caminho;
+      }catch(e){}
+    }
+    localStorage.setItem(SEQ_KEY, JSON.stringify({ ano:n.ano, n:n.n }));     // 3) consome o número
+    try{ const h = JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); h.push({ orc:n.orc, os:n.os, data:hoje.toISOString(), cliente, email:em, projeto:proj, total }); localStorage.setItem(HIST_KEY, JSON.stringify(h.slice(-200))); }catch(e){}
+    // 4) abre o e-mail com a mensagem pronta (o PDF vai em anexo pelo usuário)
+    const corpo = [
+      L(`Olá, ${cliente}!`, `Hi ${cliente},`), '',
+      L(`Segue o orçamento ${n.orc} (ordem de serviço ${n.os}) do projeto ${proj}.`, `Here is quote ${n.orc} (service order ${n.os}) for the ${proj} project.`), '',
+      `${L('Horas estimadas', 'Estimated hours')}: ${d.horasTxt}`, `${L('Valor da hora', 'Hourly rate')}: ${d.valorTxt}`, `${L('Total previsto', 'Estimated total')}: ${d.totalTxt}`,
+      `${L('Válido até', 'Valid until')}: ${d.validade}`, '',
+      L(`O PDF completo, com briefing e imagens de conceito, está em anexo (${nome}).`, `The full PDF, with brief and concept images, is attached (${nome}).`), '',
+      'Doug Phil',
+    ].join('\n');
+    location.href = `mailto:${encodeURIComponent(em)}?subject=${encodeURIComponent(L(`Orçamento ${n.orc} - ${proj}`, `Quote ${n.orc} - ${proj}`))}&body=${encodeURIComponent(corpo)}`;
+    avisoOrc('ok', L(`Orçamento ${n.orc} / ${n.os} gerado: ${brl(total)}. PDF baixado${salvo ? ' e salvo em ' + salvo : ''}. Anexe o PDF no e-mail que abriu.`,
+                     `Quote ${n.orc} / ${n.os} created: ${brl(total)}. PDF downloaded${salvo ? ' and saved to ' + salvo : ''}. Attach the PDF to the e-mail that opened.`));
+    mostrarNumero();
+  }catch(e){
+    avisoOrc('fail', L('Não foi possível gerar o PDF (sem internet para carregar o gerador?).', 'Could not build the PDF (no internet to load the generator?).'));
+  }finally{ b.disabled = false; b.textContent = txt; }
+}
+
+let servidorOk = false;
+fetch('/api/salvar-arquivo').then(r => r.json()).then(j => servidorOk = !!j.ok).catch(() => {});
+try{ const o = JSON.parse(localStorage.getItem(ORC_KEY) || 'null'); if(o){ for(const [id, k] of [['o-valor','valor'],['o-horas','horas'],['o-email','email'],['o-cliente','cliente'],['o-fone','fone']]) $(id).value = o[k] || ''; } }catch(e){}
+if(!$('o-cliente').value && st.cli) $('o-cliente').value = st.cli;
+for(const id of ['o-valor', 'o-horas', 'o-email', 'o-cliente', 'o-fone']) $(id).addEventListener('input', orcamento);
+for(const id of ['f-proj', 'f-pasta']) $(id).addEventListener('input', () => setTimeout(carregarConceitos, 0));
+$('b-orc').onclick = enviarOrcamento;
+
+// ---------- 05 · valores de referência em reais (cotação do dia vem do servidor da loja; sem ele, vale a guardada aqui)
+let cotVal = { brl:5.6568, data:'2026-12-23' };
+function valoresBRL(){
+  document.querySelectorAll('[data-usd]').forEach(e => { e.textContent = brl(e.dataset.usd * cotVal.brl); });
+  document.querySelectorAll('[data-us]').forEach(e => { e.textContent = 'US$ ' + (+e.dataset.us).toLocaleString(EN() ? 'en-US' : 'pt-BR', { minimumFractionDigits:2 }); });
+  $('v-cot').textContent = L('Dólar a', 'Dollar at') + ' ' + brl(cotVal.brl) + ' (' + cotVal.data.split('-').reverse().join('/') + ').';
+}
+valoresBRL(); document.addEventListener('idioma', valoresBRL);
+addEventListener('load', () => {
+  const s = window.SITE && SITE.LOJA && SITE.LOJA.servidor;
+  if(!s || (/localhost/.test(s) && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname))) return;
+  fetch(s + '/api/config').then(r => r.json()).then(c => { if(c.cotacao && c.cotacao.brl > 0){ cotVal = c.cotacao; valoresBRL(); } }).catch(() => {});
+});
+$('valores').addEventListener('click', e => {
+  const b = e.target.closest('[data-usar]'); if(!b) return;
+  const usar = () => { $('o-valor').value = (b.dataset.usar * cotVal.brl).toFixed(2); orcamento(); $('orc').scrollIntoView({ behavior:'smooth', block:'center' }); };
+  if(window.SITE && !SITE.sessao()) SITE.abrirLogin(usar); else usar();   // o orçamento é só para cadastrados
+});
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(() => { orcamento(); carregarConceitos(); }, 0); });
+mostrarNumero(); carregarConceitos();
+$('f-tipo').addEventListener('change', () => setTimeout(mostrarEscopo, 0));
+window.ORC = { montarPDF, proximoNumero, carregarConceitos, escopo };
+</script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

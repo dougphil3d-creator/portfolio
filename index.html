@@ -1,0 +1,1215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doug Phil | Artista 3D</title>
+<meta name="description" content="Doug Phil, artista 3D generalista em São Paulo. Personagens, ambientes e experiências interativas para games, filmes, simuladores e web.">
+<meta name="author" content="Doug Phil">
+<meta property="og:title" content="Doug Phil | Artista 3D">
+<meta property="og:description" content="Personagens, ambientes e experiências interativas, da criação à implantação do projeto.">
+<meta property="og:type" content="profile">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- model-viewer: exibe os .glb da seção "Do concept ao 3D" -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root{
+    --yolk:#F6B21B;        /* amarelo ovo principal */
+    --yolk-bright:#FFC93C;
+    --yolk-deep:#D98E04;
+    --yolk-dark:#8A5A00;
+    --cream:#FFF4D6;
+    --bg:#0A0907;
+    --bg-2:#12100C;
+    --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14);
+    --text:#F5EFE2;
+    --muted:#A79F8C;
+    --radius:4px;
+    --max:1320px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  img{max-width:100%;display:block}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  h1,h2,h3{line-height:1.02;letter-spacing:-.02em;font-weight:800}
+
+  /* ---------- botões ---------- */
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 30px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright);transform:translateY(-2px);box-shadow:0 12px 40px -10px rgba(var(--a1),.6)}
+  .btn-ghost{border-color:rgba(245,239,226,.35);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+  .btn svg{width:16px;height:16px}
+
+  /* ---------- navegação ---------- */
+  nav{position:fixed;inset:0 0 auto 0;z-index:50;transition:.3s;border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(var(--bg-rgb),.69);backdrop-filter:blur(14px);border-color:var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .nav-links{display:flex;gap:36px;font-size:14px;font-weight:500;color:var(--muted)}
+  .nav-links a{position:relative;transition:.2s}
+  .nav-links a:hover{color:var(--text)}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-6px;height:2px;width:0;background:var(--yolk);transition:.25s}
+  .nav-links a:hover::after{width:100%}
+  nav .btn{padding:11px 22px;font-size:12px}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;padding-bottom:120px;overflow:hidden;
+        background:var(--bg) url(imagem_meta_v2/personagens/character-a1-apresentacao-mercado-do-deserto_dougphil.jpg) center 30%/cover no-repeat}
+
+  /* ---------- showreel ---------- */
+  .reel{position:fixed;inset:0;z-index:120;background:rgba(5,4,3,.92);backdrop-filter:blur(8px);display:none;place-items:center;padding:40px}
+  .reel.open{display:grid}
+  .reel video{width:min(1200px,100%);max-height:80vh;border-radius:var(--radius);border:1px solid var(--line);background:#000;box-shadow:0 30px 80px -20px rgba(var(--a1),.35)}
+  .reel button{position:absolute;right:28px;top:24px;width:46px;height:46px;border-radius:50%;background:none;border:1px solid var(--line);color:var(--text);font-size:24px;cursor:pointer}
+  .reel button:hover{background:var(--yolk);color:var(--on-acc);border-color:var(--yolk)}
+  #stage{position:absolute;inset:0;width:100%;height:100%}
+  .hero::before{content:"";position:absolute;inset:0;z-index:1;background:
+      linear-gradient(180deg,rgba(var(--bg-rgb),.2) 0%,rgba(var(--bg-rgb),0) 40%,rgba(var(--bg-rgb),.85) 85%,var(--bg) 100%),
+      linear-gradient(90deg,rgba(var(--bg-rgb),.75) 0%,rgba(var(--bg-rgb),0) 60%)}
+  .hero .wrap{position:relative;z-index:2;width:100%}
+  .hero h1{font-size:clamp(64px,11vw,176px);font-weight:900;margin:22px 0 28px;text-transform:uppercase}
+  .hero h1 span{display:block;background:linear-gradient(90deg,var(--yolk-bright),var(--yolk) 45%,var(--yolk-deep));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{max-width:560px;font-size:20px;color:var(--text-soft,#D8D0BE);margin-bottom:40px}
+  .hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+  .scroll-cue{position:absolute;right:40px;bottom:48px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:12px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--muted);writing-mode:vertical-rl}
+  .scroll-cue i{width:1px;height:70px;background:linear-gradient(var(--yolk),transparent);animation:cue 2s infinite}
+  @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+
+  /* ---------- manifesto ---------- */
+  .statement{padding:160px 0 120px}
+  .statement h2{font-size:clamp(36px,5vw,72px);font-weight:700;max-width:1100px}
+  .statement h2 em{font-style:normal;color:var(--yolk)}
+  .statement .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:48px;margin-top:80px;padding-top:48px;border-top:1px solid var(--line)}
+  .statement .cols p{color:var(--muted);font-size:16px}
+  .statement .cols strong{display:block;color:var(--text);font-size:18px;margin-bottom:10px}
+
+  /* ---------- destaques (estilo feature) ---------- */
+  .feature{position:relative;padding:60px 0 140px}
+  .feature-media{position:relative;width:100%;aspect-ratio:21/9;border-radius:var(--radius);overflow:hidden;background:var(--bg-3)}
+  .feature-media .art{position:absolute;inset:0;transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
+  .feature:hover .art{transform:scale(1.04)}
+  /* destaque com vídeo: 16:9, quadro inteiro, sem zoom e fora do parallax (classe sem "art") para manter a nitidez do 1080p */
+  .feature-media.com-video{aspect-ratio:16/9;background:#000}
+  .art-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .feature-media .tag{position:absolute;left:28px;bottom:24px;z-index:2;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--cream);opacity:.8}
+  .feature-body{display:grid;grid-template-columns:1fr 1fr;gap:80px;margin-top:64px;align-items:start}
+  .feature-body h3{font-size:clamp(44px,6vw,96px);font-weight:900;text-transform:uppercase}
+  .feature-body h3 small{display:block;font-size:14px;letter-spacing:.22em;color:var(--yolk);font-weight:600;margin-bottom:18px}
+  .feature-body p{color:var(--text-soft,#CFC7B4);font-size:18px;margin-bottom:28px}
+  .link-arrow{display:inline-flex;gap:10px;align-items:center;color:var(--yolk);font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase}
+  .link-arrow:hover{gap:16px}
+  .link-arrow{transition:gap .25s}
+
+  /* artes geradas em CSS (substitua por imagens/vídeos seus) */
+  .art-1{background:
+      radial-gradient(ellipse 40% 60% at 70% 55%,rgba(var(--a2),.55),transparent 60%),
+      radial-gradient(ellipse 30% 40% at 72% 52%,rgba(255,244,214,.6),transparent 60%),
+      conic-gradient(from 200deg at 70% 55%,#120d04,var(--bg-3),#120d04,#1f1606,#120d04),
+      #0d0a05}
+  .art-1::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 22px,rgba(var(--a1),.06) 22px 23px)}
+  .art-2{background:
+      linear-gradient(180deg,transparent 55%,rgba(var(--bg-rgb),.9)),
+      radial-gradient(circle at 30% 40%,rgba(var(--a2),.9) 0,rgba(var(--a1),.4) 12%,transparent 35%),
+      radial-gradient(ellipse 80% 50% at 50% 100%,#3b2603,transparent 70%),
+      linear-gradient(135deg,var(--bg-3),var(--bg) 60%)}
+  .art-2::after{content:"";position:absolute;inset:0;background:
+      radial-gradient(circle at 30% 40%,transparent 0 120px,rgba(var(--a2),.08) 121px 122px,transparent 123px 220px,rgba(var(--a2),.05) 221px 222px,transparent 223px)}
+  .art-3{background:
+      radial-gradient(ellipse 50% 70% at 40% 60%,rgba(var(--a3),.55),transparent 60%),
+      linear-gradient(90deg,var(--bg),var(--bg-3) 50%,var(--bg))}
+  .art-3::after{content:"";position:absolute;inset:0;background-image:
+      linear-gradient(rgba(var(--a2),.08) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(var(--a2),.08) 1px,transparent 1px);
+    background-size:48px 48px;mask-image:radial-gradient(ellipse at 40% 60%,#000 20%,transparent 70%)}
+
+  .feature-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:28px;margin-top:8px}
+  .feature-stats div{border-left:2px solid var(--yolk);padding-left:18px}
+  .feature-stats b{display:block;font-size:36px;font-weight:800;color:var(--text)}
+  .feature-stats span{font-size:13px;color:var(--muted)}
+
+  /* ---------- projetos ---------- */
+  .projects{padding:140px 0;background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:40px;margin-bottom:64px}
+  .section-head h2{font-size:clamp(40px,5vw,76px);text-transform:uppercase;font-weight:900;margin-top:14px}
+  /* do concept ao 3D: folha de concept + modelo .glb girando */
+  .c3d{margin-top:110px;padding-top:64px;border-top:1px solid var(--line)}
+  .c3d .section-head h2{font-size:clamp(32px,3.6vw,54px)}
+  .c3d-lista{display:grid;gap:28px}
+  .c3d-item{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg)}
+  .c3d-item figure{margin:0;position:relative;background:#e9e2d4}
+  .c3d-item figure img{width:100%;height:100%;object-fit:cover;display:block}
+  .c3d-item model-viewer{width:100%;height:100%;min-height:340px;background:radial-gradient(circle at 50% 40%,var(--bg-3),var(--bg));--poster-color:transparent}
+  .c3d-tag{position:absolute;left:14px;top:14px;z-index:2;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff}
+  .c3d-3d{position:relative}
+  .c3d-info{grid-column:1/-1;display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:18px 22px;border-top:1px solid var(--line)}
+  .c3d-info h3{font-size:18px;font-weight:800}
+  .c3d-info p{color:var(--muted);font-size:14px;max-width:560px}
+  .c3d-info small{color:var(--muted);font-size:12px;letter-spacing:.08em;white-space:nowrap}
+  @media (max-width:800px){.c3d-item{grid-template-columns:1fr}.c3d-item figure{aspect-ratio:16/9}}
+  .section-head p{max-width:420px;color:var(--muted)}
+  /* ---------- vídeo controlado pela rolagem (topo de Projetos) ----------
+     Troque o arquivo em videos/personagem-scroll.mp4. Altura da rolagem: .scrub height.
+     Etapas: data-t de cada <li> (0 a 1, fração da duração do vídeo). */
+  .scrub{height:300vh;position:relative;margin-bottom:72px}
+  .scrub-stick{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;justify-content:center;gap:22px;padding:96px 0 36px}
+  .scrub-media{position:relative;width:100%;max-height:calc(100vh - 230px);aspect-ratio:16/9;margin:0 auto;border-radius:var(--radius);overflow:hidden;background:var(--bg);border:1px solid var(--line);box-shadow:0 40px 90px -40px rgba(var(--a1),.45)}
+  .scrub-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .scrub-media .eyebrow{position:absolute;left:24px;top:20px;z-index:2;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+  .scrub-steps{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .scrub-steps li{font-size:14px;font-weight:600;color:var(--muted);transition:color .3s}
+  .scrub-steps li i{display:block;height:3px;border-radius:3px;background:var(--line);margin-bottom:12px;overflow:hidden}
+  .scrub-steps li i b{display:block;height:100%;width:0;background:var(--yolk)}
+  .scrub-steps li.on{color:var(--text)}
+  .scrub-hint{color:var(--muted);font-size:13px}
+  @media (max-width:700px){ .scrub{height:240vh} .scrub-steps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px} .scrub-media{max-height:none} }
+  .filters{display:flex;gap:10px;margin-bottom:36px;flex-wrap:wrap}
+  .filters button{background:none;border:1px solid var(--line);color:var(--muted);padding:9px 18px;border-radius:40px;font:600 13px Inter,system-ui,sans-serif;cursor:pointer;transition:.2s}
+  .filters button:hover{color:var(--text);border-color:rgba(var(--a2),.4)}
+  .filters button.active{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc)}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:20px}
+  .card{position:relative;grid-column:span 4;aspect-ratio:4/5;border-radius:var(--radius);overflow:hidden;background:var(--bg-3);cursor:pointer;transition:opacity .35s, transform .35s}
+  .card.wide{grid-column:span 8;aspect-ratio:auto}
+  .card.hide{display:none}
+  .card .art{position:absolute;inset:0;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+  .card:hover .art{transform:scale(1.07)}
+  .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(var(--bg-rgb),.92));transition:.3s}
+  .card-info{position:absolute;left:0;right:0;bottom:0;padding:28px;z-index:2}
+  .card-info .cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);font-weight:600}
+  .card-info h4{font-size:24px;font-weight:800;margin:8px 0 4px;letter-spacing:-.01em}
+  .card-info p{font-size:14px;color:var(--muted);max-height:0;overflow:hidden;transition:max-height .4s}
+  .card:hover .card-info p{max-height:60px}
+  .card .plus{position:absolute;top:22px;right:22px;z-index:2;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,244,214,.3);display:grid;place-items:center;transition:.3s;font-size:22px;font-weight:300}
+  .card:hover .plus{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc);transform:rotate(90deg)}
+  /* ---------- games no navegador (links para qa/luta.html e qa/game.html) ---------- */
+  .games{padding:140px 0;border-bottom:1px solid var(--line)}
+  .games-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px}
+  .gcard.full{grid-column:1/-1;min-height:360px}
+  .games-grid[hidden]{display:none}
+  .games-grid:not([hidden]){margin-top:28px;animation:gAbre .5s ease}
+  @keyframes gAbre{from{opacity:0;transform:translateY(-12px)}}
+  /* banner largo, poeira dourada e título metálico */
+  .gbanner{position:relative;display:block;width:100%;aspect-ratio:4.8/1;min-height:240px;padding:0;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;cursor:pointer;background:#2a1a06;isolation:isolate;font:inherit;color:#fff;text-align:center}
+  .gb-art{position:absolute;inset:-4%;z-index:-3;background:url(imagem_meta_v2/games/jogo-mercado-do-deserto_dougphil.jpg) 50% 72%/cover no-repeat;filter:sepia(.85) saturate(2.4) hue-rotate(-6deg) contrast(1.15) brightness(.88);transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+  .gbanner::before{content:"";position:absolute;inset:0;z-index:-2;background:
+      radial-gradient(ellipse 45% 70% at 50% 45%,rgba(255,190,60,.35),transparent 70%),
+      linear-gradient(90deg,rgba(12,8,2,.92),rgba(12,8,2,.15) 22%,rgba(12,8,2,.05) 50%,rgba(12,8,2,.15) 78%,rgba(12,8,2,.92)),
+      linear-gradient(180deg,rgba(214,150,30,.35),rgba(60,35,5,.15) 45%,rgba(10,6,2,.85))}
+  .gb-poeira{position:absolute;inset:0;z-index:-1;opacity:.75;background-image:
+      radial-gradient(1.5px 1.5px at 12% 22%,#1d1205 99%,transparent),radial-gradient(2px 2px at 28% 64%,#2a1a06 99%,transparent),
+      radial-gradient(1.5px 1.5px at 41% 18%,#1d1205 99%,transparent),radial-gradient(2.5px 1.5px at 57% 72%,#2a1a06 99%,transparent),
+      radial-gradient(1.5px 1.5px at 69% 30%,#1d1205 99%,transparent),radial-gradient(2px 2px at 83% 58%,#2a1a06 99%,transparent),
+      radial-gradient(1.5px 1.5px at 93% 16%,#1d1205 99%,transparent),radial-gradient(2px 1.5px at 6% 80%,#2a1a06 99%,transparent);
+    background-size:260px 160px;animation:gbPoeira 14s linear infinite}
+  @keyframes gbPoeira{to{background-position:520px -160px}}
+  .gbanner:hover .gb-art{transform:scale(1.05)}
+  .gb-titulo{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;line-height:.9}
+  .gb-titulo small{font-size:clamp(11px,1.2vw,15px);font-weight:800;letter-spacing:.45em;text-transform:uppercase;color:#f3dca6;text-shadow:0 2px 10px rgba(0,0,0,.8);margin-bottom:8px}
+  .gb-titulo strong{font-size:clamp(54px,9.5vw,140px);font-weight:900;letter-spacing:.04em;text-transform:uppercase;
+    background:linear-gradient(180deg,#ffffff 0%,#e9e6df 38%,#8d8a84 52%,#f2efe8 64%,#b9b5ad 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+    filter:drop-shadow(0 3px 0 rgba(40,25,5,.9)) drop-shadow(0 10px 22px rgba(0,0,0,.75))}
+  .gb-rodape{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 26px}
+  .gb-qtd{font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:700;color:#f3dca6;text-shadow:0 2px 8px rgba(0,0,0,.9)}
+  .gb-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:40px;background:var(--yolk);color:var(--on-acc);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transition:.25s}
+  .gb-btn i{font-style:normal;transition:transform .3s}
+  .gbanner:hover .gb-btn{box-shadow:0 0 24px rgba(var(--a1),.6)}
+  .gb-fechar{display:none}
+  .gbanner[aria-expanded="true"] .gb-abrir{display:none}
+  .gbanner[aria-expanded="true"] .gb-fechar{display:inline}
+  .gbanner[aria-expanded="true"] .gb-btn i{transform:rotate(180deg)}
+  .gbanner:focus-visible{outline:2px solid var(--yolk);outline-offset:3px}
+  @media (max-width:700px){.gbanner{aspect-ratio:auto;min-height:260px}.gb-rodape{flex-direction:column;gap:10px;padding:14px}}
+  @media (prefers-reduced-motion:reduce){.gb-poeira{animation:none}}
+  .g-art.vila{background:
+      radial-gradient(ellipse 30% 40% at 70% 45%,rgba(125,174,78,.95),rgba(125,174,78,.0) 70%),
+      radial-gradient(circle at 62% 38%,#5E9E3A 0 26px,transparent 27px),
+      radial-gradient(circle at 78% 34%,#3C7A33 0 30px,transparent 31px),
+      radial-gradient(circle at 84% 52%,#93C65A 0 20px,transparent 21px),
+      linear-gradient(160deg,#9BC6DF,#5D8FB0 60%,#3E6E8E)}
+  .g-art.vila::before{display:none}
+  .g-art.sombria{background:
+      radial-gradient(circle at 76% 30%,#EFE6C8 0 44px,rgba(239,230,200,.15) 46px,transparent 80px),
+      radial-gradient(ellipse 34% 22% at 70% 78%,rgba(74,68,88,.95),rgba(74,68,88,0) 70%),
+      repeating-linear-gradient(90deg,#1B1622 0 10px,#E6E1EA 10px 20px) 62% 58%/46px 30px no-repeat,
+      linear-gradient(180deg,#120E1C,#2A2240 60%,#3B3150)}
+  .g-art.sombria::before{display:none}
+  .gcard{position:relative;display:block;min-height:420px;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#07060d;isolation:isolate}
+  .gcard .g-art{position:absolute;inset:0;z-index:-1;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+  .gcard:hover .g-art{transform:scale(1.06)}
+  .gcard::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 35%,rgba(7,6,13,.95))}
+  .g-art.luta{background:
+      radial-gradient(circle at 30% 58%,rgba(40,240,255,.55),transparent 18%),
+      radial-gradient(circle at 70% 58%,rgba(255,46,154,.55),transparent 18%),
+      radial-gradient(ellipse 60% 40% at 50% 100%,rgba(255,46,154,.25),transparent 70%),
+      linear-gradient(180deg,#0c0a1c,#07060d)}
+  .g-art.runner{background:
+      radial-gradient(circle at 50% 50%,rgba(40,240,255,.45),transparent 20%),
+      linear-gradient(180deg,#05060c,#0b1022)}
+  .g-art::before{content:"";position:absolute;left:-20%;right:-20%;bottom:0;height:55%;background-image:
+      linear-gradient(rgba(255,46,154,.45) 1px,transparent 1px),linear-gradient(90deg,rgba(40,240,255,.35) 1px,transparent 1px);
+    background-size:44px 44px;transform:perspective(300px) rotateX(58deg);transform-origin:bottom}
+  /* imagem de cada game (mesma do banner da página do jogo; gerada em qa/capas pelo modo ?capa) */
+  .g-art.luta{background:url(imagem_meta_v2/games/jogo-neon-clash_dougphil.jpg) 100% 50%/cover no-repeat}
+  .g-art.runner{background:url(imagem_meta_v2/games/jogo-neon-runner_dougphil.jpg) 82% 50%/cover no-repeat}
+  .g-art.vila{background:url(imagem_meta_v2/games/jogo-vila-brisa_dougphil.jpg) 70% 85%/cover no-repeat}
+  .g-art.sombria{background:url(imagem_meta_v2/games/jogo-vila-sombria_dougphil.jpg) 70% 85%/cover no-repeat}
+  .g-art.a1{background:url(imagem_meta_v2/games/jogo-vila-sombria-a1_dougphil.jpg) 72% 90%/cover no-repeat}
+  .g-art.a1::before{display:none}
+  .g-art.mercado{background:url(imagem_meta_v2/games/jogo-mercado-do-deserto_dougphil.jpg) 60% 80%/cover no-repeat}
+  .g-art.mercado::before{display:none}
+  .g-art.luta::before,.g-art.runner::before{display:none}
+  .g-vs{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:clamp(48px,7vw,96px);font-weight:900;font-style:italic;letter-spacing:-.03em;color:#fff;text-shadow:0 0 30px rgba(255,46,154,.8)}
+  .g-info{position:absolute;left:0;right:0;bottom:0;padding:30px}
+  .g-info .cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);font-weight:600}
+  .g-info h4{font-size:30px;font-weight:900;text-transform:uppercase;margin:8px 0 6px;letter-spacing:-.01em}
+  .g-info p{font-size:14px;color:var(--muted);max-width:440px}
+  .g-play{display:inline-flex;margin-top:16px;padding:10px 20px;border-radius:40px;background:var(--yolk);color:var(--on-acc);font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;transition:.25s}
+  .gcard:hover .g-play{box-shadow:0 0 24px rgba(var(--a1),.6)}
+  @media (max-width:900px){ .games{padding:90px 0} .games-grid{grid-template-columns:1fr} .gcard{min-height:340px} }
+  /* ---------- mosaico de projetos (lista PROJETOS no fim do arquivo) ----------
+     tamanhos: g = grande (2x2) · w = largo (2x1) · t = alto (1x2) · s = pequeno (1x1) */
+  /* grade de caixas iguais: 4 por linha, todas do mesmo tamanho */
+  .mosaic{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+  .mosaic .tile{grid-column:auto !important;grid-row:auto !important;aspect-ratio:4/3}
+  .mosaic .tile h4{font-size:17px !important}
+  .tile{position:relative;border-radius:var(--radius);overflow:hidden;background:var(--bg-3);cursor:zoom-in;border:0;padding:0;color:inherit;text-align:left;font:inherit}
+  .tile.g{grid-column:span 2;grid-row:span 2}
+  .tile.w{grid-column:span 2}
+  .tile.t{grid-row:span 2}
+  .tile[hidden]{display:none}
+  /* imagem inteira dentro da caixa (como no "Retrato, Cabelo crespo"); a sobra é preenchida pela mesma imagem desfocada */
+  .tile .fundo{position:absolute;inset:-12%;background:center/cover no-repeat;filter:blur(22px) brightness(.55) saturate(1.2);transform:scale(1.1)}
+  .tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center !important;transition:transform 1s cubic-bezier(.2,.7,.2,1)}
+  .tile:hover img{transform:scale(1.04)}
+  .tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(var(--bg-rgb),.9));transition:.3s;pointer-events:none}
+  .tile .t-info{position:absolute;left:0;right:0;bottom:0;padding:20px 22px;z-index:2}
+  .tile .cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);font-weight:600}
+  .tile h4{font-size:19px;font-weight:800;margin:6px 0 2px;letter-spacing:-.01em;line-height:1.2}
+  .tile.g h4{font-size:26px}
+  .tile p{font-size:13px;color:var(--muted);max-height:0;overflow:hidden;transition:max-height .4s}
+  .tile:hover p,.tile:focus-visible p{max-height:60px}
+  .tile .plus{position:absolute;top:16px;right:16px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,244,214,.3);display:grid;place-items:center;transition:.3s;font-size:20px;font-weight:300}
+  .tile:hover .plus{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc);transform:rotate(90deg)}
+  .mais{display:flex;justify-content:center;margin-top:40px}
+  .mais[hidden]{display:none}
+  .mais button{background:none;border:1px solid var(--line);color:var(--text);padding:13px 28px;border-radius:40px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}
+  .mais button:hover{border-color:var(--yolk);color:var(--yolk)}
+  /* visualizador em tela cheia */
+  .lb{position:fixed;inset:0;z-index:200;background:rgba(var(--bg-rgb),.94);backdrop-filter:blur(8px);display:none;grid-template-columns:70px 1fr 70px;align-items:center;padding:40px 10px}
+  .lb.open{display:grid}
+  .lb figure{display:flex;flex-direction:column;align-items:center;gap:16px;min-width:0}
+  .lb img{max-width:100%;max-height:calc(100vh - 170px);object-fit:contain;border-radius:var(--radius);box-shadow:0 30px 80px rgba(0,0,0,.5);cursor:zoom-in}
+  /* 2º clique na imagem: tamanho real (1:1), com rolagem */
+  .lb.real{display:block;overflow:auto;padding:0}
+  .lb.real figure{display:block;width:max-content;min-width:100%;margin:0}
+  .lb.real img{max-width:none;max-height:none;border-radius:0;cursor:zoom-out;display:block;margin:0 auto}
+  .lb.real figcaption,.lb.real .ant,.lb.real .prox{display:none}
+  .lb.real .fechar{position:fixed}
+  .lb .dica{font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .lb figcaption{text-align:center;max-width:720px}
+  .lb figcaption .cat{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);font-weight:600}
+  .lb figcaption b{display:block;font-size:22px;margin:4px 0}
+  .lb figcaption span{color:var(--muted);font-size:14px}
+  .lb button{background:none;border:1px solid var(--line);color:var(--text);width:48px;height:48px;border-radius:50%;font-size:22px;cursor:pointer;justify-self:center;transition:.2s}
+  .lb button:hover{border-color:var(--yolk);color:var(--yolk)}
+  .lb .fechar{position:absolute;top:20px;right:24px}
+  @media (max-width:960px){ .mosaic{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:560px){ .mosaic{grid-template-columns:1fr} .tile.g,.tile.w{grid-column:span 1} .tile.g,.tile.t{grid-row:span 1}
+    .lb{grid-template-columns:44px 1fr 44px} .lb button{width:38px;height:38px} }
+
+  .p1{background:radial-gradient(circle at 50% 35%,var(--yolk-bright) 0,var(--yolk-deep) 18%,var(--bg-3) 40%,var(--bg) 70%)}
+  .p2{background:linear-gradient(160deg,var(--bg-3),var(--bg) 55%),radial-gradient(circle at 80% 20%,var(--yolk),transparent 40%);background-blend-mode:screen}
+  .p3{background:conic-gradient(from 0deg at 50% 60%,var(--bg),var(--bg-3),var(--yolk),var(--bg-3),var(--bg))}
+  .p4{background:radial-gradient(ellipse 70% 40% at 50% 100%,var(--yolk),transparent 70%),linear-gradient(var(--bg),var(--bg-3))}
+  .p5{background:repeating-radial-gradient(circle at 30% 70%,var(--bg-3) 0 14px,var(--bg-3) 14px 16px),radial-gradient(circle at 30% 70%,var(--yolk-bright),transparent 50%);background-blend-mode:screen}
+  .p6{background:linear-gradient(115deg,var(--bg) 30%,var(--yolk-deep) 50%,var(--bg) 70%)}
+  .p7{background:radial-gradient(circle at 70% 30%,var(--cream) 0,var(--yolk-bright) 6%,var(--yolk-dark) 25%,var(--bg) 55%)}
+
+  /* ---------- imagens: renders do Doug (pasta imagens/) ----------
+     Para trocar, coloque o arquivo em portfolio/imagens/ e mude o url(...). */
+  .art-1,.art-2,.art-3,.p1,.p2,.p3,.p4,.p5,.p6,.p7{background-size:cover;background-position:center;background-blend-mode:normal;background-color:var(--bg)}
+  .art-1::after,.art-2::after,.art-3::after{display:none}
+  .art-1{background-image:linear-gradient(rgba(var(--bg-rgb),0) 60%,rgba(var(--bg-rgb),.45)),url(imagem_meta_v2/projetos/mercado-do-deserto-plano-geral_dougphil.jpg);background-position:center 62%}
+  .art-2{background-image:linear-gradient(rgba(var(--bg-rgb),0) 55%,rgba(var(--bg-rgb),.55)),url(imagem_meta_v2/outfit/carol-hoodie-tres-vistas-fundo-laranja_dougphil.jpg)}
+  .art-3{background-image:linear-gradient(rgba(var(--bg-rgb),0) 55%,rgba(var(--bg-rgb),.55)),url(imagem_meta_v2/personagens/pyke-guerreira-na-selva_dougphil.jpg);background-position:30% center}
+  .p1{background-image:url(imagem_meta_v2/outfit/carol-hoodie-tres-vistas-fundo-laranja_dougphil.jpg)}
+  .p2{background-image:url(imagem_meta_v2/personagens/character-a1-apresentacao-mercado-do-deserto_dougphil.jpg);background-position:45% 30%}
+  .p3{background-image:url(imagem_meta_v2/outfit/carol-hoodie-tres-vistas-luz-noturna_dougphil.jpg)}
+  .p5{background-image:url(imagem_meta_v2/outfit/carol-hoodie-tres-vistas-estudio_dougphil.jpg)}
+  .p7{background-image:url(imagem_meta_v2/outfit/carol-hoodie-tres-vistas-fundo-claro_dougphil.jpg)}
+  /* personagens */
+  .card.full{grid-column:span 12;aspect-ratio:21/9}
+  .p8{background-image:url(imagem_meta_v2/personagens/pyke-guerreiro-concept-sheet_dougphil.jpg);background-position:center 30%}
+  .p9{background-image:url(imagem_meta_v2/personagens/pyke-guerreira-na-selva_dougphil.jpg);background-position:30% center}
+  .p10{background-image:url(imagem_meta_v2/personagens/puddles-escultura-do-rosto_dougphil.jpg);background-position:center 45%}
+  .p11{background-image:url(imagem_meta_v2/personagens/puddles-figurino-concept-sheet_dougphil.jpg);background-position:center 30%}
+  .p12{background-image:url(imagem_meta_v2/personagens/escultura-cabeca-alienigena-quatro-vistas_dougphil.jpg);background-position:12% center}
+  .p13{background-image:url(imagem_meta_v2/personagens/pyke-guerreira-concept-sheet-laranja_dougphil.jpg);background-position:center 40%}
+  .p8,.p9,.p10,.p11,.p12,.p13{background-size:cover;background-color:var(--bg)}
+  @media (max-width:900px){.card.full{grid-column:span 12;aspect-ratio:4/3}}
+
+  /* ---------- números ---------- */
+  .numbers{padding:120px 0}
+  .numbers .row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .num{padding:40px 32px;border:1px solid var(--line);border-radius:var(--radius);background:linear-gradient(180deg,rgba(var(--a1),.05),transparent)}
+  .num b{font-size:64px;font-weight:900;color:var(--yolk);line-height:1;display:block}
+  .num span{color:var(--muted);font-size:15px;margin-top:12px;display:block}
+
+  /* ---------- ferramentas ---------- */
+  .tools{padding:40px 0 140px}
+  .tools .eyebrow{text-align:center;display:block;margin-bottom:40px}
+  .marquee{overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent)}
+  .marquee-track{display:flex;width:max-content;animation:slide 30s linear infinite}
+  .marquee:hover .marquee-track{animation-play-state:paused}
+  /* cada ferramenta: ícone + nome embaixo */
+  .tool{display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 44px;margin:0}
+  .tool .ico{width:84px;height:84px;display:grid;place-items:center;border-radius:20px;background:var(--bg-3);border:1px solid var(--line);transition:.25s}
+  .tool img{width:46px;height:46px;object-fit:contain;opacity:.75;filter:grayscale(.25);transition:.25s}
+  .tool img.app{width:60px;height:60px}   /* ícones de programa (PNG) já vêm com fundo próprio */
+  .tool figcaption{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:.25s}
+  .tool:hover .ico{border-color:var(--yolk);transform:translateY(-4px);box-shadow:0 16px 40px -16px rgba(var(--a1),.6)}
+  .tool:hover img{opacity:1;filter:none}
+  .tool:hover figcaption{color:var(--yolk)}
+  @keyframes slide{to{transform:translateX(-50%)}}
+
+  /* ---------- sobre ---------- */
+  .about{padding:140px 0;border-top:1px solid var(--line)}
+  .about .wrap{display:grid;grid-template-columns:5fr 7fr;gap:80px;align-items:start}
+  .about .portrait{position:sticky;top:140px}
+  .portrait{aspect-ratio:4/5;border-radius:var(--radius);position:relative;overflow:hidden;background:var(--bg-3)}
+  .portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 30%;display:block}
+  .portrait::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px var(--line);border-radius:inherit;pointer-events:none}
+  .about-cv{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:40px}
+  .about-cv h4{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin-bottom:14px}
+  .about-cv ul{list-style:none;display:grid;gap:10px;font-size:14px;color:var(--muted)}
+  .about-cv ul b{display:block;color:var(--text);font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips span{font-size:12px;padding:5px 11px;border:1px solid var(--line);border-radius:20px;color:var(--text)}
+  @media (max-width:700px){ .about-cv{grid-template-columns:1fr} }
+  .about h2{font-size:clamp(40px,4.5vw,68px);font-weight:900;text-transform:uppercase;margin:16px 0 28px}
+  .about p{color:var(--text-soft,#CFC7B4);font-size:18px;margin-bottom:20px}
+  .timeline{margin-top:40px;border-top:1px solid var(--line)}
+  .timeline div{display:grid;grid-template-columns:120px 1fr auto;gap:20px;padding:20px 0;border-bottom:1px solid var(--line);font-size:15px}
+  .timeline .yr{color:var(--yolk);font-weight:700}
+  .timeline .co{color:var(--muted)}
+
+  /* ---------- CTA ---------- */
+  .cta{position:relative;padding:180px 0;text-align:center;overflow:hidden}
+  .cta::before{content:"";position:absolute;left:50%;top:50%;width:900px;height:900px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(var(--a1),.28),transparent 60%);pointer-events:none}
+  .cta h2{position:relative;font-size:clamp(52px,9vw,140px);font-weight:900;text-transform:uppercase}
+  .cta h2 span{color:var(--yolk)}
+  .cta p{position:relative;color:var(--muted);font-size:20px;margin:28px auto 44px;max-width:560px}
+  .cta .hero-actions{justify-content:center;position:relative}
+
+  footer{border-top:1px solid var(--line);padding:48px 0;color:var(--muted);font-size:14px}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+  footer .social{display:flex;gap:24px}
+  footer .social a:hover{color:var(--yolk)}
+
+  /* ---------- revelar ao rolar ---------- */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:960px){
+    .wrap{padding:0 22px}
+    .nav-links{display:none}
+    .statement .cols,.feature-body,.about .wrap{grid-template-columns:1fr;gap:40px}
+    .numbers .row{grid-template-columns:repeat(2,1fr)}
+    .card,.card.wide{grid-column:span 12;aspect-ratio:4/3}
+    .section-head{flex-direction:column;align-items:flex-start}
+    .feature-media{aspect-ratio:16/10}
+    .feature-media.com-video{aspect-ratio:16/9}
+    .scroll-cue{display:none}
+  }
+
+  /* ---------- versão refinada: títulos menores, menos brilho, um foco por seção ---------- */
+  .hero{padding-bottom:100px}
+  .hero h1{font-size:clamp(38px,5vw,78px);font-weight:800;line-height:1.04;margin:16px 0 18px}
+  .hero h1 span{background:none !important;color:var(--yolk)}
+  .hero p.lead{max-width:520px;font-size:17px;margin-bottom:30px}
+  .hero .btn{padding:13px 24px;font-size:13px}
+  .eyebrow{font-size:12px;letter-spacing:.16em}
+  .statement{padding:120px 0 90px}
+  .statement h2{font-size:clamp(26px,3.2vw,46px);max-width:860px}
+  .statement .cols{margin-top:56px;padding-top:36px}
+  .feature{padding:40px 0 100px}
+  .feature-body{margin-top:40px}
+  .feature-body h3{font-size:clamp(28px,3.4vw,50px);font-weight:800;text-transform:none}
+  .feature-body p{font-size:17px}
+  .feature-stats b{font-size:26px}
+  .feature-stats div{border-left-color:var(--line)}
+  .projects,.games,.about{padding:100px 0}
+  .section-head{margin-bottom:44px}
+  .section-head h2,.about h2{font-size:clamp(28px,3.4vw,48px);font-weight:800;text-transform:none}
+  .gb-titulo strong{font-size:clamp(40px,6vw,88px)}
+  .numbers{padding:80px 0}
+  .num{padding:26px 24px;background:none}
+  .num b{font-size:40px;font-weight:800;color:var(--text)}
+  .tools{padding:20px 0 100px}
+  .cta{padding:120px 0}
+  .cta::before{opacity:.35}
+  .cta h2{font-size:clamp(34px,5vw,72px);font-weight:800;text-transform:none}
+  .cta p{font-size:17px}
+
+  /* ---------- diagramação v29: mesma margem, mesmo respiro e mesmas caixas em toda a página ---------- */
+  :root{--vao:96px;--raio:14px}
+  #filters,#luz,#comeco,#games,#sobre,#contato,#projetos{scroll-margin-top:130px}
+  .statement{padding:var(--vao) 0 calc(var(--vao)*.7)}
+  .caixas,.comeco-grid{display:grid;gap:20px}
+  .caixas{grid-template-columns:repeat(3,1fr);margin-top:48px}
+  .caixa{display:flex;flex-direction:column;gap:10px;padding:28px;border-radius:var(--raio);background:var(--ghost-bg,rgba(255,255,255,.08));border:1px solid var(--line);transition:background .25s,color .25s,translate .25s,box-shadow .25s,opacity 1s,transform 1s}
+  .caixa strong{font-size:20px;line-height:1.25}
+  .caixa p{color:var(--text-soft,#CFCBD4);font-size:16px;line-height:1.6}
+  .caixa .ir{display:inline-flex;align-items:center;gap:10px;margin-top:auto;padding-top:14px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--yolk)}
+  .caixa .ir svg{width:16px;height:16px;transition:translate .25s}
+  .caixa:hover .ir svg{translate:4px 0}
+  .caixa.cheia,.caixa:hover{background:var(--yolk);border-color:var(--yolk)}
+  .caixa.cheia,.caixa:hover,:is(.caixa.cheia,.caixa:hover) :is(p,.ir,strong){color:var(--on-acc)}
+  .caixa:hover{translate:0 -3px;box-shadow:0 18px 40px -18px rgba(var(--a1),.7)}
+  :is(.caixa,.btn,.link-arrow,.filters button,.carrossel button):focus-visible{outline:3px solid var(--text);outline-offset:3px}
+  .comeco{padding:0 0 calc(var(--vao)*.7)}
+  .comeco-grid{grid-template-columns:1fr 1fr}
+  .painel{display:flex;flex-direction:column;padding:34px;border:1px solid var(--line);border-radius:var(--raio);background:var(--bg-2)}
+  .painel h3{font-size:26px;line-height:1.2;margin:10px 0 24px}
+  .passos-c{list-style:none;counter-reset:p;display:grid;gap:18px}
+  .passos-c li{counter-increment:p;display:grid;grid-template-columns:34px 1fr;column-gap:14px}
+  .passos-c li::before{content:counter(p);grid-row:span 2;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--yolk);color:var(--yolk);font-weight:800;font-size:14px}
+  .passos-c b{font-size:16px}.passos-c span{color:var(--muted);font-size:15px}
+  .fatos{display:grid}
+  .fatos div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:13px 0;border-top:1px solid var(--line);font-size:15px}
+  .fatos dt{color:var(--muted)}.fatos dd{font-weight:600}
+  .painel-acoes{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto;padding-top:28px}
+  .painel-acoes .btn{padding:13px 22px;font-size:13px}
+  .numbers{padding:0 0 var(--vao)}
+  .num{border-radius:var(--raio)}
+  #destaques{padding:var(--vao) 0 calc(var(--vao) - 40px);border-top:1px solid var(--line)}
+  .feature{padding:0 0 64px}
+  .feature>.wrap{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:56px;align-items:center}
+  .feature-media,.feature-media.com-video,.carrossel{aspect-ratio:16/10;border-radius:var(--raio)}
+  .feature-media.com-video{aspect-ratio:16/9}
+  .feature-body{display:block;margin:0}
+  .feature-body h3{font-size:clamp(28px,2.8vw,42px);margin-bottom:20px}
+  .feature-body h3 small{margin-bottom:12px}
+  .feature-body p{margin-bottom:22px}
+  .projects,.games,.about{padding:var(--vao) 0}
+  .section-head p{font-size:16px;line-height:1.6}
+  .tile,.c3d-item,.gbanner,.gcard,.portrait,.scrub-media{border-radius:var(--raio)}
+  .wa-form :is(input,select,textarea){border-radius:8px}
+  /* carrossel */
+  .carrossel{position:relative;overflow:hidden;background:var(--bg-3);border:1px solid var(--line)}
+  .galc-tela{position:absolute;inset:0;width:100%;height:100%;padding:0;border:0;background:none;cursor:zoom-in;overflow:hidden}
+  .galc-slide{position:absolute;inset:0;transition:transform .7s cubic-bezier(.3,.7,.2,1),opacity .7s;overflow:hidden}
+  .galc-slide i{position:absolute;inset:-12%;background:center/cover no-repeat;filter:blur(24px) brightness(.5)}
+  .galc-slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+  .galc-pe{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:60px 20px 16px 24px;background:linear-gradient(transparent,rgba(var(--bg-rgb),.92));pointer-events:none}
+  .galc-txt .cat{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--yolk)}
+  .galc-txt b{font-size:17px;line-height:1.3}
+  .galc-ctl{display:flex;align-items:center;gap:8px;pointer-events:auto;flex:none}
+  .galc-n{font-size:13px;color:var(--text-soft,#CFCBD4);font-variant-numeric:tabular-nums;margin-right:6px;white-space:nowrap}
+  .galc-ctl button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(var(--bg-rgb),.6);color:#fff;font-size:20px;line-height:1;cursor:pointer;transition:.2s}
+  .galc-ctl .galc-pausa{font-size:11px}
+  .galc-ctl button:hover{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc)}
+  @media (max-width:960px){
+    :root{--vao:68px}
+    .caixas,.comeco-grid,.feature>.wrap{grid-template-columns:1fr}.feature>.wrap{gap:26px}
+    .caixa{padding:24px}.painel{padding:26px 22px}.fatos div{grid-template-columns:1fr;gap:2px}
+    .galc-pe{padding:50px 12px 12px 16px}.galc-n{display:none}
+    .numbers .row{gap:12px}
+  }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav id="nav">
+  <div class="wrap">
+    <a href="#top" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <div class="nav-links">
+      <a href="#destaques">Destaques</a>
+      <a href="#projetos">Projetos</a>
+      <a href="galeria.html#personagem">Teste técnico</a>
+      <a href="#sobre">Sobre</a>
+      <a href="performance.html">Performance</a>
+      <a href="#contato">Contato</a>
+    </div>
+    <span class="idioma-lugar"></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero" id="top">
+  <canvas id="stage"></canvas>
+  <div class="wrap">
+    <span class="eyebrow reveal">Portfólio 2026 · Artista 3D full time</span>
+    <h1 class="reveal">Doug Phil<span>Mundos 3D</span></h1>
+    <p class="lead reveal">Personagens, ambientes e experiências interativas criados com fidelidade cinematográfica e performance. Vou da criação à implantação do seu projeto.</p>
+    <div class="hero-actions reveal">
+      <a href="#projetos" class="btn btn-primary">Ver projetos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+      <a href="#showreel" class="btn btn-ghost" id="open-reel">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> Assistir showreel</a>
+    </div>
+  </div>
+</header>
+
+<!-- MANIFESTO -->
+<section class="statement">
+  <div class="wrap">
+    <span class="eyebrow reveal">O que eu faço</span>
+    <h2 class="reveal" style="margin-top:22px">Eu transformo ideias em <em>mundos 3D vivos</em>, dos primeiros polígonos ao último frame renderizado.</h2>
+    <p class="reveal" style="margin-top:26px;font-size:clamp(18px,1.7vw,24px);font-weight:600;color:var(--yolk)">Do conceito ao treinamento, da criação à simulação imersiva.</p>
+    <!-- caixas no mesmo estilo dos botões do topo; data-filtro abre o mosaico já filtrado -->
+    <div class="caixas">
+      <a class="caixa cheia reveal" href="#filters" data-filtro="Escultura"><strong>Modelagem & Escultura</strong><p>Personagens e props com topologia limpa, prontos para animação e para jogos.</p><span class="ir"><span>Ver esculturas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></a>
+      <a class="caixa reveal" href="#luz"><strong>Iluminação & Look Dev</strong><p>Materiais, luz e atmosfera que contam a história de cada cena.</p><span class="ir"><span>Ver cenas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></a>
+      <a class="caixa reveal" href="#games"><strong>Tempo real & Interativo</strong><p>Cenas otimizadas para game engines, cinemáticas e experiências imersivas.</p><span class="ir"><span>Ver jogos</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></a>
+    </div>
+  </div>
+</section>
+
+<!-- POR ONDE COMEÇAR: caminho para quem contrata sem ser da área e para quem recruta -->
+<section class="comeco" id="comeco">
+  <div class="wrap">
+    <div class="section-head"><div><span class="eyebrow">Por onde começar</span><h2>O que você procura?</h2></div>
+      <p>Escolha o caminho e vá direto ao que interessa. Não precisa entender de 3D para começar.</p></div>
+    <div class="comeco-grid">
+      <article class="painel reveal"><span class="eyebrow">Para empresas</span><h3>Quero contratar um projeto</h3>
+        <ol class="passos-c">
+          <li><b>Conte a sua ideia</b><span>Diga com as suas palavras o que você precisa e para quando.</span></li>
+          <li><b>Receba uma proposta</b><span>Você recebe o que será feito, o prazo e o valor.</span></li>
+          <li><b>Acompanhe e aprove</b><span>Você vê cada etapa antes da entrega final.</span></li>
+        </ol>
+        <div class="painel-acoes"><a href="#contato" class="btn btn-primary">Pedir proposta<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a></div></article>
+      <article class="painel reveal"><span class="eyebrow">Para recrutadores</span><h3>Estou avaliando um artista</h3>
+        <dl class="fatos">
+          <div><dt>Função</dt><dd>Artista 3D generalista, foco em personagens</dd></div>
+          <div><dt>Local</dt><dd>São Paulo, Brasil</dd></div>
+          <div><dt>Contrato</dt><dd>Freelancer PJ</dd></div>
+          <div><dt>Principais ferramentas</dt><dd>ZBrush, Blender, Maya, Substance Painter e Unreal Engine</dd></div>
+        </dl>
+        <div class="painel-acoes"><a href="#sobre" class="btn btn-primary">Ver experiência<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a><a href="#filters" data-filtro="Todos" class="btn btn-ghost">Ver trabalhos</a></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- NÚMEROS -->
+<section class="numbers">
+  <div class="wrap">
+    <div class="row">
+      <div class="num reveal"><b data-count="10">0</b><span>anos de experiência</span></div>
+      <div class="num reveal"><b data-count="30">0</b><span>projetos concluídos</span></div>
+      <div class="num reveal"><b data-count="8">0</b><span>países atendidos</span></div>
+      <div class="num reveal"><b data-count="12">0</b><span>prêmios e destaques</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- DESTAQUES -->
+<section id="destaques">
+  <div class="wrap"><div class="section-head"><div><span class="eyebrow">Especialidades</span><h2>Destaques</h2></div><p>Três áreas do meu trabalho, com exemplos de cada uma.</p></div></div>
+  <article class="feature">
+    <div class="wrap">
+      <div class="feature-media com-video reveal"><video class="art-video" id="destaque-video" src="videos/destaque-02.mp4" autoplay muted loop playsinline preload="auto" aria-label="Character A1 no Mercado do Deserto, com a câmera se aproximando até o rosto"></video><span class="tag">Projeto em destaque · 01</span></div>
+      <div class="feature-body">
+        <h3 class="reveal"><small>Personagens</small>Detalhe sem limites</h3>
+        <div class="reveal">
+          <p>Esculturas de alta resolução levadas para o tempo real sem perder a riqueza de detalhes. Cada personagem é pensado para expressão, silhueta e performance.</p>
+          <div class="feature-stats">
+            <div><b>40+</b><span>personagens entregues</span></div>
+            <div><b>8M</b><span>polígonos na maior escultura</span></div>
+          </div>
+          <p style="margin-top:32px"><a href="#filters" data-filtro="Personagem" class="link-arrow">Ver personagens →</a></p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="feature" id="luz">
+    <div class="wrap">
+      <!-- destaque 02: carrossel com as imagens do mosaico (lista PROJETOS, script "CARROSSEL") -->
+      <div class="carrossel reveal" id="carrossel" role="region" aria-roledescription="carrossel" aria-label="Imagens dos projetos">
+        <button type="button" class="galc-tela" aria-label="Ampliar imagem"></button>
+        <div class="galc-pe"><div class="galc-txt" aria-live="off"><span class="cat"></span><b></b></div>
+          <div class="galc-ctl"><span class="galc-n"></span><button type="button" class="galc-ant" aria-label="Imagem anterior">‹</button><button type="button" class="galc-pausa" aria-label="Pausar carrossel">❚❚</button><button type="button" class="galc-prox" aria-label="Próxima imagem">›</button></div></div>
+      </div>
+      <div class="feature-body">
+        <h3 class="reveal"><small>Iluminação</small>Luz que conta histórias</h3>
+        <div class="reveal">
+          <p>Iluminação global dinâmica, reflexos e atmosfera volumétrica para criar cenas que reagem e emocionam, de um pôr do sol dourado a uma caverna iluminada por tochas.</p>
+          <div class="feature-stats">
+            <div><b>60fps</b><span>em cenas interativas</span></div>
+            <div><b>4K</b><span>renders cinematográficos</span></div>
+          </div>
+          <p style="margin-top:32px"><a href="#filters" data-filtro="Cena" class="link-arrow">Ver ambientes →</a></p>
+        </div>
+      </div>
+    </div>
+  </article>
+
+  <article class="feature">
+    <div class="wrap">
+      <div class="feature-media reveal"><div class="art art-3"></div><span class="tag">Projeto em destaque · 03</span></div>
+      <div class="feature-body">
+        <h3 class="reveal"><small>Animação</small>Movimento com alma</h3>
+        <div class="reveal">
+          <p>Rigging, animação e personagens falantes com sincronia labial, trazendo vida e personalidade para cada criação.</p>
+          <div class="feature-stats">
+            <div><b>120+</b><span>animações produzidas</span></div>
+            <div><b>15</b><span>curtas e cinemáticas</span></div>
+          </div>
+          <p style="margin-top:32px"><a href="#projetos" class="link-arrow">Ver animações →</a></p>
+        </div>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- PROJETOS -->
+<section class="projects" id="projetos">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">Trabalhos selecionados</span><h2>Projetos</h2></div>
+      <p>Uma seleção de trabalhos pessoais e comerciais. Clique em um projeto para ver os detalhes.</p>
+    </div>
+    <!-- vídeo que avança com a rolagem (script "VÍDEO NA ROLAGEM" no fim do arquivo) -->
+    <div class="scrub" id="scrub">
+      <div class="scrub-stick">
+        <div class="scrub-media">
+          <span class="eyebrow">Character A1 · Mercado do Deserto</span>
+          <video id="scrub-video" data-src="videos/personagem-scroll.mp4" muted playsinline preload="none" aria-label="Character A1 no Mercado do Deserto, com um painel holográfico analisando uma criatura voadora"></video>
+        </div>
+        <ol class="scrub-steps" id="scrub-steps">
+          <li data-t="0"><i><b></b></i>Personagem em cena</li>
+          <li data-t="0.2"><i><b></b></i>Painel holográfico</li>
+          <li data-t="0.5"><i><b></b></i>Análise da criatura</li>
+          <li data-t="0.8"><i><b></b></i>Ficha completa</li>
+        </ol>
+        <p class="scrub-hint">Role a página para avançar o vídeo.</p>
+      </div>
+    </div>
+    <!-- filtros e mosaico são montados pela lista PROJETOS (no fim do arquivo) -->
+    <div class="filters" id="filters"></div>
+    <div class="mosaic" id="mosaico"></div>
+    <div class="mais" id="mais" hidden><button type="button" id="mais-btn">Ver mais projetos</button></div>
+
+    <!-- DO CONCEPT AO 3D: cada folha de concept ao lado do modelo .glb otimizado (3DWEB_glb/concept/) -->
+    <div class="c3d" id="concept-3d">
+      <div class="section-head">
+        <div><span class="eyebrow">Concept art · Modelo 3D</span><h2>Do concept ao 3D</h2></div>
+        <p>Cada folha de concept virou um modelo texturizado. Arraste para girar e use a roda do mouse para aproximar.</p>
+      </div>
+      <div class="c3d-lista">
+        <article class="c3d-item reveal">
+          <figure><span class="c3d-tag">Concept</span><img src="imagem_meta_v2/projetos/concept-caixas-militares_dougphil.jpg" alt="Folha de concept de caixas militares" loading="lazy"></figure>
+          <div class="c3d-3d"><span class="c3d-tag">3D</span><model-viewer src="3DWEB_glb/concept/caixas_militares.glb" alt="Modelo 3D das caixas militares" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" loading="lazy" shadow-intensity="1" exposure="1" touch-action="pan-y" interaction-prompt="none"></model-viewer></div>
+          <div class="c3d-info"><div><h3>Caixas militares</h3><p>Caixas de carga desgastadas em hard surface.</p></div><small>150 mil triângulos · texturas 2K · 2,3 MB</small></div>
+        </article>
+        <article class="c3d-item reveal">
+          <figure><span class="c3d-tag">Concept</span><img src="imagem_meta_v2/projetos/concept-especiarias_dougphil.jpg" alt="Folha de concept de especiarias" loading="lazy"></figure>
+          <div class="c3d-3d"><span class="c3d-tag">3D</span><model-viewer src="3DWEB_glb/concept/especiarias.glb" alt="Modelo 3D das especiarias" camera-orbit="0deg 58deg 80%" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" loading="lazy" shadow-intensity="1" exposure="1" touch-action="pan-y" interaction-prompt="none"></model-viewer></div>
+          <div class="c3d-info"><div><h3>Especiarias</h3><p>Tigelas, sacos de juta e potes com temperos.</p></div><small>150 mil triângulos · texturas 2K · 2,0 MB</small></div>
+        </article>
+        <article class="c3d-item reveal">
+          <figure><span class="c3d-tag">Concept</span><img src="imagem_meta_v2/projetos/concept-tecidos-tendas_dougphil.jpg" alt="Folha de concept de tecidos e tendas" loading="lazy"></figure>
+          <div class="c3d-3d"><span class="c3d-tag">3D</span><model-viewer src="3DWEB_glb/concept/tecidos_tendas.glb" alt="Modelo 3D dos tecidos e tendas" camera-controls auto-rotate auto-rotate-delay="0" rotation-per-second="18deg" loading="lazy" shadow-intensity="1" exposure="1" touch-action="pan-y" interaction-prompt="none"></model-viewer></div>
+          <div class="c3d-info"><div><h3>Tecidos e tendas</h3><p>Toldos, tapetes e mantas para o cenário de mercado.</p></div><small>150 mil triângulos · texturas 2K · 2,0 MB</small></div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GAMES (jogos no navegador, ficam em qa/) -->
+<section class="games" id="games">
+  <div class="wrap">
+    <!-- BANNER: resume a seção; ao clicar, abre/fecha a lista de games (script "BANNER DE GAMES" no fim do arquivo) -->
+    <button class="gbanner" id="gbanner" type="button" aria-expanded="false" aria-controls="games-lista">
+      <span class="gb-art" aria-hidden="true"></span>
+      <span class="gb-poeira" aria-hidden="true"></span>
+      <span class="gb-titulo">
+        <small>Jogue no navegador</small>
+        <strong>Games</strong>
+      </span>
+      <span class="gb-rodape"><span class="gb-qtd">6 jogos · sem instalar nada</span><span class="gb-btn"><span class="gb-abrir">Ver os jogos</span><span class="gb-fechar">Fechar a lista</span> <i>▾</i></span></span>
+    </button>
+    <div class="games-grid" id="games-lista" hidden>
+      <a class="gcard" href="qa/luta.html">
+        <div class="g-art luta"></div><span class="g-vs">VS</span>
+        <div class="g-info">
+          <span class="cat">Game de luta · 1 contra 1</span>
+          <h4>Neon Clash</h4>
+          <p>Barra de vida, barra de energia, golpe especial e efeitos em cada acerto. Vence quem ganhar 2 rounds.</p>
+          <span class="g-play">Jogar agora →</span>
+        </div>
+      </a>
+      <a class="gcard" href="qa/game.html">
+        <div class="g-art runner"></div>
+        <div class="g-info">
+          <span class="cat">Arena · tiro</span>
+          <h4>Neon Runner</h4>
+          <p>Pule com espaço, mire com o mouse e derrube os drones.</p>
+          <span class="g-play">Jogar agora →</span>
+        </div>
+      </a>
+      <a class="gcard full" href="qa/vila.html">
+        <div class="g-art vila"></div>
+        <div class="g-info">
+          <span class="cat">Construção · estilo pintado à mão</span>
+          <h4>Vila Brisa</h4>
+          <p>Comece com uma cabana, corte árvores, junte madeira e construa casas, hortas, serraria e celeiro.</p>
+          <span class="g-play">Jogar agora →</span>
+        </div>
+      </a>
+      <a class="gcard full" href="qa/vila-sombria.html">
+        <div class="g-art sombria"></div>
+        <div class="g-info">
+          <span class="cat">Construção · gótico pintado à mão</span>
+          <h4>Vila Sombria</h4>
+          <p>A versão noturna da vila: casas tortas, árvores em espiral, abóboras e moradores esquisitos sob a lua.</p>
+          <span class="g-play">Jogar agora →</span>
+        </div>
+      </a>
+      <a class="gcard full" href="qa/vila-a1.html">
+        <div class="g-art a1"></div>
+        <div class="g-info">
+          <span class="cat">Construção · teste de personagem</span>
+          <h4>Vila Sombria A1</h4>
+          <p>A Vila Sombria habitada pela espécie do Character A1: cabeça verde pontuda, gola ocre e braçadeiras de metal.</p>
+          <span class="g-play">Jogar agora →</span>
+        </div>
+      </a>
+      <a class="gcard full" href="qa/mercado.html">
+        <div class="g-art mercado"></div>
+        <div class="g-info">
+          <span class="cat">Exploração · cenário do Mercado do Deserto</span>
+          <h4>Mercado do Deserto</h4>
+          <p>Ande pela feira, converse com os vendedores e siga o scanner até o cristal de ignição da sua espaçonave.</p>
+          <span class="g-play">Jogar agora →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- FERRAMENTAS -->
+<section class="tools">
+  <span class="eyebrow">Ferramentas que eu uso</span>
+  <div class="marquee">
+    <div class="marquee-track">
+      <!-- ícones em imagens/ferramentas/, a lista se repete 2x para o carrossel girar sem emenda -->
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-blender_dougphil.svg" alt=""></span><figcaption>Blender</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-unreal-engine_dougphil.svg" alt=""></span><figcaption>Unreal Engine</figcaption></figure>
+      <figure class="tool"><span class="ico"><img class="app" src="imagem_meta_v2/ferramentas/icone-zbrush_dougphil.png" alt=""></span><figcaption>ZBrush</figcaption></figure>
+      <figure class="tool"><span class="ico"><img class="app" src="imagem_meta_v2/ferramentas/icone-substance-painter_dougphil.png" alt=""></span><figcaption>Substance Painter</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-maya_dougphil.svg" alt=""></span><figcaption>Maya</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-houdini_dougphil.svg" alt=""></span><figcaption>Houdini</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-unity_dougphil.svg" alt=""></span><figcaption>Unity</figcaption></figure>
+      <figure class="tool"><span class="ico"><img class="app" src="imagem_meta_v2/ferramentas/icone-marvelous-designer_dougphil.png" alt=""></span><figcaption>Marvelous Designer</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-python_dougphil.svg" alt=""></span><figcaption>Python</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-aws_dougphil.svg" alt=""></span><figcaption>AWS</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-scripts-3d_dougphil.svg" alt=""></span><figcaption>Scripts 3D</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-adobe_dougphil.svg" alt=""></span><figcaption>Adobe</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-wrap3d_dougphil.svg" alt=""></span><figcaption>Wrap 3D</figcaption></figure>
+      <figure class="tool"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-marmoset_dougphil.svg" alt=""></span><figcaption>Marmoset</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-blender_dougphil.svg" alt=""></span><figcaption>Blender</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-unreal-engine_dougphil.svg" alt=""></span><figcaption>Unreal Engine</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img class="app" src="imagem_meta_v2/ferramentas/icone-zbrush_dougphil.png" alt=""></span><figcaption>ZBrush</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img class="app" src="imagem_meta_v2/ferramentas/icone-substance-painter_dougphil.png" alt=""></span><figcaption>Substance Painter</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-maya_dougphil.svg" alt=""></span><figcaption>Maya</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-houdini_dougphil.svg" alt=""></span><figcaption>Houdini</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-unity_dougphil.svg" alt=""></span><figcaption>Unity</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img class="app" src="imagem_meta_v2/ferramentas/icone-marvelous-designer_dougphil.png" alt=""></span><figcaption>Marvelous Designer</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-python_dougphil.svg" alt=""></span><figcaption>Python</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-aws_dougphil.svg" alt=""></span><figcaption>AWS</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-scripts-3d_dougphil.svg" alt=""></span><figcaption>Scripts 3D</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-adobe_dougphil.svg" alt=""></span><figcaption>Adobe</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-wrap3d_dougphil.svg" alt=""></span><figcaption>Wrap 3D</figcaption></figure>
+      <figure class="tool" aria-hidden="true"><span class="ico"><img src="imagem_meta_v2/ferramentas/icone-marmoset_dougphil.svg" alt=""></span><figcaption>Marmoset</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- SOBRE -->
+<section class="about" id="sobre">
+  <div class="wrap">
+    <div class="portrait reveal"><img src="imagem_meta_v2/personagens/retrato-do-artista_dougphil.jpg" alt="Foto de Douglas Phillipps Pereira (Doug Phil)" loading="lazy"></div>
+    <div class="reveal">
+      <span class="eyebrow">Sobre mim</span>
+      <h2>Olá, eu sou Doug</h2>
+      <p>Sou Douglas Phillipps Pereira, artista 3D generalista de São Paulo, com mais de uma década de experiência. Especialista em escultura digital, retopologia otimizada, UV, texturização PBR e Unreal Engine para personagens.</p>
+      <p>Uno técnicas hard surface e orgânicas com domínio de anatomia, resolvo problemas com atenção aos detalhes e otimizo processos criativos, artísticos e técnicos. Gosto de fluxos não destrutivos, com entregas previsíveis e foco em qualidade, de personagens game-ready a avatares com MetaHuman e IA.</p>
+      <p>Tenho boa comunicação, equilibro várias tarefas e me adapto rápido à cultura e aos processos de cada empresa. Quer saber mais? Podemos marcar uma conversa a qualquer momento.</p>
+      <div class="timeline">
+        <div><span class="yr">2026 até hoje</span><span>Simuladores, reconstituição criminal, games, filmes e liderança de equipe</span><span class="co">Freelancer PJ</span></div>
+        <div><span class="yr">2026 até hoje</span><span>Personagens e avatares falantes (ARKit, Blend Shapes, MetaHuman, UE5)</span><span class="co">Samurai Corp · Silicon Valley / Nova York</span></div>
+        <div><span class="yr">2024 a 2025</span><span>Personagens game-ready para o jogo A.I.L.A</span><span class="co">Pulsatrix Studio / Fireshine Games</span></div>
+        <div><span class="yr">2021</span><span>Personagens estilizados do jogo Cobra Kai (série Netflix)</span><span class="co">GameMill / Flux Games</span></div>
+      </div>
+      <div class="about-cv">
+        <div>
+          <h4>Formação</h4>
+          <ul>
+            <li><b>UNIP, Universidade Paulista</b>Publicidade, Marketing e Comunicação Digital</li>
+            <li><b>Saga, Game e Animação</b>Personagens para games e animação; pipeline de jogos com UDK</li>
+            <li><b>Rafa Souza, Anatomia para escultores</b>Anatomia, direção de arte, likeness, hair cards e hard surface</li>
+            <li><b>Mentoria com Rafa Souza, Projeto DC Lobo</b>Escultura para action figures, render e impressão</li>
+            <li><b>Rivers School</b>Personagens para Unreal Engine 5.7, MetaHuman 5.6 e shaders</li>
+            <li><b>Inside 6.0 Revolution School</b>Hard surface para personagens</li>
+            <li><b>Unhide School</b>Mentor de alunos online: correções, feedback e orientação artística</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Habilidades</h4>
+          <div class="chips">
+            <span>Escultura digital</span><span>Retopologia e UV</span><span>Textura PBR</span><span>Shader e luz</span><span>Blend Shapes</span><span>Rig</span><span>Roupas e acessórios</span><span>Hard surface</span><span>Anatomia</span><span>Hair cards</span><span>Unreal Engine 5.6 / 5.7</span><span>MetaHuman</span><span>Unity</span><span>Pack shot</span><span>IA aplicada ao 3D</span><span>Cinemáticas e simulações</span>
+          </div>
+          <h4 style="margin-top:26px">Softwares</h4>
+          <div class="chips">
+            <span>ZBrush</span><span>Blender</span><span>Maya</span><span>3ds Max</span><span>Marvelous Designer</span><span>Substance Painter</span><span>Marmoset Toolbag</span><span>RizomUV</span><span>xNormal</span><span>Character Creator</span><span>Wrap</span><span>Octane</span><span>Arnold</span><span>Redshift</span><span>KeyShot</span><span>Niagara VFX</span><span>Photoshop</span><span>After Effects</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTATO -->
+<section class="cta" id="contato">
+  <div class="wrap">
+    <span class="eyebrow reveal">Contato</span>
+    <h2 class="reveal" style="margin-top:22px">Vamos criar<br><span>juntos?</span></h2>
+    <p class="reveal">Tem um projeto em mente? Me mande uma mensagem pelo WhatsApp e vamos conversar.</p>
+    <form class="wa-form reveal" id="wa-form">
+      <div class="row">
+        <input name="nome" placeholder="Seu nome" autocomplete="name" required>
+        <input name="email" type="email" placeholder="Seu e-mail" autocomplete="email" required>
+      </div>
+      <div class="row">
+        <input name="empresa" placeholder="Empresa ou estúdio (opcional)" autocomplete="organization">
+        <select name="assunto">
+          <option>Orçamento de projeto</option>
+          <option>Personagem 3D</option>
+          <option>Ambientes e cenários</option>
+          <option>Texturização PBR</option>
+          <option>Outfit</option>
+          <option>Escultura digital</option>
+          <option>Terceirização de arte (estúdio)</option>
+          <option>Outro assunto</option>
+        </select>
+      </div>
+      <select name="orcamento" aria-label="Orçamento estimado">
+        <option value="" selected>Orçamento estimado</option>
+        <option value="ate-5k">Até R$ 5 mil</option>
+        <option value="5k-20k">R$ 5 mil a R$ 20 mil</option>
+        <option value="20k-50k">R$ 20 mil a R$ 50 mil</option>
+        <option value="50k+">Acima de R$ 50 mil</option>
+        <option value="nao-sei">Ainda não sei</option>
+      </select>
+      <textarea name="mensagem" placeholder="Conte um pouco sobre o seu projeto..." required></textarea>
+      <button type="submit" class="btn btn-primary">Enviar pelo WhatsApp</button>
+      <small>A mensagem abre no WhatsApp já preenchida, é só tocar em enviar.</small>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Doug Phil. Todos os direitos reservados.</span>
+  </div>
+</footer>
+
+<script>
+  // navegação muda ao rolar
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40), {passive:true});
+
+  // revelar elementos ao rolar
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+  }), {threshold:.15});
+  document.querySelectorAll('.reveal').forEach((el,i) => { el.style.transitionDelay = (i%4)*80+'ms'; io.observe(el); });
+
+  // BANNER DE GAMES: abre/fecha a lista de jogos
+  const gb = document.getElementById('gbanner'), gl = document.getElementById('games-lista');
+  if (gb && gl) gb.addEventListener('click', () => {
+    const abrir = gl.hidden; gl.hidden = !abrir; gb.setAttribute('aria-expanded', abrir);
+    if (abrir) gl.querySelectorAll('.reveal').forEach(el => el.classList.add('in'));
+  });
+
+  // contadores animados
+  const co = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target, end = +el.dataset.count; let t0;
+    const step = ts => { t0 ??= ts; const p = Math.min((ts-t0)/1600,1);
+      el.textContent = Math.round(end*(1-Math.pow(1-p,3))) + (p===1?'+':''); if (p<1) requestAnimationFrame(step); };
+    requestAnimationFrame(step); co.unobserve(el);
+  }), {threshold:.5});
+  document.querySelectorAll('[data-count]').forEach(el => co.observe(el));
+
+  /* =====================================================================
+     PROJETOS, MOSAICO
+     Para pôr um projeto novo: coloque a imagem em portfolio/imagens/projetos/
+     e acrescente uma linha na lista abaixo. A ordem da lista é a ordem do mosaico.
+       img   : arquivo da imagem
+       cat   : categoria (vira um botão de filtro automaticamente)
+       tambem: (opcional) segunda categoria em que o projeto também aparece
+       tam   : 'g' grande 2x2 · 'w' largo 2x1 · 't' alto 1x2 · 's' pequeno 1x1
+       pos   : (opcional) enquadramento da imagem no bloco, ex.: 'center 30%'
+     Os primeiros POR_PAGINA aparecem; o resto entra no botão "Ver mais projetos".
+     Imagens atuais: cena do Mercado do Deserto e Character A1 (Blender), provisórias.
+     ===================================================================== */
+  const P = 'imagem_meta_v2/projetos/';
+  const PROJETOS = [
+    { img:P+'mercado-do-deserto-render-final_dougphil.jpg', cat:'Render', tam:'g', titulo:'Mercado do Deserto, Render final', desc:'Cycles com balanço de branco medido num cartão cinza 18%.' },
+    { img:P+'retrato-bigode-tres-quartos_dougphil.webp', cat:'Personagem', tam:'t', pos:'center 30%', titulo:'Retrato, Bigode e cavanhaque', desc:'Pele, barba e cabelo crespo com luz de recorte quente.' },
+    { img:P+'cena-sala-do-mago_dougphil.webp', cat:'Cena', tam:'g', titulo:'Sala do Mago, Diorama', desc:'Cenário estilizado com estante, poções e luz de velas.' },
+    { img:P+'bolsa-matelasse-vermelha_dougphil.webp', cat:'Projetos pessoais', tam:'s', titulo:'Bolsa matelassê, Render', desc:'Couro vermelho com costura diagonal, alças laranja e zíper metálico.' },
+    { img:P+'coelho-guerreiro-frente_dougphil.jpg', cat:'Projetos pessoais', tam:'w', pos:'center 30%', titulo:'Coelho Guerreiro, Anatomia e armadura', desc:'Escultura em duas etapas: a anatomia e a armadura por cima.' },
+    { img:P+'coelho-guerreiro-etapas_dougphil.jpg', cat:'Projetos pessoais', tam:'w', pos:'center 30%', titulo:'Coelho Guerreiro, Etapas', desc:'Corpo, armadura completa e variação mais leve, em três quartos.' },
+    { img:P+'logo-3d-aneis-orbitais_dougphil.webp', cat:'Projetos pessoais', tam:'w', titulo:'Logo Doug Phil, 3D', desc:'Marca pessoal em relevo com anéis orbitais e sombra projetada na parede de tijolos.' },
+    { img:P+'concept-tecidos-tendas_dougphil.jpg', cat:'Concept art', tam:'w', titulo:'Concept, Tecidos e tendas', desc:'Toldos, tapetes estampados, mantas dobradas e rolos de juta para cenário de mercado.' },
+    { img:P+'concept-especiarias_dougphil.jpg', cat:'Concept art', tam:'w', titulo:'Concept, Especiarias', desc:'Tigelas, sacos de juta e potes de cerâmica com temperos coloridos.' },
+    { img:P+'concept-mercado-props_dougphil.jpg', cat:'Concept art', tam:'w', titulo:'Concept, Props de mercado', desc:'Folha de props: caixas metálicas, especiarias, toldo, tecidos e juta.' },
+    { img:P+'concept-caixas-militares_dougphil.jpg', cat:'Concept art', tam:'w', titulo:'Concept, Caixas militares', desc:'Variações de caixas de carga desgastadas, empilhadas, abertas e um cilindro.' },
+    { img:P+'outfit-vestido-babados_dougphil.webp', cat:'Outfit', tam:'t', pos:'center 35%', titulo:'Vestido de babados', desc:'Simulação de tecido com camadas de babado e poá.' },
+    { img:P+'escultura-guerreira-trancas_dougphil.jpg', cat:'Escultura', tam:'t', pos:'center 20%', titulo:'Guerreira de tranças', desc:'Escultura digital estilizada com pele, tecidos e dois martelos.' },
+    { img:P+'outfit-moletom-saia-pregueada_dougphil.jpg', cat:'Outfit', tam:'s', titulo:'Moletom e saia pregueada', desc:'Tecido simulado em pose de dança com fundo amarelo.' },
+    { img:P+'retrato-cabelo-crespo-frente_dougphil.webp', cat:'Personagem', tam:'s', pos:'center 35%', titulo:'Retrato, Cabelo crespo', desc:'Vista frontal com expressão e cabelo volumoso.' },
+    { img:P+'retrato-bigode-clay_dougphil.webp', cat:'Técnico', tam:'s', pos:'center 30%', titulo:'Retrato, Clay render', desc:'Leitura da escultura sem textura de pele.' },
+    { img:P+'outfit-inverno-xadrez_dougphil.webp', cat:'Outfit', tam:'t', pos:'center 25%', titulo:'Outfit de inverno', desc:'Casaco, cachecol xadrez, calça e gorro em tecido simulado.' },
+    { img:P+'cena-sala-do-mago-detalhe_dougphil.webp', cat:'Cena', tam:'s', titulo:'Sala do Mago, Detalhe', desc:'Estante, livros e frascos em close.' },
+    { img:P+'criatura-boss-aila_dougphil.webp', cat:'Personagem', tam:'w', pos:'center 30%', titulo:'Aila, Boss', desc:'Criatura com asas membranosas, tentáculos e pele em camadas.' },
+    { img:P+'scifi-cyborg-busto_dougphil.webp', cat:'Personagem', tam:'w', pos:'center 30%', titulo:'Ciborgue Sci-Fi', desc:'Armadura com desgaste, implantes faciais e pele com tatuagem.' },
+    { img:P+'busto-alien-turnaround_dougphil.webp', cat:'Escultura', tam:'w', titulo:'Busto alienígena, Turnaround', desc:'Escultura digital no ZBrush em quatro vistas.' },
+    { img:P+'escultura-sereia_dougphil.jpg', cat:'Escultura', tambem:'Action figure', tam:'t', titulo:'Sereia, Estatueta', desc:'Escultura para impressão 3D com base e âncora.' },
+    { img:P+'escultura-lobo-estatua_dougphil.jpg', cat:'Action figure', tambem:'Fan art', tam:'t', titulo:'Estátua, Action figure', desc:'Diorama com personagem, correntes e base de caveiras.' },
+    { img:P+'outfit-puffer-amarelo_dougphil.webp', cat:'Outfit', tam:'w', titulo:'Jaqueta puffer, Amarelo e cinza', desc:'Turnaround em cinco vistas com tecido acolchoado.' },
+    { img:P+'outfit-puffer-listras_dougphil.webp', cat:'Outfit', tam:'w', titulo:'Jaqueta puffer, Listras', desc:'Variação de cor com faixas vermelhas e brancas.' },
+    { img:P+'outfit-puffer-branco_dougphil.webp', cat:'Outfit', tam:'w', titulo:'Jaqueta puffer, Branca', desc:'Versão de clube com faixas nas mangas.' },
+    { img:P+'outfit-puffer-branco-35_dougphil.webp', cat:'Outfit', tam:'w', titulo:'Jaqueta puffer, Número 35', desc:'Frente e costas com número bordado.' },
+    { img:P+'outfit-moletom-capuz_dougphil.webp', cat:'Outfit', tam:'s', titulo:'Moletom com capuz', desc:'Simulação de tecido em três vistas.' },
+    { img:P+'outfit-moletom-capuz-cinza-tres-vistas_dougphil.png', cat:'Outfit', tam:'s', titulo:'Moletom, Capuz cinza', desc:'Costas, frente e perfil.' },
+    { img:P+'outfit-moletom-capuz-cinza-variacao_dougphil.png', cat:'Outfit', tam:'s', titulo:'Moletom, Capuz cinza (variação)', desc:'Ajuste de caimento do capuz.' },
+    { img:P+'outfit-raglan-cores_dougphil.webp', cat:'Outfit', tam:'w', titulo:'Blusa raglan, Variações de cor', desc:'Quatro cores do mesmo modelo com capuz.' },
+    { img:P+'pyke-concept-verde_dougphil.jpg', cat:'Fan art', tam:'w', titulo:'Pyke, Concept sheet', desc:'Guerreira em quatro vistas com detalhes de equipamento.' },
+    { img:P+'pyke-concept-laranja_dougphil.jpg', cat:'Fan art', tam:'w', titulo:'Pyke, Variação de cor', desc:'Mesmo concept com paleta laranja.' },
+    { img:P+'puddles-concept-sheet_dougphil.jpg', cat:'Fan art', tam:'t', titulo:'Puddles, Concept sheet', desc:'Figurino, coroa, gola e paleta de cores.' },
+    { img:P+'puddles-face-sculpt-sheet_dougphil.jpg', cat:'Fan art', tam:'t', titulo:'Puddles, Face sculpt sheet', desc:'Frente, perfil e 3/4 com detalhes da maquiagem.' },
+    { img:P+'character-a1-close-up_dougphil.jpg', cat:'Personagem', tam:'t', titulo:'Character A1, Close-up', desc:'Retrato em 85 mm com a luz de recorte do fim de tarde.' },
+    { img:P+'mercado-do-deserto-passes_dougphil.jpg', cat:'Render', tam:'s', titulo:'Passes de render', desc:'Beauty, AO, normal e ID de material da mesma câmera.' },
+    { img:P+'character-a1-perfil_dougphil.jpg', cat:'Personagem', tam:'s', titulo:'Character A1, Perfil', desc:'Órbita da cabeça: leitura de silhueta e crista.' },
+    { img:P+'mercado-do-deserto-plano-geral_dougphil.jpg', cat:'Cena', tam:'w', titulo:'Mercado do Deserto, Plano geral', desc:'Rua de barracas com névoa volumétrica e contraluz.' },
+    { img:P+'character-a1-detalhe-bracadeira_dougphil.jpg', cat:'Personagem', tam:'s', titulo:'Detalhe, Braçadeira', desc:'Plano detalhe de couro e metal gasto.' },
+    { img:P+'mercado-do-deserto-contra-plongee_dougphil.jpg', cat:'Cena', tam:'t', titulo:'Contra-plongée', desc:'Câmera baixa em 24 mm, com naves alienígenas low poly no céu.' },
+    { img:P+'character-a1-retopo-wireframe_dougphil.jpg', cat:'Técnico', tam:'w', titulo:'Retopologia, 111 mil triângulos', desc:'QuadriFlow no Blender: 99,8% de quads e malha sem erros.' },
+    { img:P+'character-a1-bake-normal_dougphil.jpg', cat:'Técnico', tam:'s', titulo:'Bake de normal 4K', desc:'Detalhe do high poly transferido para o low poly de jogo.' },
+    { img:P+'mercado-do-deserto-sobre-o-ombro_dougphil.jpg', cat:'Cena', tam:'s', titulo:'Sobre o ombro', desc:'O perfil do personagem diante da barraca de especiarias.' },
+    { img:P+'character-a1-plano-medio_dougphil.jpg', cat:'Personagem', tam:'s', titulo:'Character A1, Plano médio', desc:'Figurino em couro, gola mostarda e braçadeiras.' },
+    { img:P+'mercado-do-deserto-especiarias_dougphil.jpg', cat:'Cena', tam:'s', titulo:'Plano de corte, Especiarias', desc:'Detalhe de cenário com cor e luz quente.' },
+    { img:P+'mercado-do-deserto-holandes_dougphil.jpg', cat:'Cena', tam:'w', titulo:'Ângulo holandês', desc:'Câmera inclinada 15° para dar tensão ao plano.' },
+    { img:P+'character-a1-bake-ao_dougphil.jpg', cat:'Técnico', tam:'s', titulo:'Bake de AO 4K', desc:'Oclusão de ambiente gerada a partir do high poly.' },
+  ];
+  const POR_PAGINA = 12;
+
+  const mosaico = document.getElementById('mosaico'), filtros = document.getElementById('filters');
+  const mais = document.getElementById('mais');
+  let listaLb = []; // imagens que o visualizador percorre
+  let filtro = 'Todos', limite = POR_PAGINA, visiveis = [];
+  const cats = ['Todos', ...new Set(PROJETOS.flatMap(p => p.tambem ? [p.cat, p.tambem] : [p.cat]))];
+  filtros.innerHTML = cats.map(c => `<button type="button" data-f="${c}"${c === filtro ? ' class="active"' : ''}>${c}</button>`).join('');
+  PROJETOS.forEach((p, i) => {
+    const t = document.createElement('button'); t.type = 'button'; t.className = 'tile ' + (p.tam || 's'); t.dataset.i = i;
+    t.innerHTML = `<span class="fundo"></span><img loading="lazy" alt=""><span class="plus">+</span><div class="t-info"><span class="cat"></span><h4></h4><p></p></div>`;
+    const im = t.querySelector('img'); im.src = p.img; im.alt = p.titulo;
+    t.querySelector('.fundo').style.backgroundImage = `url("${p.img}")`;
+    t.querySelector('.cat').textContent = p.cat; t.querySelector('h4').textContent = p.titulo; t.querySelector('p').textContent = p.desc;
+    t.onclick = () => { listaLb = visiveis; abrirLb(visiveis.indexOf(i)); };
+    mosaico.appendChild(t);
+  });
+  function atualizarMosaico(){
+    const doFiltro = PROJETOS.map((p, i) => i).filter(i => filtro === 'Todos' || PROJETOS[i].cat === filtro || PROJETOS[i].tambem === filtro);
+    visiveis = doFiltro.slice(0, limite);
+    mosaico.querySelectorAll('.tile').forEach(t => t.hidden = !visiveis.includes(+t.dataset.i));
+    mais.hidden = doFiltro.length <= limite;
+  }
+  function filtrar(f){
+    filtro = f; limite = POR_PAGINA;
+    filtros.querySelectorAll('button').forEach(x => x.classList.toggle('active', x.dataset.f === f));
+    atualizarMosaico();
+  }
+  filtros.addEventListener('click', e => { const b = e.target.closest('button'); if (b) filtrar(b.dataset.f); });
+  // caixas e links com data-filtro: abrem o mosaico já na categoria
+  document.querySelectorAll('[data-filtro]').forEach(a => a.addEventListener('click', () => filtrar(a.dataset.filtro)));
+  document.getElementById('mais-btn').onclick = () => { limite += POR_PAGINA; atualizarMosaico(); };
+  atualizarMosaico();
+
+  // visualizador em tela cheia (clique numa imagem; setas ← → e Esc no teclado)
+  const lb = document.createElement('div'); lb.className = 'lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+  lb.innerHTML = `<button type="button" class="ant" aria-label="Anterior">‹</button>
+    <figure><img alt=""><figcaption><span class="cat"></span><b></b><span class="d"></span><br><span class="dica">Clique na imagem para ver em tamanho real</span></figcaption></figure>
+    <button type="button" class="prox" aria-label="Próximo">›</button><button type="button" class="fechar" aria-label="Fechar">×</button>`;
+  document.body.appendChild(lb);
+  let lbPos = 0;
+  function abrirLb(pos){
+    if (pos < 0) return; lbPos = (pos + listaLb.length) % listaLb.length;
+    const p = PROJETOS[listaLb[lbPos]];
+    lb.querySelector('img').src = p.img; lb.querySelector('img').alt = p.titulo;
+    lb.querySelector('figcaption .cat').textContent = p.cat; lb.querySelector('figcaption b').textContent = p.titulo; lb.querySelector('figcaption .d').textContent = p.desc;
+    lb.classList.remove('real'); lb.classList.add('open'); document.body.style.overflow = 'hidden';
+  }
+  const fecharLb = () => { lb.classList.remove('open', 'real'); document.body.style.overflow = ''; };
+  lb.querySelector('figure img').addEventListener('click', e => { e.stopPropagation(); lb.classList.toggle('real'); lb.scrollTo(0, 0); });
+  lb.querySelector('.ant').onclick = () => abrirLb(lbPos - 1);
+  lb.querySelector('.prox').onclick = () => abrirLb(lbPos + 1);
+  lb.querySelector('.fechar').onclick = fecharLb;
+  lb.addEventListener('click', e => { if (e.target === lb) fecharLb(); });
+  addEventListener('keydown', e => { if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') fecharLb(); else if (e.key === 'ArrowLeft') abrirLb(lbPos - 1); else if (e.key === 'ArrowRight') abrirLb(lbPos + 1); });
+
+  // CARROSSEL de "Luz que conta histórias": passa todas as imagens do mosaico (carrega uma de cada vez)
+  {
+    const TEMPO = 4500, cr = document.getElementById('carrossel'), tela = cr.querySelector('.galc-tela'), bp = cr.querySelector('.galc-pausa');
+    let pos = -1, atual = null, pausado = matchMedia('(prefers-reduced-motion: reduce)').matches, seguro = false, naTela = false, timer = 0, vez = 0;
+    const pronta = src => { const im = new Image(); im.src = src; return im.decode().catch(() => {}); };
+    async function ir(n, lado = 1){
+      const minha = ++vez; clearTimeout(timer); n = (n + PROJETOS.length) % PROJETOS.length; const p = PROJETOS[n];
+      if (atual) await Promise.race([pronta(p.img), new Promise(r => setTimeout(r, 2500))]); if (minha !== vez) return; // a primeira aparece na hora
+      const s = document.createElement('span'); s.className = 'galc-slide'; s.innerHTML = '<i></i><img>';
+      s.querySelector('i').style.backgroundImage = 'url("' + p.img + '")'; const im = s.querySelector('img'); im.src = p.img; im.alt = p.titulo;
+      const velho = atual; if (velho) s.style.transform = 'translateX(' + lado * 100 + '%)'; tela.appendChild(s); s.offsetWidth; s.style.transform = '';
+      if (velho) { velho.style.transform = 'translateX(' + -lado * 100 + '%)'; setTimeout(() => velho.remove(), 750); }
+      atual = s; pos = n; cr.querySelector('.cat').textContent = p.cat; cr.querySelector('.galc-txt b').textContent = p.titulo; cr.querySelector('.galc-n').textContent = (n + 1) + ' / ' + PROJETOS.length;
+      setTimeout(() => { if (minha === vez) pronta(PROJETOS[(n + 1) % PROJETOS.length].img); }, 900); // adianta a próxima
+      agendar();
+    }
+    function agendar(){ clearTimeout(timer); if (!pausado && !seguro && naTela && pos >= 0) timer = setTimeout(() => ir(pos + 1), TEMPO); }
+    function mostrarPausa(){ bp.textContent = pausado ? '▶' : '❚❚'; bp.setAttribute('aria-label', pausado ? 'Continuar carrossel' : 'Pausar carrossel'); }
+    cr.querySelector('.galc-ant').onclick = () => ir(pos - 1, -1); cr.querySelector('.galc-prox').onclick = () => ir(pos + 1);
+    bp.onclick = () => { pausado = !pausado; mostrarPausa(); agendar(); };
+    tela.onclick = () => { if (pos >= 0) { listaLb = PROJETOS.map((p, i) => i); abrirLb(pos); } };
+    cr.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') { seguro = true; agendar(); } }); cr.addEventListener('pointerleave', () => { seguro = false; agendar(); });
+    let x0 = null; cr.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    cr.addEventListener('touchend', e => { const d = e.changedTouches[0].clientX - x0; if (Math.abs(d) > 40) { e.preventDefault(); ir(pos + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); } });
+    new IntersectionObserver(es => { naTela = es[0].isIntersecting; if (naTela && pos < 0) ir(0); else agendar(); }, { rootMargin: '200px 0px' }).observe(cr);
+    mostrarPausa();
+  }
+
+  // fundo animado do hero: partículas douradas sobre uma esfera de luz
+  const cv = document.getElementById('stage'), cx = cv.getContext('2d');
+  let W, H, pts = [], mx = .5, my = .5;
+  function size(){ W = cv.width = cv.offsetWidth*devicePixelRatio; H = cv.height = cv.offsetHeight*devicePixelRatio;
+    pts = Array.from({length: Math.min(260, W/6|0)}, () => ({a:Math.random()*6.28, r:Math.random(), s:.0005+Math.random()*.0015, z:Math.random()})); }
+  addEventListener('resize', size); size();
+  addEventListener('mousemove', e => { mx = e.clientX/innerWidth; my = e.clientY/innerHeight; });
+  // o canvas não entende var(--...): lê as cores do tema (tema.css) uma vez por quadro
+  const raiz = getComputedStyle(document.documentElement);
+  const C = n => raiz.getPropertyValue(n).trim();
+  function frame(t){
+    const A1=C('--a1'), A2=C('--a2'), A3=C('--a3'), A4=C('--a4'), BG=C('--bg-rgb'), E1=C('--estrela-1').split(',').map(Number), E2=C('--estrela-2').split(',').map(Number);
+    const ox = W*(.66+(mx-.5)*.04), oy = H*(.45+(my-.5)*.04), R = Math.min(W,H)*.42;
+    cx.clearRect(0,0,W,H); cx.fillStyle = `rgba(${BG},.55)`; cx.fillRect(0,0,W,H); // deixa a imagem de fundo aparecer por baixo do universo
+    let g = cx.createRadialGradient(ox,oy,0,ox,oy,R*1.6);
+    g.addColorStop(0,`rgba(${A2},.55)`); g.addColorStop(.25,`rgba(${A1},.22)`); g.addColorStop(.6,`rgba(${A4},.08)`); g.addColorStop(1,`rgba(${BG},0)`);
+    cx.fillStyle = g; cx.fillRect(0,0,W,H);
+    // anéis
+    cx.strokeStyle = `rgba(${A2},.10)`; cx.lineWidth = devicePixelRatio;
+    for (let i=1;i<=4;i++){ cx.beginPath(); cx.ellipse(ox,oy,R*(.35+i*.22),R*(.12+i*.07),-.25+Math.sin(t/4000)*.05,0,6.28); cx.stroke(); }
+    // núcleo
+    g = cx.createRadialGradient(ox-R*.08,oy-R*.08,0,ox,oy,R*.3);
+    g.addColorStop(0,'#FFFFFF'); g.addColorStop(.35,`rgba(${A2},1)`); g.addColorStop(1,`rgba(${A3},0)`);
+    cx.fillStyle = g; cx.beginPath(); cx.arc(ox,oy,R*.3,0,6.28); cx.fill();
+    // partículas orbitando
+    for (const p of pts){
+      p.a += p.s;
+      const rr = R*(.4+p.r*1.3), x = ox+Math.cos(p.a)*rr, y = oy+Math.sin(p.a)*rr*(.3+p.z*.25);
+      const front = Math.sin(p.a) > 0, al = (front?.85:.3)*(1-p.r*.6);
+      const m = c => E1[c] + (E2[c]-E1[c])*p.z | 0; // mistura as duas cores de estrela pela profundidade
+      cx.fillStyle = `rgba(${m(0)},${m(1)},${m(2)},${al})`;
+      cx.beginPath(); cx.arc(x,y,(.6+p.z*1.8)*devicePixelRatio,0,6.28); cx.fill();
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+<script>
+  /* =====================================================================
+     VÍDEO NA ROLAGEM (topo de Projetos)
+     O vídeo é baixado inteiro antes (blob) para o avanço quadro a quadro
+     funcionar mesmo sem suporte a "Range" no servidor local.
+     ===================================================================== */
+  // destaque 02: vídeo em loop; com "reduzir movimento" ligado fica parado e ganha controles
+  {
+    const dv = document.getElementById('destaque-video');
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { dv.removeAttribute('autoplay'); dv.pause(); dv.controls = true; }
+    else dv.play().catch(() => {});
+  }
+  {
+    const box = document.getElementById('scrub'), v = document.getElementById('scrub-video');
+    const steps = [...document.querySelectorAll('#scrub-steps li')];
+    const marcas = steps.map(li => +li.dataset.t).concat(1);
+    let alvo = 0, atual = 0, pronto = false, ativo = -1;
+    v.addEventListener('loadedmetadata', () => { pronto = v.duration > 0; });
+    const carregar = () => {
+      fetch(v.dataset.src).then(r => r.ok ? r.blob() : Promise.reject())
+        .then(b => { v.src = URL.createObjectURL(new Blob([b], {type:'video/mp4'})); }) // o servidor local não informa o tipo
+        .catch(() => { v.preload = 'auto'; v.src = v.dataset.src; });
+    };
+    // só baixa quando a seção Projetos estiver chegando perto
+    const perto = new IntersectionObserver(es => { if (es[0].isIntersecting) { carregar(); perto.disconnect(); } }, {rootMargin:'800px 0px'});
+    perto.observe(box);
+    addEventListener('touchstart', () => v.play().then(() => v.pause()).catch(() => {}), {once:true, passive:true});
+
+    const medir = () => {
+      const r = box.getBoundingClientRect(), curso = Math.max(1, r.height - innerHeight);
+      alvo = Math.min(1, Math.max(0, -r.top / curso));
+    };
+    addEventListener('scroll', medir, {passive:true});
+    addEventListener('resize', medir);
+    medir();
+
+    const quadro = () => {
+      atual += (alvo - atual) * .18;
+      if (Math.abs(alvo - atual) < .0005) atual = alvo;
+      if (pronto && !v.seeking) {
+        const t = Math.min(v.duration - .05, atual * v.duration);
+        if (Math.abs(v.currentTime - t) > .02) v.currentTime = t;
+      }
+      let a = 0;
+      steps.forEach((li, i) => {
+        const ini = marcas[i], fim = marcas[i + 1];
+        li.querySelector('b').style.width = Math.min(1, Math.max(0, (atual - ini) / (fim - ini))) * 100 + '%';
+        if (atual >= ini) a = i;
+      });
+      if (a !== ativo) { ativo = a; steps.forEach((li, i) => li.classList.toggle('on', i === a)); }
+      requestAnimationFrame(quadro);
+    };
+    requestAnimationFrame(quadro);
+  }
+</script>
+<script src="whatsapp.js"></script>
+<script src="parallax.js"></script>
+<script src="profundidade.js"></script>
+
+<!-- SHOWREEL: troque o arquivo em videos/showreel.mp4 para mudar o vídeo -->
+<div class="reel" id="reel">
+  <button id="close-reel" aria-label="Fechar">×</button>
+  <video id="reel-video" src="videos/showreel.mp4" controls loop playsinline preload="none"></video>
+</div>
+<script>
+  const reel = document.getElementById('reel'), rv = document.getElementById('reel-video');
+  document.getElementById('open-reel').addEventListener('click', e => { e.preventDefault(); reel.classList.add('open'); rv.play().catch(()=>{}); });
+  const fecharReel = () => { reel.classList.remove('open'); rv.pause(); };
+  document.getElementById('close-reel').onclick = fecharReel;
+  reel.addEventListener('click', e => { if (e.target === reel) fecharReel(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape') fecharReel(); });
+</script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

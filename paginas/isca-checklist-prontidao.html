@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checklist de Prontidão para Terceirização de Arte | Doug Phil</title>
+<meta name="description" content="Responda 8 perguntas e descubra se o seu projeto está pronto para terceirizar a arte 3D, com pontuação na hora e próximos passos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pagina.css">
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+<!-- Isca digital (fundo de funil), formulário tratado por ../leads.js; orçamento ≥ R$ 20 mil vira "lead quente" no n8n -->
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">Material gratuito · Avaliação</span>
+  <h1>Checklist de <span>prontidão</span></h1>
+  <p>Seu projeto está pronto para terceirizar a arte? Responda 8 perguntas, veja sua pontuação na hora e descubra o que falta para contratar um artista ou estúdio sem surpresas de prazo e orçamento.</p>
+</div></header>
+
+<section class="wrap" style="padding-bottom:90px">
+  <div class="quiz" id="quiz">
+    <div class="q"><p>Existe um guia de direção de arte (estilo, paleta, proporções) aprovado.</p><div class="op" data-q="1"></div></div>
+    <div class="q"><p>As referências visuais estão organizadas por asset.</p><div class="op" data-q="2"></div></div>
+    <div class="q"><p>Há uma lista de assets com quantidades e prioridades.</p><div class="op" data-q="3"></div></div>
+    <div class="q"><p>As especificações técnicas estão definidas (engine, polígonos, texturas, formatos).</p><div class="op" data-q="4"></div></div>
+    <div class="q"><p>O orçamento para a arte já está definido.</p><div class="op" data-q="5"></div></div>
+    <div class="q"><p>Existe um cronograma com marcos de entrega.</p><div class="op" data-q="6"></div></div>
+    <div class="q"><p>Uma pessoa é responsável por aprovar e dar feedback.</p><div class="op" data-q="7"></div></div>
+    <div class="q"><p>O número de rodadas de revisão está combinado.</p><div class="op" data-q="8"></div></div>
+  </div>
+  <div class="resultado" id="resultado" hidden>
+    <div class="nota"><span id="pts">0</span><small> / 16</small></div>
+    <div class="barra"><i id="barra" style="width:0"></i></div>
+    <h3 id="r-titulo"></h3>
+    <p id="r-texto"></p>
+  </div>
+</section>
+
+<section class="isca"><div class="wrap grade">
+  <div class="txt">
+    <span class="eyebrow">Próximo passo</span>
+    <h2>Receba o <span>relatório</span></h2>
+    <p>Envie suas respostas e receba por e-mail o checklist completo, com o que preparar em cada item. Se quiser, já marcamos uma conversa para estimar prazo e custo do seu projeto.</p>
+    <ul>
+      <li>Checklist completo em PDF para a sua equipe</li>
+      <li>Modelo de briefing para terceirização de arte</li>
+      <li>Conversa de 30 minutos sem compromisso, se você quiser</li>
+    </ul>
+  </div>
+  <form class="form-isca" data-lead="checklist" data-isca="checklist-prontidao" data-ok-titulo="Respostas recebidas!" data-ok-texto="O relatório chega no seu e-mail em alguns minutos. Se você pediu uma conversa, eu respondo em até 1 dia útil.">
+    <h3>Enviar respostas</h3>
+    <input type="hidden" name="pontuacao" value="">
+    <input type="hidden" name="respostas" value="">
+    <label>Nome<input name="nome" autocomplete="name" required></label>
+    <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+    <label>Empresa ou estúdio<input name="empresa" autocomplete="organization"></label>
+    <label>Orçamento estimado
+      <select name="orcamento">
+        <option value="nao-sei">Ainda não sei</option>
+        <option value="ate-5k">Até R$ 5 mil</option>
+        <option value="5k-20k">R$ 5 mil a R$ 20 mil</option>
+        <option value="20k-50k">R$ 20 mil a R$ 50 mil</option>
+        <option value="50k+">Acima de R$ 50 mil</option>
+      </select></label>
+    <label>Quer conversar sobre o projeto?
+      <select name="conversa">
+        <option>Sim, quero marcar uma conversa</option>
+        <option>Por enquanto, só o relatório</option>
+      </select></label>
+    <button type="submit" class="btn btn-primary">Avaliar meu projeto</button>
+    <small>Sem spam. Cancele quando quiser. Veja a <a href="privacidade.html">política de privacidade</a>.</small>
+  </form>
+</div></section>
+
+<section class="wrap irmas"><h6>Materiais gratuitos</h6><div class="lista">
+  <a href="isca-guia-otimizacao.html"><span>01</span><b>Guia de Otimização</b></a>
+  <a href="isca-pacote-ativos.html"><span>02</span><b>Pacote de Ativos Gratuito</b></a>
+  <a class="aqui" href="isca-checklist-prontidao.html"><span>03</span><b>Checklist de Prontidão</b></a>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Vamos conversar sobre o <span>seu projeto?</span></h2>
+  <p>Conte o que você precisa e receba uma proposta pelo WhatsApp.</p>
+  <a class="btn btn-primary" href="../index.html#contato">Fale comigo</a>
+</div></section>
+
+<footer><div class="wrap">Checklist de Prontidão</div></footer>
+
+<script src="../whatsapp.js"></script>
+<script>window.EN_EXTRA = {
+  "Checklist de Prontidão para Terceirização de Arte | Doug Phil": "Art Outsourcing Readiness Checklist | Doug Phil",
+  "Material gratuito · Avaliação": "Free resource · Assessment", "Checklist de": "Readiness", "prontidão": "checklist",
+  "Seu projeto está pronto para terceirizar a arte? Responda 8 perguntas, veja sua pontuação na hora e descubra o que falta para contratar um artista ou estúdio sem surpresas de prazo e orçamento.": "Is your project ready to outsource its art? Answer 8 questions, see your score instantly and find out what’s missing to hire an artist or studio without schedule or budget surprises.",
+  "Existe um guia de direção de arte (estilo, paleta, proporções) aprovado.": "There is an approved art direction guide (style, palette, proportions).",
+  "As referências visuais estão organizadas por asset.": "Visual references are organized per asset.",
+  "Há uma lista de assets com quantidades e prioridades.": "There is an asset list with quantities and priorities.",
+  "As especificações técnicas estão definidas (engine, polígonos, texturas, formatos).": "Technical specs are defined (engine, polygons, textures, formats).",
+  "O orçamento para a arte já está definido.": "The art budget is already set.",
+  "Existe um cronograma com marcos de entrega.": "There is a schedule with delivery milestones.",
+  "Uma pessoa é responsável por aprovar e dar feedback.": "One person is responsible for approvals and feedback.",
+  "O número de rodadas de revisão está combinado.": "The number of revision rounds is agreed.",
+  "Sim": "Yes", "Em parte": "Partly", "Não": "No",
+  "Ainda no começo": "Still early", "Quase pronto": "Almost ready", "Pronto para terceirizar": "Ready to outsource",
+  "Antes de contratar, vale organizar a base: direção de arte, lista de assets e especificações. Sem isso, o orçamento e o prazo ficam imprecisos, e é aí que eu posso ajudar desde o início.": "Before hiring, organize the basics: art direction, asset list and specs. Without them, budget and schedule are guesswork, and that’s where I can help from the start.",
+  "A maior parte está encaminhada. Feche os itens marcados como \"Em parte\" ou \"Não\" e você terá uma estimativa de custo e prazo bem mais precisa.": "Most of it is on track. Close the items marked \"Partly\" or \"No\" and you’ll get a much more accurate cost and schedule estimate.",
+  "Seu projeto tem a base de uma terceirização tranquila. Já dá para pedir uma proposta com escopo, prazo e custo fechados.": "Your project has the foundation for smooth outsourcing. You can already ask for a proposal with fixed scope, schedule and cost.",
+  "Próximo passo": "Next step", "Receba o": "Get the", "relatório": "report",
+  "Envie suas respostas e receba por e-mail o checklist completo, com o que preparar em cada item. Se quiser, já marcamos uma conversa para estimar prazo e custo do seu projeto.": "Send your answers and get the full checklist by email, with what to prepare for each item. If you like, we can also book a call to estimate your project’s schedule and cost.",
+  "Checklist completo em PDF para a sua equipe": "Full PDF checklist for your team", "Modelo de briefing para terceirização de arte": "Art outsourcing brief template",
+  "Conversa de 30 minutos sem compromisso, se você quiser": "A no-strings 30-minute call, if you want one",
+  "Enviar respostas": "Send answers", "Empresa ou estúdio": "Company or studio", "Quer conversar sobre o projeto?": "Want to talk about the project?",
+  "Sim, quero marcar uma conversa": "Yes, I’d like to book a call", "Por enquanto, só o relatório": "Just the report for now",
+  "Avaliar meu projeto": "Assess my project", "Respostas recebidas!": "Answers received!",
+  "O relatório chega no seu e-mail em alguns minutos. Se você pediu uma conversa, eu respondo em até 1 dia útil.": "The report will reach your email in a few minutes. If you asked for a call, I’ll reply within 1 business day.",
+  "Responda todas as perguntas para ver sua pontuação.": "Answer every question to see your score.",
+  "Sem spam. Cancele quando quiser. Veja a": "No spam. Unsubscribe anytime. See the", "política de privacidade": "privacy policy",
+  "Vamos conversar sobre o": "Let's talk about", "seu projeto?": "your project?",
+  "Conte o que você precisa e receba uma proposta pelo WhatsApp.": "Tell us what you need and get a proposal on WhatsApp.",
+  "Fale comigo": "Talk to me", "← Voltar ao portfólio": "← Back to portfolio"
+};</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+<script>
+/* Checklist: Sim = 2, Em parte = 1, Não = 0 (máximo 16) */
+(function () {
+  var OPS = [['2', 'Sim'], ['1', 'Em parte'], ['0', 'Não']];
+  var FAIXAS = [
+    [0, 'Ainda no começo', 'Antes de contratar, vale organizar a base: direção de arte, lista de assets e especificações. Sem isso, o orçamento e o prazo ficam imprecisos, e é aí que eu posso ajudar desde o início.'],
+    [7, 'Quase pronto', 'A maior parte está encaminhada. Feche os itens marcados como "Em parte" ou "Não" e você terá uma estimativa de custo e prazo bem mais precisa.'],
+    [13, 'Pronto para terceirizar', 'Seu projeto tem a base de uma terceirização tranquila. Já dá para pedir uma proposta com escopo, prazo e custo fechados.']
+  ];
+  document.querySelectorAll('#quiz .op').forEach(function (op) {
+    op.innerHTML = OPS.map(function (o) {
+      return '<label><input type="radio" name="q' + op.dataset.q + '" value="' + o[0] + '"><span>' + o[1] + '</span></label>';
+    }).join('');
+  });
+  var res = document.getElementById('resultado');
+  function calcular() {
+    var marcadas = document.querySelectorAll('#quiz input:checked');
+    if (marcadas.length < 8) return;
+    var pts = 0, resp = [];
+    marcadas.forEach(function (i) { pts += +i.value; resp.push(i.name + '=' + i.value); });
+    var f = FAIXAS.filter(function (x) { return pts >= x[0]; }).pop();
+    document.getElementById('pts').textContent = pts;
+    document.getElementById('barra').style.width = (pts / 16 * 100) + '%';
+    document.getElementById('r-titulo').textContent = f[1];
+    document.getElementById('r-texto').textContent = f[2];
+    res.hidden = false;
+    var form = document.querySelector('form[data-isca="checklist-prontidao"]');
+    if (form) { form.elements.pontuacao.value = pts; form.elements.respostas.value = resp.join(';'); }
+  }
+  document.getElementById('quiz').addEventListener('change', calcular);
+})();
+</script>
+</body>
+</html>

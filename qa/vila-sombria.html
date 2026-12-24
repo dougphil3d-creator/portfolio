@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vila Sombria | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* mesmo template da Galeria 3D */
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --paper:#E6E1EA; --ink:#141018;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:680px;color:var(--text-soft,#CFC7B4);font-size:18px}
+  .subtabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:22px;border:1px solid var(--line);border-radius:30px;background:var(--bg-2)}
+  .subtabs a{padding:7px 18px;border-radius:30px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.2s}
+  .subtabs a:hover{color:var(--text)}
+  .subtabs a.on{background:var(--yolk);color:var(--on-acc)}
+  .subtabs + .eyebrow{display:block}
+
+  /* ---------- jogo (UI em estilo papel pintado) ---------- */
+  /* banner do topo com a imagem pintada pelo jogo (pintarBanner), mesma estrutura, só o fundo muda */
+  .head.com-capa{background:
+      linear-gradient(90deg,rgba(var(--bg-rgb),.96) 0%,rgba(var(--bg-rgb),.78) 34%,rgba(var(--bg-rgb),.1) 62%,rgba(var(--bg-rgb),0) 100%),
+      linear-gradient(0deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),0) 22%),
+      var(--banner) 72% 62%/cover no-repeat}
+  .head.com-capa::before{display:none}
+  @media (max-width:760px){ .head.com-capa{background:linear-gradient(0deg,rgba(var(--bg-rgb),.9),rgba(var(--bg-rgb),.55)),var(--banner) 75% 60%/cover no-repeat} }
+  /* versão sombria: papel cinza-lilás, tinta preta, detalhes roxos e laranja-abóbora */
+  .pill,.card-ui,.tools button{box-shadow:0 3px 0 rgba(20,16,24,.7) !important}
+  .pill.cheio{background:#F3C9A8 !important}
+  .missao h3,.missao .rec{color:#6B3F8C !important}
+  .missao .prog i{background:repeating-linear-gradient(-45deg,#E07A2E 0 6px,#C25E18 6px 12px) !important}
+  .bcard.on{border-color:#6B3F8C !important;background:#D9CCE6 !important}
+  .game{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#2A2438;height:min(78vh,820px);min-height:520px;user-select:none;touch-action:none}
+  .game canvas{display:block;width:100%;height:100%;cursor:grab}
+  .game canvas.arrasta{cursor:grabbing}
+  .game canvas.mira{cursor:pointer}
+  .pill-row{position:absolute;left:16px;top:14px;z-index:2;display:flex;gap:8px;flex-wrap:wrap;max-width:calc(100% - 330px)}
+  .pill{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 6px;border-radius:30px;background:var(--paper);color:var(--ink);font-weight:800;font-size:15px;border:2px solid var(--ink);box-shadow:0 3px 0 rgba(59,36,20,.55);font-variant-numeric:tabular-nums}
+  .pill img{width:28px;height:28px}
+  .pill small{font-size:11px;font-weight:700;opacity:.55}
+  .pill.cheio{background:#FFD9B8}
+  .card-ui{background:var(--paper);color:var(--ink);border:2px solid var(--ink);border-radius:12px;box-shadow:0 4px 0 rgba(59,36,20,.55)}
+  .missao{position:absolute;right:14px;top:14px;z-index:2;width:300px;padding:14px 16px}
+  .missao h3{font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:900;color:#9A5B1E;margin-bottom:4px}
+  .missao b{display:block;font-size:16px;line-height:1.3}
+  .missao p{font-size:13px;opacity:.75;line-height:1.4;margin-top:4px}
+  .missao .prog{height:8px;border-radius:8px;background:rgba(59,36,20,.15);margin-top:10px;overflow:hidden}
+  .missao .prog i{display:block;height:100%;background:#6FA83A;border-radius:8px;transition:width .3s}
+  .missao .rec{font-size:12px;font-weight:700;margin-top:6px;color:#9A5B1E}
+  .build{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;display:flex;gap:8px;padding:8px}
+  .bcard{width:104px;padding:6px 6px 8px;border-radius:10px;border:2px solid transparent;background:none;color:var(--ink);cursor:pointer;text-align:center;transition:.15s;font-family:var(--font)}
+  .bcard:hover{background:rgba(59,36,20,.08)}
+  .bcard.on{border-color:#6FA83A;background:#E7F2C9}
+  .bcard.falta{opacity:.5}
+  .bcard img{width:64px;height:64px;display:block;margin:0 auto}
+  .bcard b{display:block;font-size:13px;line-height:1.2}
+  .bcard span{display:block;font-size:11px;font-weight:700;opacity:.7;line-height:1.3;margin-top:2px}
+  .tools{position:absolute;right:14px;bottom:14px;z-index:2;display:flex;flex-direction:column;gap:6px}
+  .tools button{width:40px;height:40px;border-radius:10px;font-weight:900;font-size:18px;cursor:pointer;background:var(--paper);color:var(--ink);border:2px solid var(--ink);box-shadow:0 3px 0 rgba(59,36,20,.55)}
+  .tools button:active{transform:translateY(2px);box-shadow:none}
+  .toast{position:absolute;left:50%;top:70px;transform:translate(-50%,-10px);z-index:3;padding:8px 18px;font-size:14px;font-weight:700;opacity:0;transition:.25s;pointer-events:none}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .dica{position:absolute;left:16px;bottom:16px;z-index:2;font-size:12px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:220px;line-height:1.4;pointer-events:none}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px;margin-top:60px}
+  @media (max-width:1100px){ .missao{width:240px} .pill-row{max-width:calc(100% - 270px)} .dica{display:none} }
+  @media (max-width:760px){ .wrap{padding:0 20px} .missao{display:none} .pill-row{max-width:none} .bcard{width:78px} .bcard img{width:44px;height:44px} .bcard span{display:none} }
+</style>
+<style>
+  /* modo capa (?capa): mostra só a cena do jogo, para gerar a imagem do banner e do cartão */
+  html.capa body>:not(main){display:none!important}
+  html.capa main{max-width:none!important;padding:0!important;margin:0!important}
+  html.capa .game{height:100vh!important;min-height:0!important;border:0!important;border-radius:0!important}
+  html.capa .game>:not(canvas){display:none!important}
+  html.capa .game:has(#capa-img)>canvas:not(#capa-img){display:none!important}
+  html.capa #capa-img{width:100%;height:100%;display:block}
+</style><script>if(/[?&]capa/.test(location.search))document.documentElement.classList.add('capa')</script>
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="../galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="../galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="../galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="../galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="../validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab active" href="../qa.html"><span class="n">06</span>QA</a>
+    <a class="tab" href="../pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="../conceito.html"><span class="n">08</span>Conceito</a>
+  </div>
+</nav>
+<script src="../menu-abas.js"></script>
+
+<header class="head">
+  <div class="wrap">
+    <div class="subtabs" role="navigation" aria-label="QA"><a href="../qa.html">Checklist</a><a href="game.html">Game</a><a href="luta.html">Luta</a><a href="vila.html">Vila</a><a class="on" href="vila-sombria.html">Sombria</a><a href="vila-a1.html">A1</a><a href="mercado.html">Mercado</a></div>
+    <span class="eyebrow">Aba 06 · QA · Game de construção gótico</span>
+    <h1>Vila <span>Sombria</span></h1>
+    <p>A mesma vila, agora numa versão gótica e caprichosa: casas tortas com telhados listrados, árvores em espiral, abóboras e moradores pálidos de olhos grandes, sob a lua e a névoa.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="game" id="game">
+    <canvas id="cv"></canvas>
+    <div class="pill-row" id="pills"></div>
+    <div class="missao card-ui" id="missao"></div>
+    <div class="build card-ui" id="build"></div>
+    <div class="tools">
+      <button id="z-mais" title="Aproximar">+</button>
+      <button id="z-menos" title="Afastar">−</button>
+      <button id="reset" title="Recomeçar a vila">↺</button>
+    </div>
+    <div class="toast card-ui" id="toast"></div>
+    <div class="dica" id="dica"></div>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 Doug Phil · Vila Sombria</div></footer>
+<script src="../whatsapp.js"></script>
+
+<script>
+/* =====================================================================
+   Vila Brisa, construção de vila em 2D isométrico, estilo pintado à mão.
+   Tudo (grama, árvores, madeira, telhados, personagens) é pintado no
+   navegador com pinceladas geradas por código, sem imagens externas.
+   Ajustes: CUSTOS / PRODUCAO / MISSOES logo abaixo.
+   ===================================================================== */
+const N = 14;                      // tamanho do mapa (N x N lotes)
+const TW = 96, TH = 48;            // tamanho do lote isométrico em pixels
+const CUSTOS = {
+  casa:     { madeira:25 },
+  horta:    { madeira:15 },
+  serraria: { madeira:50, moedas:20 },
+  celeiro:  { madeira:70, moedas:40, comida:15 },
+};
+const PRODUCAO = {   // o que cada construção junta sozinha (clique para recolher)
+  casa:     { rec:'moedas',  cada:4,  qtd:1, max:20 },
+  serraria: { rec:'madeira', cada:3,  qtd:1, max:30 },
+  horta:    { rec:'comida',  cresce:20, qtd:8 },
+};
+const LIMITE_BASE = 100, LIMITE_CELEIRO = 150;
+
+const $ = id => document.getElementById(id);
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+const L = (pt, en) => EN() ? en : pt;
+const NOMES = { cabana:['Casebre','Shack'], casa:['Casa torta','Crooked house'], horta:['Abóboras','Pumpkin patch'], serraria:['Oficina','Workshop'], celeiro:['Torre','Tower'] };
+const RECS = { madeira:['galhos','twigs'], comida:['abóboras','pumpkins'], moedas:['moedas','coins'] };
+const nome = t => L(...NOMES[t]);
+
+// ---------- utilidades de pintura
+function rng(seed){ return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const hex = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+function tom(h, k, a = 1){ const [r,g,b] = hex(h); const f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `rgba(${f(r)},${f(g)},${f(b)},${a})`; }
+function tela(w, h){ const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// pincelada: elipse alongada e girada, levemente transparente
+function pincel(ctx, x, y, comp, larg, ang, cor){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(ang); ctx.fillStyle = cor;
+  ctx.beginPath(); ctx.ellipse(0, 0, comp, larg, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+}
+function poligono(ctx, pts){ ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); }
+const CONTORNO = '#141018';   // tinta preta, traço de ilustração
+
+// ---------- texturas pintadas (madeira, telha, palha, celeiro)
+function texMadeira(base = '#A8723F', seed = 1){
+  const r = rng(seed), c = tela(128, 96), x = c.getContext('2d');
+  x.fillStyle = base; x.fillRect(0, 0, 128, 96);
+  for(let y = 0; y < 96; y += 16){
+    x.fillStyle = tom(base, (r() - .5) * .25); x.fillRect(0, y, 128, 16);
+    for(let k = 0; k < 18; k++) pincel(x, r()*128, y + 3 + r()*10, 8 + r()*18, 1.2, (r()-.5)*.08, tom(base, r() < .5 ? -.25 : .18, .55));   // veios
+    x.fillStyle = tom(base, -.5, .9); x.fillRect(0, y + 14.5, 128, 1.8);                                                                     // fresta
+    x.fillStyle = tom(base, .35, .5); x.fillRect(0, y + 1, 128, 1.2);                                                                         // luz na borda
+    if(r() < .6){ const kx = r()*120; pincel(x, kx, y + 8, 3, 2, 0, tom(base, -.45, .8)); }                                                   // nó
+    const corte = r()*128; x.fillStyle = tom(base, -.5, .7); x.fillRect(corte, y, 1.5, 15);
+  }
+  return x.createPattern(c, 'repeat');
+}
+function texTelha(base = '#C8553D', seed = 2){
+  const r = rng(seed), c = tela(96, 96), x = c.getContext('2d');
+  x.fillStyle = tom(base, -.35); x.fillRect(0, 0, 96, 96);
+  for(let y = -6; y < 100; y += 12){
+    const off = (y / 12) % 2 ? 8 : 0;
+    for(let xx = -16 + off; xx < 110; xx += 16){
+      x.fillStyle = tom(base, (r() - .5) * .25);
+      x.beginPath(); x.ellipse(xx + 8, y + 6, 8.5, 9, 0, 0, Math.PI); x.fill();
+      pincel(x, xx + 6, y + 9, 4, 1.3, -.3, tom(base, .35, .6));
+    }
+  }
+  return x.createPattern(c, 'repeat');
+}
+function texPalha(seed = 3){
+  const r = rng(seed), c = tela(96, 96), x = c.getContext('2d');
+  x.fillStyle = '#C9A04A'; x.fillRect(0, 0, 96, 96);
+  for(let k = 0; k < 420; k++) pincel(x, r()*96, r()*96, 6 + r()*8, 1, Math.PI/2 + (r()-.5)*.3, r() < .5 ? 'rgba(120,80,25,.45)' : 'rgba(255,226,140,.55)');
+  return x.createPattern(c, 'repeat');
+}
+// listras pintadas (preto e osso, ou roxo e preto) para telhados e toldos
+function texListras(c1, c2, seed = 4, larg = 16){
+  const r = rng(seed), c = tela(96, 96), x = c.getContext('2d');
+  for(let k = 0; k < 96; k += larg){ x.fillStyle = (k / larg) % 2 ? c2 : c1; x.fillRect(k, 0, larg, 96); }
+  for(let k = 0; k < 260; k++) pincel(x, r()*96, r()*96, 4 + r()*8, 1, Math.PI/2 + (r()-.5)*.2, r() < .5 ? 'rgba(0,0,0,.18)' : 'rgba(255,255,255,.12)');
+  return x.createPattern(c, 'repeat');
+}
+const TEX = {
+  madeira: texMadeira('#6E6878', 11), madeiraEsc: texMadeira('#46404F', 12), celeiro: texMadeira('#4E3A63', 13),
+  telha: texListras('#1B1622', '#E6E1EA', 21), telhaAzul: texListras('#5B3A78', '#1B1622', 22, 12), palha: texListras('#3A3346', '#8E86A0', 31, 10),
+};
+
+// preenche uma face (quadrilátero) com textura acompanhando a perspectiva da face
+function face(ctx, p0, p1, p3, padrao, sombra = 0, wTex = 128, hTex = 64){
+  const p2 = [p1[0] + p3[0] - p0[0], p1[1] + p3[1] - p0[1]];
+  ctx.save(); poligono(ctx, [p0, p1, p2, p3]); ctx.clip();
+  ctx.save();
+  ctx.transform((p1[0]-p0[0])/wTex, (p1[1]-p0[1])/wTex, (p3[0]-p0[0])/hTex, (p3[1]-p0[1])/hTex, p0[0], p0[1]);
+  ctx.fillStyle = padrao; ctx.fillRect(-2, -2, wTex + 4, hTex + 4);
+  ctx.restore();
+  if(sombra) { ctx.fillStyle = `rgba(40,20,10,${sombra})`; ctx.fillRect(-500, -500, 1000, 1000); }
+  ctx.restore();
+  ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.strokeStyle = CONTORNO; poligono(ctx, [p0, p1, p2, p3]); ctx.stroke();
+}
+function tri(ctx, a, b, apex, padrao, sombra = 0){
+  ctx.save(); poligono(ctx, [a, b, apex]); ctx.clip();
+  ctx.save(); ctx.transform((b[0]-a[0])/96, (b[1]-a[1])/96, (apex[0]-a[0])/96, (apex[1]-a[1])/96, a[0], a[1]);
+  ctx.fillStyle = padrao; ctx.fillRect(-4, -4, 104, 104); ctx.restore();
+  if(sombra){ ctx.fillStyle = `rgba(40,20,10,${sombra})`; ctx.fillRect(-500, -500, 1000, 1000); }
+  ctx.restore();
+  ctx.lineWidth = 2.2; ctx.strokeStyle = CONTORNO; poligono(ctx, [a, b, apex]); ctx.stroke();
+}
+
+// ---------- sprites (pintados uma vez e reaproveitados)
+const SW = 180, SH = 220, AX = 90, AY = 175;   // tamanho do sprite e ponto de apoio (centro do lote)
+function sombraChao(x, rx = 40, ry = 16){ x.fillStyle = 'rgba(15,10,25,.35)'; x.beginPath(); x.ellipse(AX + 4, AY + 2, rx, ry, 0, 0, Math.PI*2); x.fill(); }
+
+// casa isométrica com telhado em pirâmide
+// entorta o sprite: inclina (lean) e estica para cima, mantendo a base no lugar
+function torto(src, lean, estica){
+  const c = tela(SW, SH), x = c.getContext('2d');
+  x.setTransform(1, 0, lean, estica, -lean * AY, AY - estica * AY);
+  x.drawImage(src, 0, 0); return c;
+}
+// espiral no topo do telhado
+function espiral(x, cx, cy, voltas = 2.2, raio = 9){
+  x.strokeStyle = CONTORNO; x.lineWidth = 2.2; x.lineCap = 'round'; x.beginPath();
+  x.moveTo(cx, cy + 10); x.lineTo(cx, cy);
+  for(let t = 0; t <= voltas * Math.PI * 2; t += .15){ const rr = raio * (1 - t / (voltas * Math.PI * 2)); x.lineTo(cx + Math.cos(t + Math.PI) * rr + raio, cy - 4 + Math.sin(t + Math.PI) * rr); }
+  x.stroke();
+}
+function spriteCasa({ parede = TEX.madeira, telhado = TEX.telha, alt = 46, larg = .8, telhadoAlt = 48, porta = '#2A1F33', janela = true, extra, lean = .12, estica = 1.3 } = {}){
+  const c = tela(SW, SH), x = c.getContext('2d');
+  sombraChao(x, 52, 22);
+  const hw = TW/2 * larg, hh = TH/2 * larg;
+  const Lp = [AX - hw, AY], B = [AX, AY + hh], R = [AX + hw, AY], T = [AX, AY - hh];
+  const up = p => [p[0], p[1] - alt];
+  // fundação de pedra
+  x.fillStyle = '#5E5868'; poligono(x, [[Lp[0]-3, Lp[1]], [B[0], B[1]+4], [R[0]+3, R[1]], [R[0]+3, R[1]-6], [B[0], B[1]-2], [Lp[0]-3, Lp[1]-6]]); x.fill();
+  face(x, up(Lp), up(B), Lp, parede, 0, 128, alt * 1.6);          // parede esquerda
+  face(x, up(B), up(R), B, parede, .28, 128, alt * 1.6);          // parede direita (sombra)
+  // porta e janela
+  const mix = (a, b, t) => [a[0] + (b[0]-a[0])*t, a[1] + (b[1]-a[1])*t];
+  const pb = mix(Lp, B, .38), pb2 = mix(Lp, B, .66);
+  x.fillStyle = porta; poligono(x, [pb, pb2, [pb2[0], pb2[1]-alt*.62], [pb[0], pb[1]-alt*.62]]); x.fill(); x.lineWidth = 2; x.strokeStyle = CONTORNO; x.stroke();
+  x.fillStyle = '#E8B04A'; x.beginPath(); x.arc(pb2[0] - 4, pb2[1] - alt*.3, 1.8, 0, 7); x.fill();
+  if(janela){
+    const w1 = mix(B, R, .35), w2 = mix(B, R, .65), h0 = alt*.35, h1 = alt*.72;
+    x.fillStyle = '#F2C14E'; poligono(x, [[w1[0], w1[1]-h0], [w2[0], w2[1]-h0], [w2[0], w2[1]-h1], [w1[0], w1[1]-h1]]); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo((w1[0]+w2[0])/2, (w1[1]+w2[1])/2 - h0); x.lineTo((w1[0]+w2[0])/2, (w1[1]+w2[1])/2 - h1); x.stroke();
+  }
+  // telhado com beiral
+  const o = 1.22, ctr = [AX, AY - alt];
+  const ex = p => [ctr[0] + (p[0]-ctr[0])*o, ctr[1] + (p[1]-ctr[1])*o];
+  const eL = ex(up(Lp)), eB = ex(up(B)), eR = ex(up(R)), apex = [AX, AY - alt - telhadoAlt];
+  tri(x, eL, eB, apex, telhado, 0);
+  tri(x, eB, eR, apex, telhado, .22);
+  if(extra) extra(x, { Lp, B, R, T, alt, apex });
+  espiral(x, apex[0], apex[1] - 10);
+  return torto(c, lean, estica);
+}
+function spriteCabana(){
+  return spriteCasa({ parede: TEX.madeiraEsc, telhado: TEX.palha, alt: 36, larg: .7, telhadoAlt: 50, janela:false, lean: -.16, estica: 1.35,
+    extra: (x, { R }) => { // fogueira de chama lilás ao lado
+      const fx = R[0] + 6, fy = R[1] + 22;
+      pincel(x, fx, fy, 12, 4, .3, '#3A3346'); pincel(x, fx, fy, 12, 4, -.3, '#2A2433');
+      pincel(x, fx, fy - 8, 5, 10, 0, 'rgba(160,90,220,.85)'); pincel(x, fx, fy - 9, 3, 6, 0, 'rgba(230,210,255,.95)');
+    }});
+}
+function spriteSerraria(){
+  return spriteCasa({ parede: TEX.madeira, telhado: TEX.telhaAzul, alt: 36, larg: .78, telhadoAlt: 30, lean: .08, estica: 1.2,
+    extra: (x, { Lp }) => { // toras empilhadas e serra
+      for(const [dx, dy] of [[-10, 18], [4, 18], [-3, 10]]){
+        const px = Lp[0] + dx + 4, py = Lp[1] + dy;
+        x.fillStyle = '#4A4255'; x.strokeStyle = CONTORNO; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(px, py, 11, 6, 0, 0, 7); x.fill(); x.stroke();
+        x.fillStyle = '#B8AFC4'; x.beginPath(); x.ellipse(px + 9, py, 4, 6, 0, 0, 7); x.fill(); x.stroke();
+      }
+      x.fillStyle = '#C9CED6'; x.beginPath(); x.arc(AX + 30, AY - 52, 12, 0, 7); x.fill(); x.stroke();
+      for(let k = 0; k < 12; k++){ const a = k / 12 * Math.PI * 2; x.fillStyle = '#9AA1AB'; x.beginPath(); x.arc(AX + 30 + Math.cos(a)*12, AY - 52 + Math.sin(a)*12, 2.2, 0, 7); x.fill(); }
+      x.fillStyle = '#6B7380'; x.beginPath(); x.arc(AX + 30, AY - 52, 3, 0, 7); x.fill();
+    }});
+}
+function spriteCeleiro(){
+  return spriteCasa({ parede: TEX.celeiro, telhado: TEX.telha, alt: 60, larg: .64, telhadoAlt: 46, porta:'#1B1622', janela:false, lean: -.07, estica: 1.15,
+    extra: (x, { B, R, alt }) => { // janela redonda acesa no alto da torre
+      const cx = (B[0] + R[0]) / 2, cy = (B[1] + R[1]) / 2 - alt * .72;
+      x.fillStyle = '#F2C14E'; x.strokeStyle = CONTORNO; x.lineWidth = 2.2; x.beginPath(); x.ellipse(cx, cy, 7, 8, -.4, 0, 7); x.fill(); x.stroke();
+      x.beginPath(); x.moveTo(cx - 7, cy + 2); x.lineTo(cx + 7, cy - 3); x.stroke();
+    }});
+}
+// horta: canteiro com sulcos + plantas em 4 fases
+function spriteHorta(fase){
+  const c = tela(SW, SH), x = c.getContext('2d'), r = rng(40 + fase);
+  const hw = TW/2 * .86, hh = TH/2 * .86;
+  const pts = [[AX - hw, AY], [AX, AY + hh], [AX + hw, AY], [AX, AY - hh]];
+  x.fillStyle = '#3B302E'; poligono(x, pts); x.fill();
+  x.save(); poligono(x, pts); x.clip();
+  for(let k = 0; k < 120; k++) pincel(x, AX + (r()-.5)*hw*2, AY + (r()-.5)*hh*2, 4 + r()*5, 1.4, .45, r() < .5 ? 'rgba(15,10,15,.5)' : 'rgba(110,95,100,.45)');
+  for(let s = -3; s <= 3; s++){ x.strokeStyle = 'rgba(55,30,12,.6)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(AX - hw + (s+3)*hw/3.5 - 30, AY - 30 + (s+3)*hh/3.5); x.lineTo(AX + (s+3)*hw/3.5 + 10, AY + 30 + (s+3)*hh/3.5 - 30 + 0); x.stroke(); }
+  x.restore();
+  x.lineWidth = 2.2; x.strokeStyle = CONTORNO; poligono(x, pts); x.stroke();
+  // abóboras: broto em espiral → rama → abóbora madura
+  if(fase > 0){
+    for(let a = -1; a <= 1; a++) for(let b = -1; b <= 1; b++){
+      if((a + b) % 2) continue;
+      const px = AX + (a - b) * hw / 2.2, py = AY + (a + b) * hh / 2.2;
+      x.strokeStyle = '#4F6B3E'; x.lineWidth = 2; x.lineCap = 'round';
+      if(fase >= 1){ x.beginPath(); x.moveTo(px, py); x.bezierCurveTo(px - 6, py - 8, px + 6, py - 12, px + 2, py - 16); x.stroke(); x.beginPath(); x.arc(px + 4, py - 16, 2.5, Math.PI, Math.PI * 2.6); x.stroke(); }
+      if(fase >= 2){ pincel(x, px - 6, py - 4, 6, 3, -.5, '#56704A'); pincel(x, px + 7, py - 3, 6, 3, .5, '#6B8A5A'); }
+      if(fase === 2){ x.fillStyle = '#9C6B3A'; x.beginPath(); x.ellipse(px + 2, py - 3, 5, 4, 0, 0, 7); x.fill(); x.strokeStyle = CONTORNO; x.lineWidth = 1.6; x.stroke(); }
+      if(fase === 3){
+        const rx = 11 + r()*3, ry = 8 + r()*2;
+        x.fillStyle = '#E07A2E'; x.strokeStyle = CONTORNO; x.lineWidth = 2;
+        x.beginPath(); x.ellipse(px, py - ry + 2, rx, ry, 0, 0, 7); x.fill(); x.stroke();
+        x.lineWidth = 1.4; for(const k of [-.55, 0, .55]){ x.beginPath(); x.ellipse(px + k * rx * .7, py - ry + 2, rx * .28, ry * .95, 0, 0, 7); x.stroke(); }   // gomos
+        pincel(x, px - rx * .45, py - ry * 1.3 + 2, 3, 1.6, -.6, 'rgba(255,220,170,.55)');
+        x.strokeStyle = '#3E4A2E'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px, py - ry * 2 + 3); x.quadraticCurveTo(px + 2, py - ry * 2 - 3, px + 5, py - ry * 2 - 2); x.stroke();
+      }
+    }
+  }
+  return c;
+}
+// árvores góticas: galhos finos que terminam em espiral, cipreste escuro e copas roxas
+function galho(x, r, px, py, ang, comp, larg, nivel){
+  const ex = px + Math.cos(ang) * comp, ey = py + Math.sin(ang) * comp;
+  const cx = (px + ex) / 2 + (r() - .5) * comp * .5, cy = (py + ey) / 2 + (r() - .5) * comp * .3;
+  x.strokeStyle = CONTORNO; x.lineCap = 'round'; x.lineWidth = larg + 2.2;
+  x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(cx, cy, ex, ey); x.stroke();
+  x.strokeStyle = '#3A3346'; x.lineWidth = larg;
+  x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(cx, cy, ex, ey); x.stroke();
+  if(nivel <= 0 || comp < 9){
+    // ponta enrolada
+    const dir = r() < .5 ? 1 : -1, rr = 3 + r() * 3; x.strokeStyle = CONTORNO; x.lineWidth = 1.8; x.beginPath();
+    for(let t = 0; t < Math.PI * 3.2; t += .2){ const k = rr * (1 - t / (Math.PI * 3.6)); x.lineTo(ex + Math.cos(ang + dir * t) * k, ey + Math.sin(ang + dir * t) * k); }
+    x.stroke(); return [[ex, ey]];
+  }
+  let pontas = [];
+  const n = 2 + (r() < .4 ? 1 : 0);
+  for(let k = 0; k < n; k++) pontas = pontas.concat(galho(x, r, ex, ey, ang + (k - (n - 1) / 2) * (.55 + r() * .35) + (r() - .5) * .3, comp * (.62 + r() * .12), Math.max(1.4, larg * .62), nivel - 1));
+  return pontas;
+}
+function spriteArvore(seed, tipo){
+  const c = tela(SW, SH), x = c.getContext('2d'), r = rng(seed);
+  sombraChao(x, 30, 12);
+  if(tipo === 'pinheiro'){   // cipreste escuro, alto e retorcido como uma chama
+    const pts = []; for(let t = 0; t <= 1; t += .05){ const y = AY - 4 - t * 150, w = Math.sin(Math.PI * Math.pow(t, .7)) * 20 * (1 - t * .3); pts.push([AX + w + Math.sin(t * 9) * 3, y]); }
+    const lado = pts.map(([px, py]) => [AX - (px - AX) * .9 + Math.sin(py * .05) * 3, py]).reverse();
+    const forma = [...pts, ...lado];
+    x.fillStyle = '#1F2A26'; poligono(x, forma); x.fill();
+    x.save(); poligono(x, forma); x.clip();
+    for(let k = 0; k < 300; k++){ const py = AY - r() * 150, px = AX + (r() - .5) * 40; pincel(x, px, py, 6 + r()*5, 1.6, -.9 + (px < AX ? -.3 : .3), px < AX ? 'rgba(110,130,120,.45)' : 'rgba(10,15,15,.5)'); }
+    x.restore(); x.lineWidth = 2.4; x.strokeStyle = CONTORNO; poligono(x, forma); x.stroke();
+    espiral(x, AX - 2, AY - 160, 1.6, 6);
+    return c;
+  }
+  // tronco torto + galhos em espiral
+  x.fillStyle = '#3A3346'; x.strokeStyle = CONTORNO; x.lineWidth = 2.4;
+  const curva = (r() - .5) * 20;
+  poligono(x, [[AX - 8, AY + 2], [AX + 8, AY + 2], [AX + 4 + curva, AY - 50], [AX - 3 + curva, AY - 52]]); x.fill(); x.stroke();
+  for(let k = 0; k < 16; k++) pincel(x, AX + curva * .5 + (r()-.5)*10, AY - r()*48, 1.1, 5 + r()*6, (r()-.5)*.3, r() < .5 ? 'rgba(10,8,15,.6)' : 'rgba(140,130,160,.4)');
+  const pontas = [];
+  for(const a of [-Math.PI/2 - .55, -Math.PI/2, -Math.PI/2 + .6]) pontas.push(...galho(x, r, AX + curva, AY - 50, a + (r()-.5)*.2, 26 + r()*10, 5, 2));
+  if(tipo === 'outono'){   // tufos de folhas roxas pintadas
+    for(const [px, py] of pontas){ if(r() < .35) continue;
+      for(let k = 0; k < 18; k++) pincel(x, px + (r()-.5)*16, py + (r()-.5)*12, 4 + r()*3, 2.2, -.6, ['rgba(91,58,120,.85)','rgba(140,95,175,.8)','rgba(60,35,85,.85)'][k % 3]);
+    }
+  }
+  if(tipo === 'fruta'){    // lanternas penduradas
+    for(const [px, py] of pontas.filter((_, k) => k % 3 === 0)){
+      x.strokeStyle = CONTORNO; x.lineWidth = 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py + 8); x.stroke();
+      x.fillStyle = 'rgba(242,193,78,.25)'; x.beginPath(); x.arc(px, py + 13, 9, 0, 7); x.fill();
+      x.fillStyle = '#F2C14E'; x.strokeStyle = CONTORNO; x.lineWidth = 1.6; x.beginPath(); x.ellipse(px, py + 13, 3.5, 5, 0, 0, 7); x.fill(); x.stroke();
+    }
+  }
+  return c;
+}
+function spriteToco(seed){
+  const c = tela(SW, SH), x = c.getContext('2d'), r = rng(seed);
+  sombraChao(x, 18, 8);
+  x.fillStyle = '#3A3346'; poligono(x, [[AX - 9, AY + 2], [AX + 9, AY + 2], [AX + 8, AY - 10], [AX - 8, AY - 10]]); x.fill(); x.lineWidth = 2; x.strokeStyle = CONTORNO; x.stroke();
+  x.fillStyle = '#B8AFC4'; x.beginPath(); x.ellipse(AX, AY - 10, 8, 4, 0, 0, 7); x.fill(); x.stroke();
+  x.strokeStyle = 'rgba(60,50,70,.7)'; x.lineWidth = 1; x.beginPath(); x.ellipse(AX, AY - 10, 4, 2, 0, 0, 7); x.stroke();
+  espiral(x, AX + 12, AY - 8, 1.4, 4);
+  return c;
+}
+
+// ícones (recursos e cartões de construção)
+function icone(tipo){
+  const c = tela(64, 64), x = c.getContext('2d');
+  x.lineWidth = 2.5; x.strokeStyle = CONTORNO;
+  if(tipo === 'madeira'){
+    // feixe de galhos tortos com pontas em espiral
+    for(const [ang, cor] of [[-.5, '#3A3346'], [0, '#4A4255'], [.5, '#3A3346']]){
+      x.save(); x.translate(32, 54); x.rotate(ang * .6);
+      x.strokeStyle = CONTORNO; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(8, -20, 0, -40); x.stroke();
+      x.strokeStyle = cor; x.lineWidth = 4; x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(8, -20, 0, -40); x.stroke();
+      x.restore();
+    }
+    espiral(x, 32, 14, 1.6, 6);
+    x.fillStyle = '#6B3F8C'; x.fillRect(20, 40, 24, 6); x.lineWidth = 2; x.strokeStyle = CONTORNO; x.strokeRect(20, 40, 24, 6);
+  } else if(tipo === 'comida'){
+    // abóbora
+    x.fillStyle = '#E07A2E'; x.lineWidth = 2.5; x.beginPath(); x.ellipse(32, 38, 22, 17, 0, 0, 7); x.fill(); x.stroke();
+    x.lineWidth = 2; for(const k of [-.55, 0, .55]){ x.beginPath(); x.ellipse(32 + k * 15, 38, 6, 16, 0, 0, 7); x.stroke(); }
+    pincel(x, 22, 31, 5, 2.4, -.6, 'rgba(255,220,170,.6)');
+    x.strokeStyle = '#3E4A2E'; x.lineWidth = 4; x.lineCap = 'round'; x.beginPath(); x.moveTo(32, 22); x.quadraticCurveTo(34, 12, 42, 12); x.stroke();
+  } else if(tipo === 'moedas'){
+    for(const [dx, dy] of [[-6, 8], [6, 4], [0, -6]]){ x.fillStyle = '#F2B632'; x.beginPath(); x.arc(32 + dx, 34 + dy, 14, 0, 7); x.fill(); x.stroke(); x.fillStyle = '#FFDD7A'; x.beginPath(); x.arc(32 + dx - 3, 34 + dy - 3, 7, 0, 7); x.fill(); }
+  } else if(tipo === 'pop'){
+    // fantasminha de lençol
+    x.fillStyle = '#ECE8F2'; x.beginPath(); x.moveTo(14, 56); x.lineTo(14, 28); x.arc(32, 28, 18, Math.PI, 0); x.lineTo(50, 56);
+    for(let k = 0; k < 4; k++) x.quadraticCurveTo(50 - k*9 - 4.5, 50, 50 - (k+1)*9, 56);
+    x.closePath(); x.fill(); x.stroke();
+    x.fillStyle = CONTORNO; x.beginPath(); x.ellipse(25, 28, 4, 6, 0, 0, 7); x.ellipse(39, 28, 4, 6, 0, 0, 7); x.fill();
+  } else {
+    // miniatura da construção
+    const s = SPR[tipo] || SPR.casa; x.drawImage(s, 22, 50, 136, 150, 0, 0, 64, 64 * 150 / 136);
+  }
+  return c;
+}
+
+// ---------- mundo
+const cv = $('cv'), ctx = cv.getContext('2d');
+const SPR = { cabana: spriteCabana(), casa: spriteCasa(), serraria: spriteSerraria(), celeiro: spriteCeleiro(), horta:[0,1,2,3].map(spriteHorta), toco: spriteToco(5) };
+const ARV = { redonda: [1,2,3].map(s => spriteArvore(s, 'redonda')), pinheiro: [4,5].map(s => spriteArvore(s, 'pinheiro')), outono: [6].map(s => spriteArvore(s, 'outono')), fruta: [7].map(s => spriteArvore(s, 'fruta')) };
+const ICO = { madeira: icone('madeira'), comida: icone('comida'), moedas: icone('moedas'), pop: icone('pop') };
+for(const t of ['casa','serraria','celeiro']) ICO[t] = icone(t);
+ICO.horta = (() => { const c = tela(64, 64), x = c.getContext('2d'); x.drawImage(SPR.horta[3], 22, 90, 136, 110, 0, 6, 64, 52); return c; })();
+
+let estado;
+function novoJogo(){
+  const r = rng(99);
+  const arvores = [];
+  const tipos = ['redonda','redonda','redonda','pinheiro','pinheiro','outono','fruta'];
+  for(let i = 0; i < N; i++) for(let j = 0; j < N; j++){
+    const d = Math.hypot(i - N/2 + .5, j - N/2 + .5);
+    if(d > 2.6 && r() < (d > 5 ? .38 : .14)){ const t = tipos[Math.floor(r()*tipos.length)]; arvores.push({ i, j, tipo:t, v: Math.floor(r()*ARV[t].length), hp:3, volta:0 }); }
+  }
+  estado = { rec:{ madeira:0, comida:0, moedas:0 }, edif:[{ tipo:'cabana', i:6, j:6 }], arvores, missao:0, colheu:0, recolheu:0, cortou:0 };
+}
+function carregar(){ try{ estado = JSON.parse(localStorage.getItem('vila-sombria') || 'null'); }catch(e){ estado = null; } if(!estado || !estado.edif) novoJogo(); }
+const salvar = () => { try{ localStorage.setItem('vila-sombria', JSON.stringify(estado)); }catch(e){} };
+const limite = () => LIMITE_BASE + estado.edif.filter(e => e.tipo === 'celeiro').length * LIMITE_CELEIRO;
+const populacao = () => 1 + estado.edif.filter(e => e.tipo === 'casa').length * 2;
+const ocupado = (i, j) => estado.edif.some(e => e.i === i && e.j === j) || estado.arvores.some(a => a.i === i && a.j === j);
+function ganhar(rec, qtd){ const antes = estado.rec[rec]; estado.rec[rec] = Math.min(limite(), antes + qtd); return estado.rec[rec] - antes; }
+
+// ---------- missões (tutorial que guia o início da vila)
+const MISSOES = [
+  { pt:['Junte 20 galhos','Clique nas árvores retorcidas para quebrar galhos.'], en:['Gather 20 twigs','Click the twisted trees to snap off twigs.'], ok: () => estado.rec.madeira >= 20 || estado.cortou >= 20, prog: () => Math.min(1, estado.rec.madeira / 20), premio:{ moedas:5 } },
+  { pt:['Erga uma casa torta','Escolha Casa torta na barra de baixo e clique num lote livre.'], en:['Raise a crooked house','Pick Crooked house in the bottom bar and click a free tile.'], ok: () => conta('casa') >= 1, prog: () => Math.min(1, conta('casa')), premio:{ madeira:10 } },
+  { pt:['Plante abóboras','Elas crescem sozinhas. Quando ficarem laranja, clique para colher.'], en:['Plant pumpkins','They grow by themselves. When they turn orange, click to harvest.'], ok: () => conta('horta') >= 1, prog: () => Math.min(1, conta('horta')), premio:{ moedas:5 } },
+  { pt:['Colha as primeiras abóboras','Espere ficarem maduras e clique no canteiro.'], en:['Harvest your first pumpkins','Wait until they are ripe and click the patch.'], ok: () => estado.colheu >= 1, prog: () => Math.min(1, estado.colheu), premio:{ madeira:15 } },
+  { pt:['Recolha moedas','As casas juntam moedas. Clique quando aparecer a moedinha em cima.'], en:['Collect coins','Houses earn coins. Click when the coin bubble shows up.'], ok: () => estado.recolheu >= 1, prog: () => Math.min(1, estado.recolheu), premio:{ madeira:10 } },
+  { pt:['Monte uma oficina','Ela junta galhos sozinha.'], en:['Open a workshop','It gathers twigs on its own.'], ok: () => conta('serraria') >= 1, prog: () => Math.min(1, conta('serraria')), premio:{ moedas:15 } },
+  { pt:['Erga a torre','Aumenta o limite de cada recurso.'], en:['Raise the tower','Raises the storage limit for every resource.'], ok: () => conta('celeiro') >= 1, prog: () => Math.min(1, conta('celeiro')), premio:{ comida:10 } },
+  { pt:['Vila assombrada: 5 casas','Encha a vila de moradores esquisitos.'], en:['Haunted village: 5 houses','Fill the village with odd little folk.'], ok: () => conta('casa') >= 5, prog: () => Math.min(1, conta('casa') / 5), premio:{ moedas:50 } },
+];
+const conta = t => estado.edif.filter(e => e.tipo === t).length;
+function checarMissao(){
+  const m = MISSOES[estado.missao];
+  if(m && m.ok()){
+    for(const [k, v] of Object.entries(m.premio)) ganhar(k, v);
+    aviso(L('Missão cumprida! ', 'Quest complete! ') + premioTxt(m.premio));
+    estado.missao++; salvar();
+  }
+}
+const premioTxt = p => Object.entries(p).map(([k, v]) => `+${v} ${L(...RECS[k])}`).join(' · ');
+
+// ---------- câmera (arrastar e zoom)
+let zoom = 1, camX = 0, camY = 0, W = 0, H = 0, dpr = 1;
+const tela2iso = (i, j) => [(i - j) * TW/2, (i + j) * TH/2];
+function centralizar(){ const [x, y] = tela2iso(N/2, N/2); camX = -x; camY = -y + 40; }
+function paraTela(i, j){ const [x, y] = tela2iso(i, j); return [W/2 + (x + camX) * zoom, H/2 + (y + camY) * zoom]; }
+function paraLote(sx, sy){
+  const x = (sx - W/2) / zoom - camX, y = (sy - H/2) / zoom - camY;
+  const i = (y / (TH/2) + x / (TW/2)) / 2, j = (y / (TH/2) - x / (TW/2)) / 2;
+  return [Math.floor(i + .5), Math.floor(j + .5)];
+}
+
+// ---------- chão pintado (ilha de grama sobre a água), gerado uma vez
+let chao = null, chaoOx = 0, chaoOy = 0;
+function pintarChao(){
+  const r = rng(7), pad = 140;
+  const w = N * TW + pad * 2, h = N * TH + pad * 2 + 60;
+  chao = tela(w, h); const x = chao.getContext('2d');
+  chaoOx = -w/2; chaoOy = -TH/2 - pad;   // origem do chão no espaço do mundo
+  const P = (i, j) => { const [a, b] = tela2iso(i - .5, j - .5); return [a + w/2, b + pad]; };
+  // água
+  // pântano escuro com névoa (no lugar da água azul)
+  // só em volta da ilha, para o céu noturno aparecer atrás
+  const brejo = [P(-1.6, -1.6), P(N + 1.6, -1.6), P(N + 1.6, N + 1.6), P(-1.6, N + 1.6)];
+  x.save(); x.filter = 'blur(10px)'; x.fillStyle = 'rgba(42,36,56,.9)'; poligono(x, brejo); x.fill(); x.restore();
+  x.save(); poligono(x, brejo); x.clip();
+  for(let k = 0; k < 1400; k++) pincel(x, r()*w, r()*h, 8 + r()*16, 1.6, (r()-.5)*.15, r() < .5 ? 'rgba(200,190,230,.10)' : 'rgba(10,8,20,.3)');
+  x.restore();
+  const ilha = [P(0, 0), P(N, 0), P(N, N), P(0, N)];
+  // barranco de terra embaixo da ilha
+  const desce = 26;
+  x.fillStyle = '#3B3346'; poligono(x, [ilha[3], ilha[2], ilha[1], [ilha[1][0], ilha[1][1] + desce], [ilha[2][0], ilha[2][1] + desce], [ilha[3][0], ilha[3][1] + desce]]); x.fill();
+  x.save(); x.clip();
+  for(let k = 0; k < 500; k++) pincel(x, r()*w, h/2 + r()*h/2, 6 + r()*10, 2, (r()-.5)*.3, r() < .5 ? 'rgba(10,8,15,.45)' : 'rgba(140,130,160,.3)');
+  x.restore();
+  // névoa na borda
+  x.strokeStyle = 'rgba(210,200,235,.3)'; x.lineWidth = 3; x.beginPath(); x.moveTo(ilha[3][0], ilha[3][1] + desce + 3); x.lineTo(ilha[2][0], ilha[2][1] + desce + 3); x.lineTo(ilha[1][0], ilha[1][1] + desce + 3); x.stroke();
+  // grama
+  // grama seca cinza-arroxeada
+  x.fillStyle = '#4A4458'; poligono(x, ilha); x.fill();
+  x.save(); poligono(x, ilha); x.clip();
+  const cinzas = ['rgba(90,82,108,.5)', 'rgba(120,112,140,.4)', 'rgba(50,45,62,.45)', 'rgba(105,120,110,.3)'];
+  for(let k = 0; k < 9000; k++) pincel(x, r()*w, r()*h, 4 + r()*7, 1.3 + r(), -.45 + (r()-.5)*.5, cinzas[Math.floor(r()*4)]);
+  // manchas de luar e sombra
+  for(let k = 0; k < 40; k++) pincel(x, r()*w, r()*h, 50 + r()*70, 18 + r()*20, -.45, r() < .5 ? 'rgba(220,215,255,.05)' : 'rgba(10,8,20,.10)');
+  // trilha em espiral de pedras claras saindo do casebre
+  const [cx0, cy0] = P(6.5, 6.5);
+  for(let t = 0; t < Math.PI * 5; t += .09){ const rr = 8 + t * 18; pincel(x, cx0 + Math.cos(t) * rr * 1.6, cy0 + Math.sin(t) * rr * .8, 5 + r()*3, 2.6, -.4, r() < .5 ? 'rgba(200,195,215,.5)' : 'rgba(150,145,170,.45)'); }
+  // cogumelos lilás e florzinhas mortas
+  for(let k = 0; k < 140; k++){ const fx = r()*w, fy = r()*h; x.fillStyle = ['#B8AFC4','#8E6AB0','#E07A2E'][k % 3]; x.beginPath(); x.arc(fx, fy, 1.7, 0, 7); x.fill(); }
+  // lápides e cerca torta espalhadas pelas bordas
+  for(let k = 0; k < 18; k++){
+    const ii = r() < .5 ? r()*1.4 : N - 1.4 + r()*1.2, jj = r()*N, [gx, gy] = r() < .5 ? P(ii, jj) : P(jj, ii);
+    const inc = (r() - .5) * .4, hgt = 12 + r()*8;
+    x.save(); x.translate(gx, gy); x.rotate(inc);
+    x.fillStyle = '#8E86A0'; x.strokeStyle = CONTORNO; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(-6, 0); x.lineTo(-6, -hgt); x.arc(0, -hgt, 6, Math.PI, 0); x.lineTo(6, 0); x.closePath(); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(0, -hgt - 2); x.lineTo(0, -hgt + 6); x.moveTo(-3, -hgt + 1); x.lineTo(3, -hgt + 1); x.stroke();
+    x.restore();
+  }
+  x.restore();
+  x.lineWidth = 3; x.strokeStyle = 'rgba(20,16,24,.7)'; poligono(x, ilha); x.stroke();
+}
+
+// ---------- moradores (personagens 2D simples)
+const moradores = [];
+// Moradores originais no clima gótico-caprichoso (criados para este jogo, não copiados de filmes):
+//  ossinho (esqueleto de cartola e cachecol), remendo (boneca de pano lilás com pontos de costura),
+//  palida (menina de franja e meias listradas), lencol (fantasminha), aboborinha (menino cabeça de abóbora),
+//  gato (gato preto de rabo em espiral).
+const TIPOS_MORADOR = ['ossinho', 'remendo', 'palida', 'lencol', 'aboborinha', 'gato'];
+function ajustarMoradores(){
+  const alvo = Math.min(14, populacao());
+  while(moradores.length < alvo){ const k = moradores.length, r = rng(300 + k); moradores.push({ i:6.5, j:7.2, ti:6.5, tj:7.2, tipo:TIPOS_MORADOR[k % TIPOS_MORADOR.length], espera:r()*2, passo:r()*6 }); }
+  moradores.length = alvo;
+}
+// olhos grandes com olheiras (marca do estilo)
+function olhos(ctx, dx1, dx2, y, r, olheira = true){
+  for(const dx of [dx1, dx2]){
+    if(olheira){ ctx.fillStyle = 'rgba(70,50,90,.45)'; ctx.beginPath(); ctx.ellipse(dx, y + 1, r + 1.6, r + 2, 0, 0, 7); ctx.fill(); }
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.ellipse(dx, y, r, r * 1.15, 0, 0, 7); ctx.fill(); ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.fillStyle = CONTORNO; ctx.beginPath(); ctx.arc(dx + r * .3, y + r * .15, r * .5, 0, 7); ctx.fill();
+  }
+}
+function desenharMorador(m){
+  const [sx, sy] = paraTela(m.i, m.j), s = zoom * 1.25, anda = Math.hypot(m.ti - m.i, m.tj - m.j) > .05;
+  const pulo = anda ? Math.abs(Math.sin(m.passo)) * 3 * s : 0, vira = m.ti - m.i - (m.tj - m.j) < 0 ? -1 : 1;
+  const flut = m.tipo === 'lencol' ? 6 + Math.sin(performance.now() / 400 + m.passo) * 3 : 0;
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(s * vira, s);
+  ctx.fillStyle = 'rgba(10,8,20,.35)'; ctx.beginPath(); ctx.ellipse(0, 0, 9 - flut * .4, 4 - flut * .15, 0, 0, 7); ctx.fill();
+  ctx.translate(0, -pulo / s - flut);
+  corpo(ctx, m, anda);
+  ctx.restore();
+}
+// corpo do personagem (origem nos pés); recebe o contexto para servir também ao banner
+function corpo(ctx, m, anda){
+  ctx.lineWidth = 2; ctx.strokeStyle = CONTORNO; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  const p = anda ? Math.sin(m.passo) * 3 : 0;
+  const pernas = (cor, listras) => {
+    for(const [x0, d] of [[-4, p], [1, -p]]){
+      ctx.fillStyle = cor; ctx.fillRect(x0 + d, -9, 3, 9);
+      if(listras){ ctx.fillStyle = listras; for(let yy = -8; yy < 0; yy += 3) ctx.fillRect(x0 + d, yy, 3, 1.4); }
+      ctx.strokeRect(x0 + d, -9, 3, 9);
+    }
+  };
+  switch(m.tipo){
+    case 'ossinho': {
+      pernas('#1B1622');
+      ctx.fillStyle = '#1B1622'; ctx.beginPath(); ctx.moveTo(-5, -8); ctx.lineTo(-7, -26); ctx.lineTo(7, -26); ctx.lineTo(5, -8); ctx.closePath(); ctx.fill(); ctx.stroke();       // paletó fino
+      ctx.strokeStyle = '#6B3F8C'; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(-6, -26); ctx.lineTo(6, -26); ctx.moveTo(4, -26); ctx.quadraticCurveTo(10, -20, 8, -12); ctx.stroke();   // cachecol
+      ctx.strokeStyle = CONTORNO; ctx.lineWidth = 2;
+      ctx.fillStyle = '#F2EEE6'; ctx.beginPath(); ctx.ellipse(0, -36, 10, 11, 0, 0, 7); ctx.fill(); ctx.stroke();                                                          // crânio
+      ctx.fillStyle = CONTORNO; ctx.beginPath(); ctx.ellipse(-3.8, -37, 3, 3.8, -.2, 0, 7); ctx.ellipse(4.2, -37, 3, 3.8, .2, 0, 7); ctx.fill();                          // órbitas
+      ctx.beginPath(); ctx.moveTo(-.8, -33); ctx.lineTo(.8, -33); ctx.lineTo(0, -31.5); ctx.fill();
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-5, -29.5); ctx.quadraticCurveTo(0, -27, 5, -29.5); ctx.stroke();
+      for(let k = -3; k <= 3; k += 2){ ctx.beginPath(); ctx.moveTo(k, -29.4); ctx.lineTo(k, -27.6); ctx.stroke(); }                                                          // dentes
+      ctx.lineWidth = 2; ctx.fillStyle = '#1B1622'; ctx.fillRect(-9, -47, 18, 2.5); ctx.strokeRect(-9, -47, 18, 2.5); ctx.fillRect(-5.5, -58, 11, 11); ctx.strokeRect(-5.5, -58, 11, 11);   // cartola
+      ctx.fillStyle = '#6B3F8C'; ctx.fillRect(-5.5, -50, 11, 2.4);
+      break;
+    }
+    case 'remendo': {
+      pernas('#B8A6CC', '#1B1622');
+      ctx.fillStyle = '#6E6878'; ctx.beginPath(); ctx.moveTo(-3, -26); ctx.lineTo(-10, -8); ctx.lineTo(10, -8); ctx.lineTo(3, -26); ctx.closePath(); ctx.fill(); ctx.stroke();    // vestido
+      ctx.fillStyle = '#4E3A63'; ctx.fillRect(1, -18, 5, 5); ctx.strokeRect(1, -18, 5, 5);                                                                                 // remendo
+      ctx.lineWidth = 1; ctx.setLineDash([1.5, 1.5]); ctx.beginPath(); ctx.moveTo(-6, -12); ctx.lineTo(6, -12); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 2;
+      ctx.fillStyle = '#C9B8DC'; ctx.beginPath(); ctx.arc(0, -34, 9.5, 0, 7); ctx.fill(); ctx.stroke();                                                                    // rosto lilás
+      ctx.fillStyle = '#1B1622'; ctx.beginPath(); ctx.arc(0, -36, 10, Math.PI * 1.02, Math.PI * 1.98); ctx.fill();                                                          // cabelo
+      for(const d of [-1, 1]){ ctx.beginPath(); ctx.ellipse(d * 10, -30, 2.6, 7, d * .2, 0, 7); ctx.fill(); }                                                                 // tranças
+      olhos(ctx, -3.6, 3.8, -34, 2.6, false);
+      ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(-2, -29); ctx.lineTo(4, -29); for(let k = -1; k <= 3; k += 2){ ctx.moveTo(k, -30.4); ctx.lineTo(k, -27.6); } ctx.stroke();   // boca costurada
+      break;
+    }
+    case 'palida': {
+      pernas('#E6E1EA', '#1B1622');
+      ctx.fillStyle = '#1B1622'; ctx.beginPath(); ctx.moveTo(-4, -26); ctx.lineTo(-9, -8); ctx.lineTo(9, -8); ctx.lineTo(4, -26); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#E6E1EA'; ctx.beginPath(); ctx.moveTo(-3, -26); ctx.lineTo(0, -22); ctx.lineTo(3, -26); ctx.fill();                                                    // golinha
+      ctx.fillStyle = '#F2EEF4'; ctx.beginPath(); ctx.ellipse(0, -36, 9.5, 11, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#1B1622'; ctx.beginPath(); ctx.moveTo(-10.5, -28); ctx.lineTo(-10.5, -40); ctx.quadraticCurveTo(0, -52, 10.5, -40); ctx.lineTo(10.5, -28); ctx.lineTo(8, -28); ctx.lineTo(8, -38); ctx.lineTo(-8, -38); ctx.lineTo(-8, -28); ctx.closePath(); ctx.fill();   // franja reta
+      olhos(ctx, -3.6, 3.8, -34, 3);
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-1.5, -28.5); ctx.lineTo(1.5, -28.5); ctx.stroke();
+      break;
+    }
+    case 'lencol': {
+      ctx.fillStyle = '#ECE8F2'; ctx.beginPath(); ctx.moveTo(-10, -4); ctx.lineTo(-10, -30); ctx.arc(0, -30, 10, Math.PI, 0); ctx.lineTo(10, -4);
+      const o = Math.sin(performance.now() / 200 + m.passo) * 1.5;
+      for(let k = 0; k < 4; k++) ctx.quadraticCurveTo(10 - k * 5 - 2.5, -8 + o * (k % 2 ? 1 : -1), 10 - (k + 1) * 5, -4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = CONTORNO; ctx.beginPath(); ctx.ellipse(-3.5, -30, 2.4, 3.6, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(4, -30, 2.4, 3.6, 0, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(.5, -23.5, 1.6, 2.2, 0, 0, 7); ctx.fill();
+      break;
+    }
+    case 'aboborinha': {
+      pernas('#3A3346');
+      ctx.fillStyle = '#4A4255'; ctx.beginPath(); ctx.moveTo(-6, -8); ctx.lineTo(-7, -24); ctx.lineTo(7, -24); ctx.lineTo(6, -8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#4F6B3E'; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(-6, -24); ctx.lineTo(6, -24); ctx.moveTo(-4, -24); ctx.lineTo(-7, -15); ctx.stroke();   // cachecol verde
+      ctx.strokeStyle = CONTORNO; ctx.lineWidth = 2;
+      ctx.fillStyle = '#E07A2E'; ctx.beginPath(); ctx.ellipse(0, -33, 12, 9.5, 0, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.lineWidth = 1.2; ctx.beginPath(); ctx.ellipse(-5, -33, 3.5, 9, 0, 0, 7); ctx.ellipse(5, -33, 3.5, 9, 0, 0, 7); ctx.stroke();
+      ctx.fillStyle = '#F2C14E'; ctx.lineWidth = 1.4;                                                                                                                      // rosto entalhado aceso
+      for(const d of [-1, 1]){ ctx.beginPath(); ctx.moveTo(d * 2, -34); ctx.lineTo(d * 7, -34); ctx.lineTo(d * 4.5, -38); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.moveTo(-6, -29.5); ctx.lineTo(-3, -28); ctx.lineTo(-1, -29.5); ctx.lineTo(1, -28); ctx.lineTo(3, -29.5); ctx.lineTo(6, -29.5); ctx.quadraticCurveTo(0, -25, -6, -29.5); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#3E4A2E'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(0, -42); ctx.quadraticCurveTo(1, -47, 4, -47); ctx.stroke();
+      break;
+    }
+    case 'gato': {
+      const pp = anda ? Math.sin(m.passo) * 2 : 0;
+      ctx.fillStyle = '#1B1622';
+      ctx.fillRect(-8 + pp, -7, 2.6, 7); ctx.fillRect(4 - pp, -7, 2.6, 7);
+      ctx.beginPath(); ctx.ellipse(-1, -10, 10, 5, 0, 0, 7); ctx.fill();
+      ctx.strokeStyle = '#1B1622'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-10, -11);                                                                            // rabo em espiral
+      for(let a = 0; a < Math.PI * 3; a += .25){ const rr = 6 * (1 - a / (Math.PI * 3.4)); ctx.lineTo(-14 + Math.cos(a + Math.PI) * rr + 6 - 6, -22 + Math.sin(a + Math.PI) * rr); }
+      ctx.stroke(); ctx.strokeStyle = CONTORNO; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(8, -16, 6.5, 0, 7); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(3.5, -19); ctx.lineTo(4.5, -26); ctx.lineTo(8, -21); ctx.moveTo(8.5, -21.5); ctx.lineTo(12.5, -26); ctx.lineTo(13, -18); ctx.fill();         // orelhas
+      ctx.fillStyle = '#F2C14E'; ctx.beginPath(); ctx.ellipse(6.4, -16.5, 1.8, 2.3, 0, 0, 7); ctx.ellipse(10.8, -16.5, 1.8, 2.3, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = CONTORNO; ctx.fillRect(6, -18, .9, 3.2); ctx.fillRect(10.4, -18, .9, 3.2);
+      break;
+    }
+  }
+}
+function moverMoradores(dt){
+  for(const m of moradores){
+    const dx = m.ti - m.i, dj = m.tj - m.j, d = Math.hypot(dx, dj);
+    if(d < .05){ m.espera -= dt; if(m.espera <= 0){ m.ti = Math.max(.3, Math.min(N - 1.3, m.i + (Math.random()-.5)*4)); m.tj = Math.max(.3, Math.min(N - 1.3, m.j + (Math.random()-.5)*4)); m.espera = 1 + Math.random()*3; } }
+    else { const v = Math.min(d, .9 * dt); m.i += dx / d * v; m.j += dj / d * v; m.passo += dt * 12; }
+  }
+}
+
+// ---------- efeitos (textos que sobem, folhas)
+const fx = [];
+function textoSobe(i, j, txt, cor = '#E6E1EA'){ fx.push({ tipo:'t', i, j, txt, cor, t:0, dur:1.1 }); }
+function folhas(i, j, cor = '#8E6AB0'){ for(let k = 0; k < 10; k++) fx.push({ tipo:'f', i, j, dx:(Math.random()-.5)*60, dy:-40 - Math.random()*40, vy:-60 - Math.random()*80, cor, t:0, dur:.9, rot:Math.random()*6 }); }
+
+// ---------- interface HTML
+let escolha = null, mouseLote = null;
+function atualizarUI(){
+  const lim = limite();
+  $('pills').innerHTML = ['madeira','comida','moedas'].map(k => `<div class="pill${estado.rec[k] >= lim ? ' cheio' : ''}"><img src="${ICO[k].toDataURL()}" alt="">${estado.rec[k]}<small>/ ${lim}</small></div>`).join('') +
+    `<div class="pill"><img src="${ICO.pop.toDataURL()}" alt="">${populacao()}<small>${L('assombrados','haunts')}</small></div>`;
+  $('build').innerHTML = Object.keys(CUSTOS).map(t => {
+    const pode = Object.entries(CUSTOS[t]).every(([k, v]) => estado.rec[k] >= v);
+    return `<button class="bcard${escolha === t ? ' on' : ''}${pode ? '' : ' falta'}" data-t="${t}"><img src="${ICO[t].toDataURL()}" alt=""><b>${nome(t)}</b><span>${Object.entries(CUSTOS[t]).map(([k, v]) => v + ' ' + L(...RECS[k])).join(' · ')}</span></button>`;
+  }).join('');
+  const m = MISSOES[estado.missao];
+  $('missao').innerHTML = m
+    ? `<h3>${L('Missão','Quest')} ${estado.missao + 1}/${MISSOES.length}</h3><b>${(EN() ? m.en : m.pt)[0]}</b><p>${(EN() ? m.en : m.pt)[1]}</p><div class="prog"><i style="width:${m.prog() * 100}%"></i></div><div class="rec">${L('Prêmio: ','Reward: ')}${premioTxt(m.premio)}</div>`
+    : `<h3>${L('Vila completa','Village complete')}</h3><b>${L('A vila mais sombria do pântano!','The gloomiest village in the swamp!')}</b><p>${L('Continue construindo do seu jeito.','Keep building your way.')}</p>`;
+  $('dica').textContent = escolha ? L('Clique num lote livre para construir. Botão direito ou Esc cancela.', 'Click a free tile to build. Right-click or Esc cancels.') : L('Arraste para mover a vila · roda do mouse para zoom.', 'Drag to move the village · mouse wheel to zoom.');
+}
+// ícones em <img> só mudam quando o idioma/estado muda, barato o bastante para este protótipo
+let uiSuja = true; const marcarUI = () => uiSuja = true;
+$('build').addEventListener('click', e => {
+  const b = e.target.closest('.bcard'); if(!b) return;
+  escolha = escolha === b.dataset.t ? null : b.dataset.t; marcarUI();
+});
+let toastT = 0;
+function aviso(txt){ const t = $('toast'); t.textContent = txt; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200); marcarUI(); }
+
+// ---------- entrada: clicar, arrastar, zoom
+let arrastando = null, moveu = false;
+cv.addEventListener('pointerdown', e => {
+  if(e.button === 2){ escolha = null; marcarUI(); return; }
+  arrastando = { x:e.clientX, y:e.clientY, cx:camX, cy:camY }; moveu = false; cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove', e => {
+  const r = cv.getBoundingClientRect(); mouseLote = paraLote(e.clientX - r.left, e.clientY - r.top);
+  if(arrastando){
+    const dx = e.clientX - arrastando.x, dy = e.clientY - arrastando.y;
+    if(Math.hypot(dx, dy) > 5) moveu = true;
+    if(moveu){ camX = arrastando.cx + dx / zoom; camY = arrastando.cy + dy / zoom; cv.classList.add('arrasta'); }
+  }
+  const alvo = alvoEm(mouseLote);
+  cv.classList.toggle('mira', !!alvo || !!escolha);
+});
+cv.addEventListener('pointerup', e => {
+  cv.classList.remove('arrasta');
+  if(arrastando && !moveu){ const r = cv.getBoundingClientRect(); clicar(paraLote(e.clientX - r.left, e.clientY - r.top)); }
+  arrastando = null;
+});
+cv.addEventListener('pointerleave', () => mouseLote = null);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); zoom = Math.max(.55, Math.min(1.8, zoom * (e.deltaY < 0 ? 1.1 : .9))); }, { passive:false });
+addEventListener('keydown', e => { if(e.key === 'Escape' && escolha){ escolha = null; marcarUI(); } });
+$('z-mais').onclick = () => zoom = Math.min(1.8, zoom * 1.15);
+$('z-menos').onclick = () => zoom = Math.max(.55, zoom / 1.15);
+$('reset').onclick = () => { if(confirm(L('Recomeçar a vila do zero?', 'Start the village over?'))){ novoJogo(); moradores.length = 0; ajustarMoradores(); salvar(); marcarUI(); } };
+
+function alvoEm(l){
+  if(!l) return null;
+  const [i, j] = l;
+  return estado.edif.find(e => e.i === i && e.j === j) || estado.arvores.find(a => a.i === i && a.j === j && a.hp > 0) || null;
+}
+const dentro = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
+function clicar([i, j]){
+  if(!dentro(i, j)) return;
+  // construir
+  if(escolha){
+    if(ocupado(i, j)) return aviso(L('Esse lote está ocupado.', 'That tile is taken.'));
+    const custo = CUSTOS[escolha];
+    const falta = Object.entries(custo).filter(([k, v]) => estado.rec[k] < v);
+    if(falta.length) return aviso(L('Falta ', 'Not enough ') + falta.map(([k, v]) => `${v - estado.rec[k]} ${L(...RECS[k])}`).join(', '));
+    for(const [k, v] of Object.entries(custo)) estado.rec[k] -= v;
+    const novo = { tipo:escolha, i, j, acum:0, t:0, crescer:0 };
+    estado.edif.push(novo); folhas(i, j, '#B8AFC4'); textoSobe(i, j, nome(escolha) + '!', '#F2C14E');
+    if(escolha === 'casa') ajustarMoradores();
+    if(!e_shift) escolha = null;
+    salvar(); checarMissao(); marcarUI(); return;
+  }
+  const alvo = alvoEm([i, j]); if(!alvo) return;
+  // cortar árvore
+  if(alvo.hp !== undefined){
+    alvo.hp--; alvo.balanca = .35; folhas(i, j, alvo.tipo === 'pinheiro' ? '#3E5A4E' : '#8E6AB0');
+    const g = ganhar('madeira', alvo.hp > 0 ? 2 : 6); estado.cortou += g;
+    textoSobe(i, j, g ? `+${g} ${L(...RECS.madeira)}` : L('Depósito cheio','Storage full'), g ? '#E6E1EA' : '#FFB4A0');
+    if(alvo.hp <= 0) alvo.volta = 45;   // brota de novo em 45 s
+    salvar(); checarMissao(); marcarUI(); return;
+  }
+  // recolher produção / colher horta
+  if(alvo.tipo === 'horta'){
+    if(alvo.crescer >= PRODUCAO.horta.cresce){ const g = ganhar('comida', PRODUCAO.horta.qtd); alvo.crescer = 0; estado.colheu++; folhas(i, j, '#E07A2E'); textoSobe(i, j, `+${g} ${L(...RECS.comida)}`, '#F2A65A'); salvar(); checarMissao(); marcarUI(); }
+    else textoSobe(i, j, L(`Crescendo… ${Math.round(alvo.crescer / PRODUCAO.horta.cresce * 100)}%`, `Growing… ${Math.round(alvo.crescer / PRODUCAO.horta.cresce * 100)}%`), '#D9CCE6');
+    return;
+  }
+  const P = PRODUCAO[alvo.tipo];
+  if(P && alvo.acum >= 1){ const g = ganhar(P.rec, alvo.acum); alvo.acum = 0; estado.recolheu++; textoSobe(i, j, `+${g} ${L(...RECS[P.rec])}`, '#FFE27A'); salvar(); checarMissao(); marcarUI(); }
+  else if(alvo.tipo === 'cabana') textoSobe(i, j, L('Era uma vez, numa noite sem fim…', 'Once upon an endless night…'), '#E6E1EA');
+}
+let e_shift = false; addEventListener('keydown', e => e_shift = e.shiftKey); addEventListener('keyup', e => e_shift = e.shiftKey);
+
+// ---------- loop
+let ultimo = performance.now(), salvarT = 0;
+function quadro(agora){
+  requestAnimationFrame(quadro);
+  const dt = Math.min((agora - ultimo) / 1000, .1); ultimo = agora;
+
+  // produção
+  for(const e of estado.edif){
+    const P = PRODUCAO[e.tipo]; if(!P) continue;
+    if(e.tipo === 'horta'){ e.crescer = Math.min(P.cresce, (e.crescer || 0) + dt); continue; }
+    e.t = (e.t || 0) + dt;
+    if(e.t >= P.cada){ e.t = 0; e.acum = Math.min(P.max, (e.acum || 0) + P.qtd); }
+  }
+  for(const a of estado.arvores){ if(a.hp <= 0){ a.volta -= dt; if(a.volta <= 0){ a.hp = 3; folhas(a.i, a.j); } } if(a.balanca > 0) a.balanca -= dt; }
+  moverMoradores(dt);
+  salvarT += dt; if(salvarT > 3){ salvarT = 0; salvar(); }
+  if(uiSuja){ uiSuja = false; atualizarUI(); }
+
+  // desenho
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ceu();
+  ctx.save(); ctx.translate(W/2 + camX * zoom, H/2 + camY * zoom); ctx.scale(zoom, zoom);
+  ctx.drawImage(chao, chaoOx, chaoOy);
+  ctx.restore();
+
+  // grade e lote sob o mouse no modo construção
+  if(escolha){
+    ctx.strokeStyle = 'rgba(255,255,255,.18)'; ctx.lineWidth = 1;
+    for(let k = 0; k <= N; k++){ let [a, b] = paraTela(k - .5, -.5), [c, d] = paraTela(k - .5, N - .5); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); [a, b] = paraTela(-.5, k - .5); [c, d] = paraTela(N - .5, k - .5); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+  }
+  if(mouseLote && dentro(...mouseLote)){
+    const [i, j] = mouseLote, pts = [paraTela(i - .5, j - .5), paraTela(i + .5, j - .5), paraTela(i + .5, j + .5), paraTela(i - .5, j + .5)];
+    const livre = !ocupado(i, j);
+    if(escolha || alvoEm(mouseLote)){
+      ctx.fillStyle = escolha ? (livre ? 'rgba(180,140,230,.4)' : 'rgba(240,110,90,.4)') : 'rgba(230,220,255,.2)';
+      poligono(ctx, pts); ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 2; ctx.stroke();
+    }
+  }
+
+  // objetos em ordem de profundidade
+  const objs = [];
+  for(const e of estado.edif) objs.push({ d: e.i + e.j, f: () => desenharEdif(e) });
+  for(const a of estado.arvores) objs.push({ d: a.i + a.j, f: () => desenharArvore(a) });
+  for(const m of moradores) objs.push({ d: m.i + m.j + .01, f: () => desenharMorador(m) });
+  if(escolha && mouseLote && dentro(...mouseLote) && !ocupado(...mouseLote)) objs.push({ d: mouseLote[0] + mouseLote[1], f: () => { ctx.globalAlpha = .6; desenharSprite(escolha === 'horta' ? SPR.horta[0] : SPR[escolha], ...mouseLote); ctx.globalAlpha = 1; } });
+  objs.sort((a, b) => a.d - b.d).forEach(o => o.f());
+
+  nevoa();
+  // efeitos por cima
+  for(let k = fx.length - 1; k >= 0; k--){
+    const f = fx[k]; f.t += dt; if(f.t >= f.dur){ fx.splice(k, 1); continue; }
+    const [sx, sy] = paraTela(f.i, f.j), a = 1 - f.t / f.dur;
+    if(f.tipo === 't'){
+      ctx.font = `800 ${Math.round(15 * Math.max(.8, zoom))}px Inter, sans-serif`; ctx.textAlign = 'center';
+      const y = sy - 90 * zoom - f.t * 40; ctx.globalAlpha = a; ctx.lineWidth = 4; ctx.strokeStyle = CONTORNO; ctx.strokeText(f.txt, sx, y); ctx.fillStyle = f.cor; ctx.fillText(f.txt, sx, y); ctx.globalAlpha = 1;
+    } else {
+      f.vy += 220 * dt; f.dy += f.vy * dt * .5; f.rot += dt * 6; ctx.globalAlpha = a;
+      ctx.save(); ctx.translate(sx + f.dx * zoom * f.t, sy + (f.dy - 40) * zoom); ctx.rotate(f.rot); ctx.fillStyle = f.cor; ctx.beginPath(); ctx.ellipse(0, 0, 5 * zoom, 2.4 * zoom, 0, 0, 7); ctx.fill(); ctx.restore(); ctx.globalAlpha = 1;
+    }
+  }
+}
+// céu noturno: degradê roxo, lua grande com espiral de nuvem, estrelas e morcegos
+const ESTRELAS = Array.from({ length: 70 }, (_, k) => { const r = rng(900 + k); return [r(), r() * .6, .6 + r() * 1.4, r() * 6]; });
+function ceu(){
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#120E1C'); g.addColorStop(.55, '#2A2240'); g.addColorStop(1, '#3B3150');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const t = performance.now() / 1000;
+  for(const [ex, ey, er, fase] of ESTRELAS){ ctx.fillStyle = `rgba(235,230,255,${.35 + .35 * Math.sin(t * 1.5 + fase)})`; ctx.beginPath(); ctx.arc(ex * W, ey * H, er, 0, 7); ctx.fill(); }
+  const mx = W * .16, my = H * .2, mr = Math.min(W, H) * .11;
+  ctx.fillStyle = 'rgba(240,232,200,.12)'; ctx.beginPath(); ctx.arc(mx, my, mr * 1.5, 0, 7); ctx.fill();
+  ctx.fillStyle = '#EFE6C8'; ctx.strokeStyle = CONTORNO; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(mx, my, mr, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = 'rgba(180,170,150,.35)'; for(const [dx, dy, rr] of [[-.3, -.2, .18], [.25, .1, .12], [-.05, .35, .1]]){ ctx.beginPath(); ctx.arc(mx + dx * mr, my + dy * mr, rr * mr, 0, 7); ctx.fill(); }
+  // nuvem em espiral passando na frente da lua
+  ctx.strokeStyle = 'rgba(30,24,44,.85)'; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath();
+  const nx = mx + Math.sin(t * .1) * mr * .3, ny = my + mr * .45;
+  ctx.moveTo(nx - mr * 1.4, ny); ctx.lineTo(nx - mr * .2, ny);
+  for(let a = 0; a < Math.PI * 3; a += .2){ const rr = mr * .32 * (1 - a / (Math.PI * 3.4)); ctx.lineTo(nx + Math.cos(a - Math.PI / 2) * rr, ny - mr * .32 + Math.sin(a - Math.PI / 2) * rr + mr * .32); }
+  ctx.stroke();
+  // morcegos
+  for(let k = 0; k < 3; k++){
+    const bx = ((t * (22 + k * 9) + k * 300) % (W + 120)) - 60, by = H * (.1 + k * .07) + Math.sin(t * 2 + k) * 14, bat = Math.sin(t * 14 + k) * 5;
+    ctx.fillStyle = CONTORNO; ctx.beginPath(); ctx.moveTo(bx, by);
+    ctx.quadraticCurveTo(bx - 8, by - 6 - bat, bx - 16, by - 2 - bat); ctx.quadraticCurveTo(bx - 10, by + 1, bx - 8, by + 4); ctx.quadraticCurveTo(bx - 4, by + 1, bx, by + 4);
+    ctx.quadraticCurveTo(bx + 4, by + 1, bx + 8, by + 4); ctx.quadraticCurveTo(bx + 10, by + 1, bx + 16, by - 2 - bat); ctx.quadraticCurveTo(bx + 8, by - 6 - bat, bx, by); ctx.fill();
+  }
+}
+// faixas de névoa passando devagar por cima da vila
+function nevoa(){
+  const t = performance.now() / 1000;
+  for(let k = 0; k < 4; k++){
+    const y = H * (.35 + k * .17), x0 = ((t * (8 + k * 3) + k * 400) % (W + 600)) - 300;
+    const g = ctx.createRadialGradient(x0, y, 10, x0, y, 260);
+    g.addColorStop(0, 'rgba(210,200,235,.13)'); g.addColorStop(1, 'rgba(210,200,235,0)');
+    ctx.fillStyle = g; ctx.save(); ctx.translate(x0, y); ctx.scale(1, .35); ctx.translate(-x0, -y); ctx.beginPath(); ctx.arc(x0, y, 260, 0, 7); ctx.fill(); ctx.restore();
+  }
+}
+function desenharSprite(spr, i, j, escalaY = 1, giro = 0){
+  const [sx, sy] = paraTela(i, j);
+  ctx.save(); ctx.translate(sx, sy); ctx.scale(zoom, zoom * escalaY); if(giro) ctx.rotate(giro);
+  ctx.drawImage(spr, -AX, -AY); ctx.restore();
+}
+function desenharArvore(a){
+  if(a.hp <= 0){ desenharSprite(SPR.toco, a.i, a.j); return; }
+  const giro = a.balanca > 0 ? Math.sin(a.balanca * 40) * .06 : Math.sin(performance.now() / 900 + a.i * 1.7 + a.j) * .012;
+  desenharSprite(ARV[a.tipo][a.v], a.i, a.j, 1, giro);
+}
+function desenharEdif(e){
+  if(e.tipo === 'horta'){ const f = e.crescer >= PRODUCAO.horta.cresce ? 3 : Math.min(2, Math.floor(e.crescer / PRODUCAO.horta.cresce * 3)); desenharSprite(SPR.horta[f], e.i, e.j); if(f === 3) bolha(e, 'comida'); return; }
+  desenharSprite(SPR[e.tipo], e.i, e.j);
+  if(e.tipo === 'serraria'){ // fumaça da serraria
+    const [sx, sy] = paraTela(e.i, e.j), t = performance.now() / 1000;
+    for(let k = 0; k < 3; k++){ const p = (t * .4 + k / 3) % 1; ctx.fillStyle = `rgba(170,140,210,${.5 * (1 - p)})`; ctx.beginPath(); ctx.arc(sx - 18 * zoom + p * 10 * zoom, sy - (80 + p * 50) * zoom, (6 + p * 10) * zoom, 0, 7); ctx.fill(); }
+  }
+  const P = PRODUCAO[e.tipo]; if(P && e.acum >= Math.max(1, P.max * .25)) bolha(e, P.rec);
+}
+// balão "pronto para recolher" em cima da construção
+function bolha(e, rec){
+  const [sx, sy] = paraTela(e.i, e.j), y = sy - 125 * zoom + Math.sin(performance.now() / 300 + e.i) * 4 * zoom, r = 17 * zoom;
+  ctx.fillStyle = '#E6E1EA'; ctx.strokeStyle = CONTORNO; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(sx, y, r, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(sx - 5 * zoom, y + r - 2); ctx.lineTo(sx, y + r + 8 * zoom); ctx.lineTo(sx + 5 * zoom, y + r - 2); ctx.fill(); ctx.stroke();
+  ctx.drawImage(ICO[rec], sx - r * .8, y - r * .8, r * 1.6, r * 1.6);
+}
+
+function redimensionar(){
+  const b = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2);
+  W = b.width; H = b.height; cv.width = W * dpr; cv.height = H * dpr;
+}
+new ResizeObserver(redimensionar).observe(cv);
+
+// troca de idioma: refaz a interface
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(marcarUI, 0); });
+
+// ---------- banner do topo: uma imagem pintada com as mesmas peças do jogo
+function pintarBanner(){
+  const BW = 1800, BH = 600, c = tela(BW, BH), x = c.getContext('2d'), r = rng(77);
+  // céu
+  const g = x.createLinearGradient(0, 0, 0, BH); g.addColorStop(0, '#120E1C'); g.addColorStop(.6, '#2A2240'); g.addColorStop(1, '#3B3150');
+  x.fillStyle = g; x.fillRect(0, 0, BW, BH);
+  for(let k = 0; k < 160; k++){ x.fillStyle = `rgba(235,230,255,${.25 + r() * .55})`; x.beginPath(); x.arc(r() * BW, r() * BH * .6, .6 + r() * 1.6, 0, 7); x.fill(); }
+  // lua com espiral de nuvem
+  const mx = 1330, my = 175, mr = 105;
+  x.fillStyle = 'rgba(240,232,200,.10)'; x.beginPath(); x.arc(mx, my, mr * 1.7, 0, 7); x.fill();
+  x.fillStyle = '#EFE6C8'; x.strokeStyle = CONTORNO; x.lineWidth = 3; x.beginPath(); x.arc(mx, my, mr, 0, 7); x.fill(); x.stroke();
+  x.fillStyle = 'rgba(180,170,150,.35)'; for(const [dx, dy, rr] of [[-.3, -.2, .18], [.25, .1, .12], [-.05, .35, .1]]){ x.beginPath(); x.arc(mx + dx * mr, my + dy * mr, rr * mr, 0, 7); x.fill(); }
+  x.strokeStyle = 'rgba(30,24,44,.9)'; x.lineWidth = 9; x.lineCap = 'round'; x.beginPath();
+  const nx = mx + 10, ny = my + mr * .5; x.moveTo(nx - mr * 1.8, ny); x.lineTo(nx - mr * .1, ny);
+  for(let a = 0; a < Math.PI * 3; a += .15){ const rr = mr * .34 * (1 - a / (Math.PI * 3.4)); x.lineTo(nx + Math.cos(a - Math.PI / 2) * rr, ny + Math.sin(a - Math.PI / 2) * rr + mr * .34 - mr * .34); }
+  x.stroke();
+  // morro distante em espiral + casas em silhueta
+  x.fillStyle = '#231C33'; x.beginPath(); x.moveTo(0, BH);
+  for(let px = 0; px <= BW; px += 20) x.lineTo(px, 430 - Math.sin(px / 260) * 40 - Math.sin(px / 90) * 8);
+  x.lineTo(BW, BH); x.closePath(); x.fill();
+  x.strokeStyle = '#231C33'; x.lineWidth = 14; x.beginPath(); x.moveTo(1540, 420);                                           // morro que termina enrolado
+  for(let a = 0; a < Math.PI * 2.6; a += .1){ const rr = 70 * (1 - a / (Math.PI * 3)); x.lineTo(1540 + 70 - Math.cos(a) * rr - 70 + 70, 350 - Math.sin(a) * rr + 70 - 70); }
+  x.stroke();
+  x.save(); x.filter = 'brightness(.28) saturate(.5)';
+  for(const [px, spr, s] of [[720, SPR.casa, .7], [820, SPR.celeiro, .75], [930, SPR.casa, .6], [1660, SPR.cabana, .65]]) x.drawImage(spr, px - AX * s, 432 - AY * s, SW * s, SH * s);
+  x.restore();
+  // chão de grama cinza pintada
+  x.fillStyle = '#4A4458'; x.beginPath(); x.moveTo(0, BH);
+  for(let px = 0; px <= BW; px += 30) x.lineTo(px, 515 - Math.sin(px / 400 + 1) * 22);
+  x.lineTo(BW, BH); x.closePath(); x.fill();
+  x.save(); x.clip();
+  for(let k = 0; k < 2600; k++) pincel(x, r() * BW, 470 + r() * 140, 4 + r() * 7, 1.3 + r(), -.3 + (r() - .5) * .4, ['rgba(90,82,108,.5)', 'rgba(120,112,140,.4)', 'rgba(50,45,62,.45)'][k % 3]);
+  x.restore();
+  // peças do jogo em primeiro plano
+  const poe = (spr, px, py, s) => x.drawImage(spr, px - AX * s, py - AY * s, SW * s, SH * s);
+  poe(ARV.pinheiro[0], 640, 540, 1.6); poe(ARV.outono[0], 800, 545, 1.7); poe(ARV.fruta[0], 1760, 540, 1.7);
+  poe(SPR.casa, 1010, 545, 1.55); poe(SPR.celeiro, 1180, 530, 1.55); poe(SPR.serraria, 1540, 540, 1.45); poe(SPR.cabana, 1660, 560, 1.4);
+  poe(SPR.horta[3], 1330, 585, 1.4);
+  for(const [px, py, s, inc] of [[700, 590, 1.6, -.15], [1460, 595, 1.4, .12], [910, 595, 1.2, .2]]){
+    x.save(); x.translate(px, py); x.rotate(inc); x.scale(s, s);
+    x.fillStyle = '#8E86A0'; x.strokeStyle = CONTORNO; x.lineWidth = 2;
+    x.beginPath(); x.moveTo(-6, 0); x.lineTo(-6, -16); x.arc(0, -16, 6, Math.PI, 0); x.lineTo(6, 0); x.closePath(); x.fill(); x.stroke();
+    x.beginPath(); x.moveTo(0, -18); x.lineTo(0, -10); x.moveTo(-3, -15); x.lineTo(3, -15); x.stroke(); x.restore();
+  }
+  // moradores
+  for(const [tipo, px, py, s, vira] of [['gato', 870, 590, 2.4, 1], ['ossinho', 1100, 595, 2.6, 1], ['palida', 1205, 596, 2.5, -1], ['remendo', 1255, 598, 2.5, 1], ['lencol', 1420, 560, 2.4, -1], ['aboborinha', 1480, 598, 2.5, -1]]){
+    x.save(); x.translate(px, py); x.scale(s * vira, s);
+    x.fillStyle = 'rgba(10,8,20,.35)'; x.beginPath(); x.ellipse(0, tipo === 'lencol' ? 15 : 0, 9, 4, 0, 0, 7); x.fill();
+    corpo(x, { tipo, passo: 0 }, false); x.restore();
+  }
+  // névoa e morcegos
+  for(let k = 0; k < 6; k++){ const fx = 500 + r() * 1300, fy = 500 + r() * 80, gr = x.createRadialGradient(fx, fy, 10, fx, fy, 240); gr.addColorStop(0, 'rgba(210,200,235,.16)'); gr.addColorStop(1, 'rgba(210,200,235,0)'); x.save(); x.translate(fx, fy); x.scale(1, .3); x.translate(-fx, -fy); x.fillStyle = gr; x.beginPath(); x.arc(fx, fy, 240, 0, 7); x.fill(); x.restore(); }
+  for(const [bx, by, s] of [[1120, 120, 1.6], [1210, 90, 1.1], [1560, 140, 1.3], [980, 200, .9]]){
+    x.save(); x.translate(bx, by); x.scale(s, s); x.fillStyle = CONTORNO; x.beginPath(); x.moveTo(0, 0);
+    x.quadraticCurveTo(-8, -9, -16, -4); x.quadraticCurveTo(-10, 1, -8, 4); x.quadraticCurveTo(-4, 1, 0, 4); x.quadraticCurveTo(4, 1, 8, 4); x.quadraticCurveTo(10, 1, 16, -4); x.quadraticCurveTo(8, -9, 0, 0); x.fill(); x.restore();
+  }
+  const head = document.querySelector('.head');
+  if(/[?&]capa/.test(location.search)){ c.id = 'capa-img'; $('game').appendChild(c); }   // modo capa: exporta a imagem
+  else if(head){ head.style.setProperty('--banner', `url(${c.toDataURL('image/jpeg', .88)})`); head.classList.add('com-capa'); }
+}
+pintarBanner();
+
+carregar(); pintarChao(); centralizar(); ajustarMoradores(); redimensionar(); requestAnimationFrame(quadro);
+window.VILA = { get estado(){ return estado; }, clicar, paraTela, set escolha(v){ escolha = v; marcarUI(); } };
+</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+</body>
+</html>

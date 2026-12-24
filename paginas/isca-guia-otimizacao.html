@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Guia de Otimização de Arte para Jogos | Doug Phil</title>
+<meta name="description" content="Guia gratuito do Diretor de Arte: orçamento de polígonos, LODs, texel density, PBR e checklist de exportação para mandar assets para a engine sem retrabalho.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pagina.css">
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+<!-- Isca digital (topo de funil), formulário tratado por ../leads.js -->
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">Material gratuito · Guia</span>
+  <h1>Guia de <span>otimização</span></h1>
+  <p>O Guia do Diretor de Arte para Otimização de Arte para Jogos: o que conferir em cada asset antes de mandar para a engine, e evitar retrabalho, queda de FPS e estouro de memória.</p>
+</div></header>
+
+<section class="wrap blocos n3">
+  <article class="card"><span class="n">01</span><h3>Geometria</h3><p>Orçamento de polígonos por plataforma (mobile, PC, console e web), topologia limpa e quando usar LODs.</p></article>
+  <article class="card"><span class="n">02</span><h3>Texturas</h3><p>Texel density consistente, atlas, resolução por distância de câmera e compressão sem perder qualidade.</p></article>
+  <article class="card"><span class="n">03</span><h3>Exportação</h3><p>Checklist de FBX e glTF: escala, eixos, nomes, pivôs e materiais PBR prontos para Unity, Unreal e web.</p></article>
+</section>
+
+<section class="isca"><div class="wrap grade">
+  <div class="txt">
+    <span class="eyebrow">Para quem é</span>
+    <h2>Feito para quem <span>produz jogos</span></h2>
+    <p>Diretores de arte, produtores, desenvolvedores indie e artistas 3D que querem assets bonitos e leves, sem descobrir os problemas só na engine.</p>
+    <ul>
+      <li>Linguagem direta, com exemplos de assets reais</li>
+      <li>Tabelas de referência para imprimir</li>
+      <li>Checklist final para revisar antes de cada entrega</li>
+    </ul>
+  </div>
+  <form class="form-isca" data-lead="isca" data-isca="guia-otimizacao" data-ok-titulo="Guia a caminho!" data-ok-texto="Confira seu e-mail nos próximos minutos (veja também a caixa de promoções).">
+    <h3>Receba o guia no seu e-mail</h3>
+    <label>Nome<input name="nome" autocomplete="name" required></label>
+    <label>E-mail<input name="email" type="email" autocomplete="email" required></label>
+    <label>Sua função
+      <select name="funcao">
+        <option>Diretor(a) de arte</option>
+        <option>Produtor(a) / gerente de projeto</option>
+        <option>Desenvolvedor(a) indie</option>
+        <option>Artista 3D</option>
+        <option>Estudante</option>
+        <option>Outra</option>
+      </select></label>
+    <button type="submit" class="btn btn-primary">Quero o guia gratuito</button>
+    <small>Sem spam. Cancele quando quiser. Veja a <a href="privacidade.html">política de privacidade</a>.</small>
+  </form>
+</div></section>
+
+<section class="wrap irmas"><h6>Materiais gratuitos</h6><div class="lista">
+  <a class="aqui" href="isca-guia-otimizacao.html"><span>01</span><b>Guia de Otimização</b></a>
+  <a href="isca-pacote-ativos.html"><span>02</span><b>Pacote de Ativos Gratuito</b></a>
+  <a href="isca-checklist-prontidao.html"><span>03</span><b>Checklist de Prontidão</b></a>
+</div></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Vamos conversar sobre o <span>seu projeto?</span></h2>
+  <p>Conte o que você precisa e receba uma proposta pelo WhatsApp.</p>
+  <a class="btn btn-primary" href="../index.html#contato">Fale comigo</a>
+</div></section>
+
+<footer><div class="wrap">Guia de Otimização</div></footer>
+
+<script src="../whatsapp.js"></script>
+<script>window.EN_EXTRA = {
+  "Guia de Otimização de Arte para Jogos | Doug Phil": "Game Art Optimization Guide | Doug Phil",
+  "Material gratuito · Guia": "Free resource · Guide", "Guia de": "Optimization", "otimização": "guide",
+  "O Guia do Diretor de Arte para Otimização de Arte para Jogos: o que conferir em cada asset antes de mandar para a engine, e evitar retrabalho, queda de FPS e estouro de memória.": "The Art Director’s Guide to Optimizing Game Art: what to check on every asset before sending it to the engine, and avoid rework, FPS drops and memory overruns.",
+  "Geometria": "Geometry", "Orçamento de polígonos por plataforma (mobile, PC, console e web), topologia limpa e quando usar LODs.": "Polygon budget per platform (mobile, PC, console and web), clean topology and when to use LODs.",
+  "Texturas": "Textures", "Texel density consistente, atlas, resolução por distância de câmera e compressão sem perder qualidade.": "Consistent texel density, atlases, resolution by camera distance and compression without losing quality.",
+  "Exportação": "Export", "Checklist de FBX e glTF: escala, eixos, nomes, pivôs e materiais PBR prontos para Unity, Unreal e web.": "FBX and glTF checklist: scale, axes, naming, pivots and PBR materials ready for Unity, Unreal and the web.",
+  "Para quem é": "Who it’s for", "Feito para quem": "Made for people who", "produz jogos": "make games",
+  "Diretores de arte, produtores, desenvolvedores indie e artistas 3D que querem assets bonitos e leves, sem descobrir os problemas só na engine.": "Art directors, producers, indie developers and 3D artists who want beautiful, lightweight assets without finding the problems only in the engine.",
+  "Linguagem direta, com exemplos de assets reais": "Straight talk, with real asset examples", "Tabelas de referência para imprimir": "Printable reference tables",
+  "Checklist final para revisar antes de cada entrega": "Final checklist to review before every delivery",
+  "Receba o guia no seu e-mail": "Get the guide in your inbox", "Sua função": "Your role",
+  "Diretor(a) de arte": "Art director", "Produtor(a) / gerente de projeto": "Producer / project manager", "Desenvolvedor(a) indie": "Indie developer",
+  "Artista 3D": "3D artist", "Estudante": "Student", "Outra": "Other", "Quero o guia gratuito": "Get the free guide",
+  "Sem spam. Cancele quando quiser. Veja a": "No spam. Unsubscribe anytime. See the", "política de privacidade": "privacy policy",
+  "Vamos conversar sobre o": "Let's talk about", "seu projeto?": "your project?",
+  "Conte o que você precisa e receba uma proposta pelo WhatsApp.": "Tell us what you need and get a proposal on WhatsApp.",
+  "Fale comigo": "Talk to me", "← Voltar ao portfólio": "← Back to portfolio"
+};</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+</body>
+</html>

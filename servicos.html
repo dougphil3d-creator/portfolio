@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Serviços | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:16px 30px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright);transform:translateY(-2px)}
+  .btn-ghost{border-color:rgba(245,239,226,.35)}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900}
+  .back{font-size:14px;color:var(--muted)} .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)} .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  .pane{display:none} .pane.active{display:block}
+  .head{padding:90px 0 70px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.2),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(56px,9vw,140px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 24px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:20px}
+  .soon{display:inline-block;margin-top:28px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;padding:6px 14px;border:1px dashed var(--yolk);color:var(--yolk);border-radius:30px}
+
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding-bottom:100px}
+  .card{border:1px solid var(--line);border-radius:var(--radius);padding:36px 32px;background:linear-gradient(180deg,rgba(var(--a1),.05),transparent);transition:.3s}
+  .card:hover{border-color:rgba(var(--a1),.5);transform:translateY(-4px)}
+  .card .num{font-size:13px;font-weight:800;color:var(--yolk);letter-spacing:.2em}
+  .card h3{font-size:26px;font-weight:800;margin:18px 0 12px;line-height:1.15}
+  .card p{color:var(--muted);font-size:15px}
+  .card ul{list-style:none;margin-top:20px;display:grid;gap:8px;font-size:14px;color:var(--text-soft,#CFC7B4)}
+  .card li::before{content:"· ";color:var(--yolk)}
+
+  .cta{border-top:1px solid var(--line);padding:100px 0 120px;text-align:center}
+  .cta h2{font-size:clamp(40px,6vw,84px);font-weight:900;text-transform:uppercase;line-height:1}
+  .cta h2 span{color:var(--yolk)}
+  .cta p{color:var(--muted);margin:20px 0 36px;font-size:18px}
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px}
+  @media (max-width:960px){.wrap{padding:0 20px}.cards{grid-template-columns:1fr}}
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs">
+    <a class="tab" href="#tutorial" data-tab="tutorial"><span class="n">01</span>Tutorial</a>
+    <a class="tab" href="#mentoria" data-tab="mentoria"><span class="n">02</span>Mentoria</a>
+    <a class="tab" href="#consultoria" data-tab="consultoria"><span class="n">03</span>Consultoria</a>
+  </div>
+</nav>
+
+<!-- ============ TUTORIAL ============ -->
+<section class="pane" id="p-tutorial">
+  <header class="head"><div class="wrap">
+    <span class="eyebrow">Aprenda no seu ritmo</span>
+    <h1><span>Tutoriais</span></h1>
+    <p>Aulas práticas de modelagem, escultura, rigging e tempo real, do básico ao fluxo profissional.</p>
+    <span class="soon">Conteúdo em construção</span>
+  </div></header>
+  <div class="wrap cards">
+    <article class="card"><span class="num">01</span><h3>Modelagem de personagem</h3><p>Descrição a definir.</p><ul><li>Tópico</li><li>Tópico</li><li>Tópico</li></ul></article>
+    <article class="card"><span class="num">02</span><h3>Escultura digital</h3><p>Descrição a definir.</p><ul><li>Tópico</li><li>Tópico</li><li>Tópico</li></ul></article>
+    <article class="card"><span class="num">03</span><h3>Exportação .glb para web</h3><p>Descrição a definir.</p><ul><li>Tópico</li><li>Tópico</li><li>Tópico</li></ul></article>
+  </div>
+</section>
+
+<!-- ============ MENTORIA ============ -->
+<section class="pane" id="p-mentoria">
+  <header class="head"><div class="wrap">
+    <span class="eyebrow">Acompanhamento individual</span>
+    <h1><span>Mentoria</span></h1>
+    <p>Orientação direta para acelerar sua evolução como artista 3D: portfólio, técnica e carreira.</p>
+    <span class="soon">Conteúdo em construção</span>
+  </div></header>
+  <div class="wrap cards">
+    <article class="card"><span class="num">01</span><h3>Sessão avulsa</h3><p>Descrição a definir.</p><ul><li>Duração</li><li>Formato</li><li>Valor</li></ul></article>
+    <article class="card"><span class="num">02</span><h3>Mentoria mensal</h3><p>Descrição a definir.</p><ul><li>Duração</li><li>Formato</li><li>Valor</li></ul></article>
+    <article class="card"><span class="num">03</span><h3>Revisão de portfólio</h3><p>Descrição a definir.</p><ul><li>Duração</li><li>Formato</li><li>Valor</li></ul></article>
+  </div>
+</section>
+
+<!-- ============ CONSULTORIA ============ -->
+<section class="pane" id="p-consultoria">
+  <header class="head"><div class="wrap">
+    <span class="eyebrow">Para empresas e estúdios</span>
+    <h1><span>Consultoria</span></h1>
+    <p>Apoio técnico para pipelines 3D, avatares em tempo real e integração com engines e web.</p>
+    <span class="soon">Conteúdo em construção</span>
+  </div></header>
+  <div class="wrap cards">
+    <article class="card"><span class="num">01</span><h3>Diagnóstico de pipeline</h3><p>Descrição a definir.</p><ul><li>Entrega</li><li>Prazo</li><li>Formato</li></ul></article>
+    <article class="card"><span class="num">02</span><h3>Avatares e personagens</h3><p>Descrição a definir.</p><ul><li>Entrega</li><li>Prazo</li><li>Formato</li></ul></article>
+    <article class="card"><span class="num">03</span><h3>Otimização para tempo real</h3><p>Descrição a definir.</p><ul><li>Entrega</li><li>Prazo</li><li>Formato</li></ul></article>
+  </div>
+</section>
+
+<section class="cta"><div class="wrap">
+  <h2>Ficou com <span>dúvida?</span></h2>
+  <p>Fale comigo pelo WhatsApp e eu te explico como funciona.</p>
+  <a href="index.html#contato" class="btn btn-primary">Entrar em contato</a>
+</div></section>
+
+<footer><div class="wrap">© 2026 Doug Phil · Serviços</div></footer>
+
+<script>
+  function abrir(nome){
+    if (!['tutorial','mentoria','consultoria'].includes(nome)) nome = 'tutorial';
+    document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===nome));
+    document.querySelectorAll('.pane').forEach(p => p.classList.toggle('active', p.id==='p-'+nome));
+    scrollTo(0,0);
+  }
+  addEventListener('hashchange', () => abrir(location.hash.slice(1)));
+  abrir(location.hash.slice(1));
+</script>
+<script src="whatsapp.js"></script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

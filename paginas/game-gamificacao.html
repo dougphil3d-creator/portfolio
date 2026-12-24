@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gamificação | Doug Phil</title>
+<meta name="description" content="Mecânicas de jogo aplicadas a treinamento, marketing e produtividade, como os games do QA deste site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pagina.css">
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+<!-- Página gerada por gerar-paginas.ps1 a partir de conteudo.json -->
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">Game · Gamificação</span>
+  <h1><span>Gamificação</span></h1>
+  <p>Mecânicas de jogo aplicadas a treinamento, marketing e produtividade, como os games do QA deste site.</p>
+  
+</div></header>
+
+<section class="wrap blocos n3">
+  <article class="card"><span class="n">01</span><h3>Objetivos e recompensas</h3><p>Metas claras, progresso visível e conquistas.</p></article>
+  <article class="card"><span class="n">02</span><h3>Treinamento</h3><p>Aprender fazendo, com feedback imediato.</p></article>
+  <article class="card"><span class="n">03</span><h3>Engajamento</h3><p>Experiências que o público quer repetir.</p></article>
+</section>
+
+<section class="wrap irmas" data-grupo="game"></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Vamos conversar sobre o <span>seu projeto?</span></h2>
+  <p>Conte o que você precisa e receba uma proposta pelo WhatsApp.</p>
+  <a class="btn btn-primary" href="../index.html#contato">Fale comigo</a>
+</div></section>
+
+<footer><div class="wrap">Gamificação</div></footer>
+
+<script src="../whatsapp.js"></script>
+<script>window.EN_EXTRA = {"Gamificação | Doug Phil":"Gamification | Doug Phil","Game · Gamificação":"Game · Gamification","Gamificação":"Gamification","Mecânicas de jogo aplicadas a treinamento, marketing e produtividade, como os games do QA deste site.":"Game mechanics applied to training, marketing and productivity, like the QA games on this site.","Modelo genérico · revise antes de publicar":"Generic template · review before publishing","Nesta seção":"In this section","Vamos conversar sobre o":"Let\u0027s talk about","seu projeto?":"your project?","Conte o que você precisa e receba uma proposta pelo WhatsApp.":"Tell us what you need and get a proposal on WhatsApp.","Fale comigo":"Talk to me","← Voltar ao portfólio":"← Back to portfolio","Preferências de cookies":"Cookie preferences","Objetivos e recompensas":"Goals and rewards","Metas claras, progresso visível e conquistas.":"Clear goals, visible progress and achievements.","Treinamento":"Training","Aprender fazendo, com feedback imediato.":"Learning by doing, with instant feedback.","Engajamento":"Engagement","Experiências que o público quer repetir.":"Experiences the audience wants to repeat."};</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+<script>
+/* "Nesta seção": os outros itens do mesmo menu (lidos de site.js) */
+(function () {
+  var box = document.querySelector('.irmas[data-grupo]'); if (!box || !window.SITE) return;
+  var m = SITE.MENU.filter(function (x) { return x.id === box.dataset.grupo; })[0]; if (!m) return;
+  var aqui = location.pathname.split('/').pop();
+  box.innerHTML = '<h6>Nesta seção</h6><div class="lista">' + m.itens.map(function (i) {
+    var a = new URL(i.h, document.querySelector('script[src$="site.js"]').src).href;
+    var e = new URL(a).pathname.split('/').pop() === aqui && a.indexOf('#') < 0;
+    return '<a' + (e ? ' class="aqui"' : '') + ' href="' + a + '"><span>' + (i.n || '↳') + '</span><b>' + i.t + '</b></a>';
+  }).join('') + '</div>';
+})();
+</script>
+</body>
+</html>

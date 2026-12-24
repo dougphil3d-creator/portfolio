@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Performance | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --pausa:#2AE5B3;  /* cor das pausas (verde-água: descanso) */
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font:inherit;color:inherit}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 28px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent;background:none}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright);transform:translateY(-2px)}
+  .btn-ghost{border-color:rgba(255,255,255,.25)}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900}
+  .back{font-size:14px;color:var(--muted)} .back:hover{color:var(--yolk)}
+
+  .head{padding:80px 0 50px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.2),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(56px,9vw,140px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 24px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:680px;color:var(--texto-fundo,#CFCBD4);font-size:20px}
+
+  /* ---------- painel do timer ---------- */
+  .painel{display:grid;grid-template-columns:1.1fr .9fr;gap:24px;padding-bottom:60px}
+  .caixa{border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,rgba(var(--a1),.05),transparent 60%),var(--bg-2);padding:36px}
+  .timer{display:flex;flex-direction:column;align-items:center;text-align:center}
+  .fases{display:flex;gap:6px;padding:5px;border:1px solid var(--line);border-radius:40px;margin-bottom:30px}
+  .fases span{padding:7px 16px;border-radius:30px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .fases span.on{background:var(--cor-fase);color:var(--on-acc)}
+  .anel{position:relative;width:min(340px,80vw);aspect-ratio:1}
+  .anel svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .anel circle{fill:none;stroke-width:10}
+  .anel .trilho{stroke:rgba(255,255,255,.07)}
+  .anel .prog{stroke:var(--cor-fase);stroke-linecap:round;transition:stroke-dashoffset .3s linear,stroke .4s;filter:drop-shadow(0 0 12px var(--cor-fase))}
+  .anel .meio{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .tempo{font-size:clamp(64px,9vw,96px);font-weight:800;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+  .rotulo{margin-top:10px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cor-fase);font-weight:700}
+  .ciclos{display:flex;gap:10px;margin:28px 0}
+  .ciclos i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line)}
+  .ciclos i.feito{background:var(--yolk);border-color:var(--yolk)}
+  .controles{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .controles .btn-primary{min-width:170px}
+
+  body{--cor-fase:var(--yolk)}
+  body.em-pausa{--cor-fase:var(--pausa)}
+
+  /* lado direito: hoje + água + ajustes */
+  .lado{display:grid;gap:24px;align-content:start}
+  .lado h3{font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:18px}
+  .hoje{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .hoje div{border:1px solid var(--line);border-radius:10px;padding:16px}
+  .hoje b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+  .hoje span{font-size:12px;color:var(--muted)}
+  .agua{display:flex;align-items:center;gap:18px}
+  .copos{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  .copos i{width:22px;height:30px;border:2px solid rgba(255,255,255,.25);border-top:none;border-radius:0 0 6px 6px;position:relative;overflow:hidden}
+  .copos i.cheio::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80%;background:linear-gradient(#7fd8ff,#26BBFF)}
+  .agua .btn{padding:12px 18px}
+  .agua-meta{font-size:13px;color:var(--muted);margin-top:12px}
+  .ajustes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .ajustes label{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted)}
+  .ajustes input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--text);font:600 16px var(--font);width:100%}
+  .chave{grid-column:1/-1;flex-direction:row !important;align-items:center;gap:10px !important;font-size:14px !important;color:var(--text) !important;cursor:pointer}
+  .chave input{width:18px;height:18px;accent-color:var(--yolk)}
+  .alertas{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .alertas .st{font-size:13px;color:var(--muted)}
+  .alertas .st b{color:var(--pausa)}
+
+  /* ---------- pausa ativa (aparece durante as pausas) ---------- */
+  .atividade{display:none;grid-column:1/-1;border-color:rgba(42,229,179,.4);background:linear-gradient(120deg,rgba(42,229,179,.1),transparent 60%),var(--bg-2)}
+  body.em-pausa .atividade{display:grid;grid-template-columns:auto 1fr auto;gap:28px;align-items:center}
+  .atividade .ico{font-size:56px;line-height:1}
+  .atividade h2{font-size:28px;font-weight:800;line-height:1.2;margin:4px 0 8px}
+  .atividade p{color:var(--texto-fundo,#CFCBD4)}
+  .atividade ol{margin:12px 0 0 18px;color:var(--texto-fundo,#CFCBD4);font-size:15px;display:grid;gap:4px}
+  .atividade .eyebrow{color:var(--pausa)}
+
+  /* ---------- guia ---------- */
+  .secao{padding:90px 0;border-top:1px solid var(--line)}
+  .secao h2{font-size:clamp(36px,5vw,64px);font-weight:900;text-transform:uppercase;line-height:1;margin:14px 0 18px}
+  .secao h2 span{color:var(--yolk)}
+  .secao .intro{max-width:640px;color:var(--muted);font-size:17px;margin-bottom:44px}
+  .grade{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .ex{border:1px solid var(--line);border-radius:12px;padding:28px;background:var(--bg-2);transition:.3s}
+  .ex:hover{border-color:rgba(var(--a1),.5);transform:translateY(-4px)}
+  .ex .ico{font-size:34px}
+  .ex h3{font-size:20px;font-weight:800;margin:12px 0 6px}
+  .ex .dur{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--yolk);font-weight:700}
+  .ex ol{margin:12px 0 0 18px;color:var(--texto-fundo,#CFCBD4);font-size:14px;display:grid;gap:4px}
+  .dicas{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .dica{border-left:2px solid var(--yolk);padding-left:18px}
+  .dica b{display:block;font-size:17px;margin-bottom:6px}
+  .dica p{color:var(--muted);font-size:14px}
+  .aviso{margin-top:44px;font-size:13px;color:var(--muted);border:1px dashed var(--line);border-radius:10px;padding:16px 20px}
+
+  /* ---------- alerta dentro da página ---------- */
+  .toast{position:fixed;left:50%;bottom:32px;transform:translate(-50%,160%);z-index:300;display:flex;align-items:center;gap:18px;
+    max-width:min(640px,92vw);padding:18px 22px;border-radius:14px;background:var(--bg-3);border:1px solid var(--cor-fase);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,.8);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .toast.on{transform:translate(-50%,0)}
+  .toast .ico{font-size:34px}
+  .toast b{display:block;font-size:16px}
+  .toast span{font-size:14px;color:var(--muted)}
+  .toast button{margin-left:auto;flex:none}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px}
+  @media (max-width:1000px){
+    .wrap{padding:0 20px}.painel,.grade{grid-template-columns:1fr}.dicas{grid-template-columns:1fr 1fr}
+    body.em-pausa .atividade{grid-template-columns:1fr}
+  }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">Produtividade com qualidade de vida</span>
+  <h1><span>Performance</span></h1>
+  <p>Trabalhe em blocos de foco com a técnica Pomodoro e faça pausas de verdade: alongar, caminhar e beber água. O navegador avisa quando é hora de levantar da cadeira.</p>
+</div></header>
+
+<!-- ============ TIMER ============ -->
+<section class="wrap painel" id="pomodoro" style="scroll-margin-top:140px">
+  <div class="caixa timer">
+    <div class="fases">
+      <span data-fase="foco">Foco</span><span data-fase="curta">Pausa curta</span><span data-fase="longa">Pausa longa</span>
+    </div>
+    <div class="anel">
+      <svg viewBox="0 0 120 120"><circle class="trilho" cx="60" cy="60" r="54"/><circle class="prog" id="prog" cx="60" cy="60" r="54"/></svg>
+      <div class="meio"><div class="tempo" id="tempo">25:00</div><div class="rotulo" id="rotulo">Hora de focar</div></div>
+    </div>
+    <div class="ciclos" id="ciclos" title="Blocos de foco até a pausa longa"></div>
+    <div class="controles">
+      <button class="btn btn-primary" id="play">▶ Iniciar foco</button>
+      <button class="btn btn-ghost" id="pular">Pular ⏭</button>
+      <button class="btn btn-ghost" id="zerar">Reiniciar</button>
+    </div>
+  </div>
+
+  <div class="lado">
+    <div class="caixa">
+      <h3>Hoje</h3>
+      <div class="hoje">
+        <div><b id="h-pomos">0</b><span>pomodoros</span></div>
+        <div><b id="h-foco">0h00</b><span>de foco</span></div>
+        <div><b id="h-pausas">0</b><span>pausas feitas</span></div>
+      </div>
+    </div>
+    <div class="caixa">
+      <h3>Água</h3>
+      <div class="agua">
+        <div class="copos" id="copos"></div>
+        <button class="btn btn-primary" id="beber">+ 1 copo</button>
+      </div>
+      <p class="agua-meta" id="agua-meta">Meta: 8 copos de 250 ml (2 litros)</p>
+    </div>
+    <div class="caixa">
+      <h3>Alertas e ajustes</h3>
+      <div class="alertas" style="margin-bottom:18px">
+        <button class="btn btn-ghost" id="permitir">🔔 Ativar alertas do navegador</button>
+        <span class="st" id="st-alerta"></span>
+      </div>
+      <div class="ajustes">
+        <label>Foco (min)<input type="number" id="c-foco" min="5" max="90" value="25"></label>
+        <label>Pausa curta (min)<input type="number" id="c-curta" min="1" max="30" value="5"></label>
+        <label>Pausa longa (min)<input type="number" id="c-longa" min="5" max="60" value="15"></label>
+        <label>Focos até a pausa longa<input type="number" id="c-ciclos" min="2" max="8" value="4"></label>
+        <label class="chave"><input type="checkbox" id="c-som" checked> Tocar som ao fim de cada fase</label>
+        <label class="chave"><input type="checkbox" id="c-auto" checked> Começar a pausa sozinho quando o foco acabar</label>
+        <label class="chave"><input type="checkbox" id="c-agua" checked> Lembrar de beber água a cada 45 min de foco</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- aparece só durante as pausas -->
+  <div class="caixa atividade" id="atividade">
+    <div class="ico" id="at-ico">🧘</div>
+    <div>
+      <span class="eyebrow" id="at-tipo">Pausa ativa</span>
+      <h2 id="at-titulo">Levante e alongue</h2>
+      <p id="at-texto"></p>
+      <ol id="at-passos"></ol>
+    </div>
+    <button class="btn btn-ghost" id="outra">Outra sugestão ↻</button>
+  </div>
+</section>
+
+<!-- ============ GUIA: EXERCÍCIOS LABORAIS ============ -->
+<section class="secao" id="ginastica" style="scroll-margin-top:120px"><div class="wrap">
+  <span class="eyebrow">Ginástica laboral</span>
+  <h2>Exercícios para <span>a pausa</span></h2>
+  <p class="intro">Feitos para quem passa o dia no mouse, na mesa digitalizadora e olhando para o monitor. Movimentos lentos, sem dor, respirando fundo. Cada um leva de 1 a 3 minutos.</p>
+  <div class="grade" id="guia"></div>
+</div></section>
+
+<!-- ============ GUIA: HÁBITOS ============ -->
+<section class="secao"><div class="wrap">
+  <span class="eyebrow">Hábitos que sustentam a produtividade</span>
+  <h2>Corpo bem, <span>arte melhor</span></h2>
+  <div class="dicas">
+    <div class="dica"><b>💧 Água ao alcance</b><p>Deixe uma garrafa na mesa e beba um copo a cada pausa. Uma referência comum é cerca de 2 litros por dia; calor e exercício aumentam a necessidade. Urina clara é um bom sinal.</p></div>
+    <div class="dica"><b>👀 Regra 20-20-20</b><p>A cada 20 minutos, olhe para algo a uns 6 metros de distância por 20 segundos. Pisque bastante: diante da tela a gente pisca menos e o olho resseca.</p></div>
+    <div class="dica"><b>🪑 Postura neutra</b><p>Topo do monitor na altura dos olhos, a um braço de distância. Pés no chão, cotovelos perto de 90°, punho reto no mouse e na mesa digitalizadora.</p></div>
+    <div class="dica"><b>🚶 Saia da cadeira</b><p>Ficar sentado por muito tempo seguido pesa no corpo. Use as pausas para caminhar, subir uma escada ou pegar água, o movimento conta mais que a intensidade.</p></div>
+  </div>
+  <p class="aviso">Estas são orientações gerais de bem-estar, não substituem avaliação médica ou de fisioterapeuta. Se sentir dor, formigamento ou dormência que não passa, procure um profissional de saúde.</p>
+</div></section>
+
+<footer><div class="wrap">© 2026 Doug Phil · Performance, técnica Pomodoro (Francesco Cirillo)</div></footer>
+
+<div class="toast" id="toast"><span class="ico" id="t-ico">⏰</span><div><b id="t-tit"></b><span id="t-txt"></span></div><button class="btn btn-primary" id="t-ok">Ok</button></div>
+
+<script>
+/* =====================================================================
+   POMODORO + PAUSAS DE SAÚDE
+   - Foco → pausa curta → foco … a cada N focos, pausa longa.
+   - O tempo é calculado pelo relógio (hora de término), então continua
+     certo mesmo com a aba em segundo plano.
+   - Tudo fica salvo no navegador: recarregar a página não perde o timer.
+   ===================================================================== */
+
+/* ---------- exercícios (usados no guia e nas sugestões de pausa) ---------- */
+const EXERCICIOS = [
+  { ico:'🙆', titulo:'Pescoço e trapézio', dur:'1 min', tipo:'curta',
+    passos:['Sentado, coluna reta e ombros soltos.','Incline a orelha direita em direção ao ombro e segure 15 s.','Repita do lado esquerdo.','Olhe para baixo, queixo no peito, mais 15 s.'] },
+  { ico:'🤲', titulo:'Punhos e dedos', dur:'1 min', tipo:'curta',
+    passos:['Braço esticado à frente, palma para cima.','Com a outra mão, puxe os dedos para baixo por 15 s.','Vire a palma para baixo e puxe de novo por 15 s.','Abra e feche as mãos 10 vezes. Troque de braço.'] },
+  { ico:'💪', titulo:'Ombros e peito', dur:'1 min', tipo:'curta',
+    passos:['Gire os ombros para trás 10 vezes, devagar.','Entrelace as mãos atrás das costas.','Abra o peito, olhe para frente e segure 20 s.','Solte e respire fundo 3 vezes.'] },
+  { ico:'👀', titulo:'Descanso dos olhos', dur:'1 min', tipo:'curta',
+    passos:['Olhe para o ponto mais distante que conseguir por 20 s.','Feche os olhos e respire fundo 5 vezes.','Pisque rápido 10 vezes para lubrificar.','Desenhe um 8 com os olhos, sem mexer a cabeça.'] },
+  { ico:'🧍', titulo:'Coluna e costas', dur:'2 min', tipo:'longa',
+    passos:['Em pé, mãos na cintura, incline o tronco para trás de leve por 10 s.','Gire o tronco para cada lado, 5 vezes, devagar.','Entrelace as mãos acima da cabeça e estique-se para cima por 20 s.','Incline para cada lado com os braços esticados, 15 s.'] },
+  { ico:'🦵', titulo:'Pernas e circulação', dur:'2 min', tipo:'longa',
+    passos:['Em pé, fique na ponta dos pés e desça, 15 vezes.','Segure o pé atrás (apoie-se na mesa) e alongue a coxa, 20 s cada lado.','Marche no lugar por 1 minuto.','Gire os tornozelos, 10 vezes para cada lado.'] },
+];
+const SUGESTOES_LONGAS = [
+  { ico:'🚶', titulo:'Caminhe por 10 minutos', tipo:'Pausa longa',
+    texto:'Saia de perto do computador: dê uma volta pela casa, pelo prédio ou na rua. Na volta, beba um copo de água.' },
+  { ico:'💧', titulo:'Água e movimento', tipo:'Pausa longa',
+    texto:'Encha a garrafa, beba um copo inteiro e faça a sequência de coluna e pernas abaixo.' },
+];
+
+/* ---------- estado salvo ---------- */
+const HOJE = new Date().toISOString().slice(0,10);
+const ler = (k, padrao) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? padrao; } catch(e){ return padrao; } };
+const salvar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+
+const cfg = Object.assign({ foco:25, curta:5, longa:15, ciclos:4, som:true, auto:true, agua:true }, ler('pomo-cfg', {}));
+let st = Object.assign({ fase:'foco', rodando:false, fim:0, resta:cfg.foco*60, feitos:0, focoDesdeAgua:0 }, ler('pomo-estado', {}));
+let dia = ler('pomo-dia', null);
+if (!dia || dia.data !== HOJE) dia = { data:HOJE, pomos:0, focoSeg:0, pausas:0, copos:0 };
+
+const $ = id => document.getElementById(id);
+const duracao = f => (f === 'foco' ? cfg.foco : f === 'curta' ? cfg.curta : cfg.longa) * 60;
+const NOMES = { foco:'Hora de focar', curta:'Pausa curta', longa:'Pausa longa' };
+
+/* ---------- som (gerado no navegador, sem arquivo) ---------- */
+let audio;
+function tocar(tipo){
+  if (!cfg.som) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = tipo === 'pausa' ? [660, 880, 990] : [523, 659, 784];
+    notas.forEach((f, i) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * .22;
+      o.type = 'sine'; o.frequency.value = f; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .6);
+      o.start(t); o.stop(t + .65);
+    });
+  } catch(e){}
+}
+
+/* ---------- alertas: notificação do navegador + aviso na página ---------- */
+function avisar(ico, titulo, texto){
+  tocar(st.fase === 'foco' ? 'foco' : 'pausa');
+  $('t-ico').textContent = ico; $('t-tit').textContent = titulo; $('t-txt').textContent = texto;
+  $('toast').classList.add('on');
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification(titulo, { body: texto, tag: 'pomodoro', requireInteraction: true, renotify: true });
+      n.onclick = () => { focus(); n.close(); };
+    } catch(e){}
+  }
+}
+$('t-ok').onclick = () => $('toast').classList.remove('on');
+
+function statusAlerta(){
+  const el = $('st-alerta'), b = $('permitir');
+  if (!('Notification' in window)) { el.textContent = 'Este navegador não suporta alertas; o aviso aparece na página.'; b.hidden = true; return; }
+  if (Notification.permission === 'granted') { el.innerHTML = '<b>Alertas ativos</b>, você será avisado mesmo com a aba em segundo plano.'; b.hidden = true; }
+  else if (Notification.permission === 'denied') { el.textContent = 'Alertas bloqueados. Libere nas configurações do site (ícone do cadeado ao lado do endereço).'; b.hidden = true; }
+  else { el.textContent = 'Permita para ser avisado mesmo fora desta aba.'; b.hidden = false; }
+}
+$('permitir').onclick = async () => { try { await Notification.requestPermission(); } catch(e){} statusAlerta(); };
+
+/* ---------- troca de fase ---------- */
+function fimDaFase(){
+  if (st.fase === 'foco') {
+    st.feitos++; dia.pomos++; dia.focoSeg += duracao('foco');
+    st.focoDesdeAgua += duracao('foco');
+    const longa = st.feitos % cfg.ciclos === 0;
+    st.fase = longa ? 'longa' : 'curta';
+    if (longa) avisar('🚶', 'Hora da pausa longa: saia do computador!', `Você completou ${cfg.ciclos} focos. Caminhe, alongue-se e beba água por ${cfg.longa} min.`);
+    else avisar('🧘', 'Pausa! Levante da cadeira', `Alongue-se e beba um copo de água por ${cfg.curta} min.`);
+    if (cfg.agua && st.focoDesdeAgua >= 45*60) { st.focoDesdeAgua = 0; setTimeout(() => lembrarAgua(), 4000); }
+    novaSugestao();
+    iniciarFase(cfg.auto);
+  } else {
+    dia.pausas++;
+    st.fase = 'foco';
+    avisar('🎯', 'Pausa encerrada', 'Volte ao computador quando estiver pronto e inicie o próximo foco.');
+    iniciarFase(false);
+  }
+  salvar('pomo-dia', dia);
+}
+function lembrarAgua(){
+  avisar('💧', 'Beba água', `Já são 45 min de foco desde o último lembrete. Um copo agora, você está em ${dia.copos} de 8 hoje.`);
+}
+function iniciarFase(rodar){
+  st.resta = duracao(st.fase);
+  st.rodando = rodar; st.fim = rodar ? Date.now() + st.resta*1000 : 0;
+  salvar('pomo-estado', st); desenhar();
+}
+
+/* ---------- controles ---------- */
+$('play').onclick = () => {
+  if (audio && audio.state === 'suspended') audio.resume();
+  if (st.rodando) { st.resta = Math.max(0, Math.round((st.fim - Date.now())/1000)); st.rodando = false; st.fim = 0; }
+  else { st.rodando = true; st.fim = Date.now() + st.resta*1000; $('toast').classList.remove('on'); }
+  salvar('pomo-estado', st); desenhar();
+};
+$('pular').onclick = () => {
+  if (st.fase === 'foco') { st.fase = (st.feitos + 1) % cfg.ciclos === 0 ? 'longa' : 'curta'; st.feitos++; novaSugestao(); }
+  else st.fase = 'foco';
+  iniciarFase(false);
+};
+$('zerar').onclick = () => { st.fase = 'foco'; st.feitos = 0; iniciarFase(false); };
+$('beber').onclick = () => { dia.copos = Math.min(dia.copos + 1, 16); salvar('pomo-dia', dia); desenhar(); };
+
+// ajustes
+const CAMPOS = { 'c-foco':'foco', 'c-curta':'curta', 'c-longa':'longa', 'c-ciclos':'ciclos' };
+for (const id in CAMPOS) {
+  $(id).value = cfg[CAMPOS[id]];
+  $(id).addEventListener('change', e => {
+    const el = e.target, v = Math.max(+el.min, Math.min(+el.max, Math.round(+el.value || +el.min)));
+    el.value = v; cfg[CAMPOS[id]] = v; salvar('pomo-cfg', cfg);
+    if (!st.rodando) { st.resta = duracao(st.fase); salvar('pomo-estado', st); }
+    desenhar();
+  });
+}
+[['c-som','som'],['c-auto','auto'],['c-agua','agua']].forEach(([id, k]) => {
+  $(id).checked = cfg[k];
+  $(id).onchange = e => { cfg[k] = e.target.checked; salvar('pomo-cfg', cfg); };
+});
+
+/* ---------- sugestão de pausa ativa ---------- */
+let sug = ler('pomo-sug', 0);
+function novaSugestao(){ sug++; salvar('pomo-sug', sug); mostrarSugestao(); }
+function mostrarSugestao(){
+  let s;
+  if (st.fase === 'longa') {
+    const l = SUGESTOES_LONGAS[sug % SUGESTOES_LONGAS.length];
+    const ex = EXERCICIOS.filter(e => e.tipo === 'longa')[sug % 2];
+    s = { ico:l.ico, tipo:l.tipo, titulo:l.titulo, texto:l.texto + ` Sugestão: ${ex.titulo.toLowerCase()}.`, passos:ex.passos };
+  } else {
+    const ex = EXERCICIOS[sug % EXERCICIOS.length];
+    s = { ico:ex.ico, tipo:'Pausa ativa · ' + ex.dur, titulo:ex.titulo, texto:'Levante da cadeira, faça o movimento abaixo e beba um copo de água antes de voltar.', passos:ex.passos };
+  }
+  $('at-ico').textContent = s.ico; $('at-tipo').textContent = s.tipo; $('at-titulo').textContent = s.titulo;
+  $('at-texto').textContent = s.texto; $('at-passos').innerHTML = s.passos.map(p => `<li>${p}</li>`).join('');
+}
+$('outra').onclick = novaSugestao;
+
+// guia de exercícios
+$('guia').innerHTML = EXERCICIOS.map(e => `
+  <article class="ex"><span class="ico">${e.ico}</span><h3>${e.titulo}</h3><span class="dur">${e.dur} · pausa ${e.tipo}</span>
+  <ol>${e.passos.map(p => `<li>${p}</li>`).join('')}</ol></article>`).join('');
+
+/* ---------- desenho ---------- */
+const prog = $('prog'), C = 2 * Math.PI * 54;
+prog.style.strokeDasharray = C;
+const mmss = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+function desenhar(){
+  const resta = st.rodando ? Math.max(0, Math.ceil((st.fim - Date.now())/1000)) : st.resta;
+  const total = duracao(st.fase);
+  $('tempo').textContent = mmss(resta);
+  $('rotulo').textContent = NOMES[st.fase];
+  prog.style.strokeDashoffset = C * (1 - resta / total);
+  document.body.classList.toggle('em-pausa', st.fase !== 'foco');
+  document.querySelectorAll('.fases span').forEach(s => s.classList.toggle('on', s.dataset.fase === st.fase));
+  $('play').textContent = st.rodando ? '❚❚ Pausar' : (st.fase === 'foco' ? '▶ Iniciar foco' : '▶ Iniciar pausa');
+  const nCic = st.feitos % cfg.ciclos;
+  $('ciclos').innerHTML = Array.from({length:cfg.ciclos}, (_, i) => `<i class="${i < nCic || (nCic === 0 && st.feitos > 0 && st.fase === 'longa') ? 'feito' : ''}"></i>`).join('');
+  document.title = st.rodando ? `${mmss(resta)} · ${st.fase === 'foco' ? 'Foco' : 'Pausa'} | Performance` : 'Performance | Doug Phil';
+  // hoje
+  $('h-pomos').textContent = dia.pomos;
+  $('h-foco').textContent = Math.floor(dia.focoSeg/3600) + 'h' + String(Math.floor(dia.focoSeg%3600/60)).padStart(2,'0');
+  $('h-pausas').textContent = dia.pausas;
+  $('copos').innerHTML = Array.from({length:Math.max(8, dia.copos)}, (_, i) => `<i class="${i < dia.copos ? 'cheio' : ''}"></i>`).join('');
+  $('agua-meta').textContent = dia.copos >= 8 ? `Meta batida: ${dia.copos} copos (${(dia.copos*.25).toFixed(2).replace('.',',')} L) 🎉` : `Meta: 8 copos de 250 ml (2 litros) · faltam ${8 - dia.copos}`;
+}
+
+// relógio: confere 4x por segundo
+setInterval(() => {
+  if (st.rodando && Date.now() >= st.fim) fimDaFase();
+  desenhar();
+}, 250);
+
+// se a página ficou fechada e a fase acabou nesse meio tempo
+if (st.rodando && Date.now() >= st.fim) fimDaFase();
+mostrarSugestao(); statusAlerta(); desenhar();
+</script>
+<script src="whatsapp.js"></script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

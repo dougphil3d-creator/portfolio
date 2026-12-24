@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Galeria 3D | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- three.js (só usado ao carregar um .fbx: converte FBX → GLB no navegador) -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<!-- model-viewer: componente que exibe arquivos .glb / .gltf no navegador -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,select,input{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+
+  .btn{display:inline-flex;align-items:center;gap:10px;padding:11px 22px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  /* ---------- cabeçalho da aba ---------- */
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:18px}
+
+  /* ---------- visualizador ---------- */
+  .stage{display:grid;grid-template-columns:1fr 340px;gap:20px;padding-bottom:60px}
+  .ficha[hidden]{display:none}
+  .viewer{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);height:min(72vh,760px);min-height:460px}
+  .viewer.bg-dark{background:radial-gradient(ellipse at 50% 80%,var(--bg-3),var(--bg) 65%)}
+  .viewer.bg-yolk{background:radial-gradient(ellipse at 50% 70%,#FFD666,var(--yolk) 45%,#B87700)}
+  .viewer.bg-light{background:radial-gradient(ellipse at 50% 70%,#FFFFFF,#EDE5D3 70%)}
+  model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:var(--yolk);background:transparent}
+  .viewer.cam-ratio{height:auto;min-height:0;aspect-ratio:3/2;align-self:start} /* mesmo formato da câmera do Blender (1500x1000) */
+  .viewer.drag{outline:2px dashed var(--yolk);outline-offset:-12px}
+
+  .v-info{position:absolute;left:24px;top:22px;z-index:2;pointer-events:none}
+  .v-info .cat{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk);font-weight:700}
+  .v-info h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.1;margin-top:6px}
+  .viewer.bg-light .v-info h2,.viewer.bg-yolk .v-info h2{color:var(--on-acc)}
+  .viewer.bg-yolk .v-info .cat{color:var(--bg-3)}
+
+  .toolbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;display:flex;gap:6px;padding:6px;background:rgba(var(--bg-rgb),.78);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:40px}
+  .tool{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--text);padding:9px 14px;border-radius:30px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+  .tool:hover{background:rgba(var(--a2),.12)}
+  .tool.on{background:var(--yolk);color:var(--on-acc)}
+  .tool svg{width:16px;height:16px}
+  .tool[hidden]{display:none}
+  select.tool{appearance:none;background:rgba(var(--a2),.08);padding-right:16px}
+  select.tool option{background:var(--bg-2);color:var(--text)}
+
+  .drop-hint{position:absolute;right:20px;top:20px;z-index:2;font-size:12px;color:var(--muted);background:rgba(var(--bg-rgb),.6);padding:6px 12px;border-radius:20px;border:1px solid var(--line)}
+  .err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:40px;color:var(--muted);z-index:1}
+  .err.show{display:grid}
+  .err b{display:block;color:var(--text);font-size:18px;margin-bottom:8px}
+
+  /* ---------- painel lateral ---------- */
+  .side{display:flex;flex-direction:column;gap:20px}
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:24px}
+  .panel h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin-bottom:14px}
+  .panel p{color:var(--text-soft,#CFC7B4);font-size:15px}
+  .specs{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+  .specs div{border-left:2px solid var(--yolk);padding-left:12px}
+  .specs b{display:block;font-size:18px;font-weight:800}
+  .specs span{font-size:12px;color:var(--muted)}
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px}
+  .tags span{font-size:11px;padding:4px 10px;border:1px solid var(--line);border-radius:20px;color:var(--muted)}
+
+  .list{display:flex;flex-direction:column;gap:8px}
+  .item{display:flex;align-items:center;gap:14px;padding:10px;border:1px solid transparent;border-radius:var(--radius);cursor:pointer;transition:.2s;background:none;color:inherit;text-align:left;width:100%}
+  .item:hover{background:rgba(var(--a2),.06)}
+  .item.active{border-color:var(--yolk);background:rgba(var(--a2),.08)}
+  .thumb{width:54px;height:54px;flex:none;border-radius:3px;background:radial-gradient(circle at 40% 35%,var(--yolk-bright),var(--yolk-deep) 40%,var(--bg-3) 75%);display:grid;place-items:center;font-weight:900;color:var(--on-acc);font-size:13px}
+  .item b{display:block;font-size:15px}
+  .item span{font-size:12px;color:var(--muted)}
+
+  .upload{display:block;border:1px dashed rgba(var(--a2),.4);border-radius:var(--radius);padding:18px;text-align:center;cursor:pointer;color:var(--muted);font-size:14px;transition:.2s}
+  .upload:hover{border-color:var(--yolk);color:var(--text)}
+  .upload b{color:var(--yolk)}
+  .upload input{display:none}
+
+  /* ---------- render final e passes (aparece quando o modelo tem "renders") ---------- */
+  .renders{padding-bottom:70px}
+  .renders[hidden]{display:none}
+  .r-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;flex-wrap:wrap;margin-bottom:22px}
+  .r-head h2{font-size:clamp(28px,3.4vw,44px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;margin-top:10px}
+  .r-head h2 span{color:var(--yolk)}
+  .r-head p{max-width:560px;color:var(--text-soft,#CFC7B4);font-size:15px}
+  .r-main{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);aspect-ratio:3/2}
+  .r-main img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+  .r-main .r-tag{position:absolute;left:18px;top:16px;font-size:11px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--on-acc);background:var(--yolk);padding:5px 10px;border-radius:3px}
+  .r-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:12px}
+  .r-thumb{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:0;cursor:pointer;overflow:hidden;text-align:left;color:inherit;transition:.2s}
+  .r-thumb:hover{border-color:rgba(var(--a2),.5)}
+  .r-thumb.active{border-color:var(--yolk);box-shadow:0 0 0 1px var(--yolk)}
+  .r-thumb img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block}
+  .r-thumb div{padding:10px 12px 12px}
+  .r-thumb b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+  .r-thumb span{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:3px}
+  .r-specs{display:flex;flex-wrap:wrap;gap:22px;margin-top:20px}
+  .r-specs div{border-left:2px solid var(--yolk);padding-left:12px}
+  .r-specs b{display:block;font-size:16px;font-weight:800}
+  .r-specs span{font-size:12px;color:var(--muted)}
+  @media (max-width:960px){ .r-strip{grid-template-columns:repeat(2,1fr)} }
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:960px){
+    .wrap{padding:0 20px}
+    .stage{grid-template-columns:1fr}
+    .toolbar{flex-wrap:wrap;justify-content:center;border-radius:14px;width:calc(100% - 24px)}
+    .drop-hint{display:none}
+  }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="#personagem" data-tab="personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="#outfit" data-tab="outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="#escultura" data-tab="escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="#3dweb" data-tab="3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="validador.html" data-tab="validador"><span class="n">05</span>Validador FBX</a>
+    <a class="tab" href="qa.html" data-tab="qa"><span class="n">06</span>QA</a>
+    <a class="tab" href="pastas.html" data-tab="pastas"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="conceito.html" data-tab="conceito"><span class="n">08</span>Conceito</a>  </div>
+</nav>
+<script src="menu-abas.js"></script>
+
+<header class="head">
+  <div class="wrap">
+    <span class="eyebrow" id="h-eyebrow"></span>
+    <h1 id="h-title"></h1>
+    <p id="h-text"></p>
+  </div>
+</header>
+
+<main class="wrap stage">
+  <div class="viewer bg-dark" id="viewer">
+    <div class="v-info"><span class="cat" id="v-cat"></span><h2 id="v-name"></h2></div>
+    <span class="drop-hint">Arraste um .glb ou .fbx aqui</span>
+    <div class="err" id="err"><div><b>Não foi possível carregar o modelo</b>Verifique o caminho do arquivo .glb ou abra o site por um servidor (veja as instruções no código).</div></div>
+
+    <model-viewer id="mv"
+      camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="800" rotation-per-second="18deg"
+      shadow-intensity="1" shadow-softness=".8" exposure="1" environment-image="neutral"
+      interaction-prompt="auto" ar ar-modes="webxr scene-viewer quick-look">
+    </model-viewer>
+
+    <div class="toolbar">
+      <button class="tool on" id="t-rotate" title="Girar automaticamente">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Girar</button>
+      <button class="tool" id="t-clay" title="Ver sem texturas, como argila">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18" fill="currentColor"/></svg>Argila</button>
+      <button class="tool" id="t-bg" title="Trocar fundo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg>Fundo</button>
+      <select class="tool" id="t-anim" title="Animação" hidden></select>
+      <button class="tool" id="t-reset" title="Voltar a câmera">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4M17 12h4M12 3v4M12 17v4"/><circle cx="12" cy="12" r="3"/></svg>Centralizar</button>
+      <button class="tool" id="t-full" title="Tela cheia">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="panel">
+      <h3>Sobre o modelo</h3>
+      <p id="p-desc"></p>
+      <div class="specs" id="p-specs"></div>
+      <div class="tags" id="p-tags"></div>
+    </div>
+    <div class="panel">
+      <h3>Modelos desta aba</h3>
+      <div class="list" id="list"></div>
+    </div>
+    <label class="upload">
+      <input type="file" id="file" accept=".glb,.gltf,.fbx,.png,.jpg,.jpeg,.tga,.webp" multiple>
+      <b>Carregar .glb ou .fbx do computador</b><br>com as texturas, para pré-visualizar e ver a ficha técnica
+    </label>
+  </aside>
+</main>
+
+<!-- render final e passes do modelo exibido (lista "renders" na aba) -->
+<section class="wrap renders" id="renders" hidden>
+  <div class="r-head">
+    <div><span class="eyebrow" id="r-eyebrow"></span><h2 id="r-title"></h2></div>
+    <p id="r-text"></p>
+  </div>
+  <div class="r-main"><img id="r-img" alt=""><span class="r-tag" id="r-tag"></span></div>
+  <div class="r-strip" id="r-strip"></div>
+  <div class="r-specs" id="r-specs"></div>
+</section>
+
+<!-- ficha técnica do modelo exibido (mesmos dados do Validador FBX), montada por ficha3d.js -->
+<section class="wrap ficha" id="ficha" hidden></section>
+
+<footer><div class="wrap">© 2026 Doug Phil · Galeria 3D</div></footer>
+<script src="whatsapp.js"></script>
+<script src="ficha3d.js"></script>
+
+<script type="module">
+/* =====================================================================
+   COMO COLOCAR SEUS MODELOS
+   1. Crie a pasta  portfolio/modelos/  e coloque seus arquivos .glb nela.
+   2. Em cada aba abaixo, troque "arquivo" pelo caminho, ex: "modelos/heroina.glb".
+   3. Para os modelos carregarem, abra o site por um servidor ou hospedagem
+      (GitHub Pages, Netlify...). Abrindo o arquivo direto (file://) o
+      navegador bloqueia o carregamento, mas arrastar um .glb funciona.
+   Os modelos atuais são exemplos públicos do model-viewer, só para teste.
+   ===================================================================== */
+const EX = 'https://modelviewer.dev/shared-assets/models/';
+const ABAS = {
+  personagem: {
+    eyebrow: 'Aba 01 · Visualizador interativo',
+    titulo: 'Personagem <span>3D</span>',
+    texto: 'Gire, aproxime e explore os personagens em tempo real, direto no navegador. Arraste para girar, use a roda do mouse para aproximar.',
+    modelos: [
+      { nome:'Robô Expressivo', cat:'Personagem animado', arquivo: EX+'RobotExpressive.glb',
+        desc:'Personagem estilizado com várias animações. Use o seletor na barra para trocar a animação.',
+        specs:[['Rig','Completo'],['Animações','14']], tags:['Blender','Rig','Animação'] },
+      { nome:'Astronauta', cat:'Personagem realista', arquivo: EX+'Astronaut.glb',
+        desc:'Personagem com materiais PBR, pronto para tempo real.',
+        specs:[['Formato','.glb'],['Texturas','PBR']], tags:['Modelagem','Texturização'] },
+    ]
+  },
+  outfit: {
+    eyebrow: 'Aba 02 · Roupas e acessórios',
+    titulo: '<span>Outfit</span>',
+    texto: 'Roupas, armaduras e acessórios criados para os personagens, tecidos, costuras e materiais vistos de perto.',
+    modelos: [
+      { nome:'Traje Espacial', cat:'Outfit completo', arquivo: EX+'Astronaut.glb',
+        desc:'Troque pelo seu outfit. Use o modo Argila para mostrar o volume das dobras sem textura.',
+        specs:[['Peças','5'],['Tecido','Simulado']], tags:['Marvelous Designer','Substance'] },
+      { nome:'Uniforme de Época', cat:'Outfit', arquivo: EX+'NeilArmstrong.glb',
+        desc:'Exemplo de roupa com textura detalhada. Substitua pelo seu arquivo.',
+        specs:[['Formato','.glb'],['Texturas','4K']], tags:['Roupas','Texturização'] },
+    ]
+  },
+  escultura: {
+    eyebrow: 'Aba 03 · Escultura digital',
+    titulo: 'Escultura <span>Digital</span>',
+    texto: 'Formas, anatomia e detalhes esculpidos digitalmente. O modo Argila já vem ligado para valorizar o volume da escultura.',
+    clay: true,
+    modelos: [
+      { nome:'Cavalo', cat:'Escultura', arquivo: EX+'Horse.glb',
+        desc:'Exemplo de escultura. Troque pelo seu sculpt exportado em .glb (de preferência com a malha decimada).',
+        specs:[['Software','ZBrush'],['Malha','Decimada']], tags:['ZBrush','Anatomia','Sculpt'] },
+      { nome:'Busto', cat:'Escultura', arquivo: EX+'NeilArmstrong.glb',
+        desc:'Use o botão Argila para alternar entre a versão texturizada e a escultura pura.',
+        specs:[['Software','Blender'],['Detalhe','Alto']], tags:['Blender','Retrato'] },
+    ]
+  },
+  '3dweb': {
+    eyebrow: 'Aba 04 · Cenas 3D na web',
+    titulo: '3D<span>WEB</span>',
+    texto: 'Cenas exportadas do Blender em .glb (texturas embutidas) e exibidas em tempo real no navegador. Arraste para girar, use a roda do mouse para aproximar.',
+    modelos: [
+      // camera: "Cam_02_Plano_Inteiro_Long_Shot" do Blender no frame 49 (lente 70mm, mira no Herói)
+      { nome:'Mercado do Deserto', cat:'Cena · Plano inteiro', arquivo:'3DWEB_glb/mercado_deserto.glb',
+        camera:{ orbit:'6.48deg 89.68deg 8.637m', target:'0.275m 1.151m 1.018m', fov:'19.46deg' },
+        desc:'Cena completa do mercado: chão, barracas, tendas, prédios, personagens e props, exportada do Blender como um único arquivo .glb.',
+        specs:[['Triângulos','≈39 mil'],['Arquivo','6,8 MB'],['Texturas','11 · embutidas'],['Formato','.glb']], tags:['Blender','Cenário','glTF / GLB'],
+        // render final (Cycles) da mesma câmera + passes, em imagens/renders/mercado/
+        renders:{
+          eyebrow:'Render final · Cycles',
+          titulo:'Render final <span>e passes</span>',
+          texto:'A mesma câmera renderizada em Cycles, com balanço de branco medido num cartão cinza 18% posicionado no personagem. Clique nos passes para comparar.',
+          imagens:[
+            { src:'imagem_meta_v2/renders/mercado-do-deserto-render-final-cycles_dougphil.jpg', rotulo:'Final', desc:'Beauty com AgX e balanço de branco corrigido' },
+            { src:'imagem_meta_v2/renders/mercado-do-deserto-passe-oclusao-de-ambiente_dougphil.jpg', rotulo:'AO', desc:'Oclusão de ambiente' },
+            { src:'imagem_meta_v2/renders/mercado-do-deserto-passe-normal_dougphil.jpg', rotulo:'Normal', desc:'Normais no espaço da câmera' },
+            { src:'imagem_meta_v2/renders/mercado-do-deserto-passe-id-de-material_dougphil.jpg', rotulo:'ID', desc:'ID de material (Cryptomatte)' },
+          ],
+          specs:[['Motor','Cycles'],['Amostras','512 · denoise'],['Resolução','1920 × 1280'],['Balanço de branco','Cartão cinza 18%']]
+        } },
+    ]
+  }
+};
+
+const $ = id => document.getElementById(id);
+const mv = $('mv'), viewer = $('viewer');
+let aba = 'personagem', atual = null, clay = false, rotate = true;
+const fundos = ['bg-dark','bg-yolk','bg-light']; let fundo = 0;
+
+function abrirAba(nome){
+  if (!ABAS[nome]) nome = 'personagem';
+  aba = nome; const a = ABAS[nome];
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===nome));
+  $('h-eyebrow').textContent = a.eyebrow; $('h-title').innerHTML = a.titulo; $('h-text').textContent = a.texto;
+  clay = !!a.clay; $('t-clay').classList.toggle('on', clay);
+  $('list').innerHTML = '';
+  a.modelos.forEach((m,i) => {
+    const b = document.createElement('button'); b.className = 'item';
+    b.innerHTML = `<span class="thumb">${String(i+1).padStart(2,'0')}</span><span><b></b><span></span></span>`;
+    b.querySelector('b').textContent = m.nome; b.querySelector('span span').textContent = m.cat;
+    b.onclick = () => mostrar(m, b); $('list').appendChild(b);
+  });
+  mostrar(a.modelos[0], $('list').firstChild);
+}
+
+function mostrar(m, btn){
+  atual = m;
+  document.querySelectorAll('.item').forEach(x => x.classList.toggle('active', x===btn));
+  $('v-cat').textContent = m.cat; $('v-name').textContent = m.nome; $('p-desc').textContent = m.desc;
+  $('p-specs').innerHTML = (m.specs||[]).map(([k,v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+  $('p-tags').innerHTML = (m.tags||[]).map(t => `<span>${t}</span>`).join('');
+  $('err').classList.remove('show');
+  aplicarCamera(m);
+  mv.src = m.arquivo;
+  montarFicha(m);
+  montarRenders(m);
+}
+
+// ---------- render final + passes (AO, Normal, ID) ----------
+function montarRenders(m){
+  const sec = $('renders'), r = m.renders;
+  sec.hidden = !r; if (!r) return;
+  $('r-eyebrow').textContent = r.eyebrow; $('r-title').innerHTML = r.titulo; $('r-text').textContent = r.texto;
+  $('r-specs').innerHTML = (r.specs||[]).map(([k,v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+  const strip = $('r-strip'); strip.innerHTML = '';
+  const ver = (im, btn) => {
+    $('r-img').src = im.src; $('r-img').alt = im.rotulo + ', ' + im.desc; $('r-tag').textContent = im.rotulo;
+    strip.querySelectorAll('.r-thumb').forEach(x => x.classList.toggle('active', x === btn));
+  };
+  r.imagens.forEach(im => {
+    const b = document.createElement('button'); b.className = 'r-thumb'; b.type = 'button';
+    b.innerHTML = `<img loading="lazy" alt=""><div><b></b><span></span></div>`;
+    b.querySelector('img').src = im.src; b.querySelector('b').textContent = im.rotulo; b.querySelector('span').textContent = im.desc;
+    b.onclick = () => ver(im, b); strip.appendChild(b);
+  });
+  ver(r.imagens[0], strip.firstChild);
+}
+
+// ---------- ficha técnica (triângulos, malhas, materiais, texturas, rig, blend shapes) ----------
+const ficha = $('ficha'); let fichaToken = 0, fichaAtual = null;
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+async function montarFicha(m){
+  const t = ++fichaToken; fichaAtual = null;
+  if (!window.Ficha3D){ ficha.hidden = true; return; }
+  ficha.hidden = false;
+  ficha.innerHTML = `<div class="f-load">${EN() ? 'Reading the model to build the tech sheet…' : 'Lendo o modelo para montar a ficha técnica…'}</div>`;
+  try{
+    const buf = m.blob ? await m.blob.arrayBuffer() : await (await fetch(m.arquivo)).arrayBuffer();
+    if (t !== fichaToken) return;
+    const r = Ficha3D.analisar(buf, m.arquivoNome || decodeURIComponent(String(m.arquivo).split('/').pop()));
+    fichaAtual = r; Ficha3D.render(ficha, r);
+    especsLocais();
+  }catch(e){ console.warn('ficha técnica:', e); if (t === fichaToken) ficha.hidden = true; }
+}
+// modelo do computador: resumo da ficha também no painel "Sobre o modelo"
+function especsLocais(){
+  const m = atual, r = fichaAtual; if (!m || !m.local || !r) return;
+  const en = EN(), nf = n => n.toLocaleString(en ? 'en-US' : 'pt-BR');
+  const maxRes = r.textures.reduce((a,x) => Math.max(a, x.w, x.h), 0);
+  $('p-specs').innerHTML = [[en?'Size':'Tamanho', m.tamanho], [en?'Format':'Formato', m.formato], [en?'Triangles':'Triângulos', nf(r.totals.tris)],
+    [en?'Materials':'Materiais', r.materials.length], [en?'Textures':'Texturas', r.textures.length + (maxRes ? ' · ' + maxRes + 'px' : '')], [en?'Bones':'Ossos', r.rig.bones]]
+    .map(([k,v]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+}
+// troca de idioma: redesenha a ficha e o resumo
+document.addEventListener('click', e => { if (e.target.closest('.idioma button') && fichaAtual) setTimeout(() => { Ficha3D.render(ficha, fichaAtual); especsLocais(); }, 0); });
+
+// enquadramento: câmera definida no modelo (ex.: câmera do Blender) ou automática
+function aplicarCamera(m){
+  const c = m.camera;
+  viewer.classList.toggle('cam-ratio', !!c);
+  mv.minFieldOfView = c ? '5deg' : '25deg';
+  mv.minCameraOrbit = c ? 'auto auto 0.3m' : 'auto auto auto';
+  mv.maxCameraOrbit = c ? 'auto auto 200m' : 'auto auto auto';
+  mv.cameraOrbit  = c ? c.orbit  : 'auto auto auto';
+  mv.cameraTarget = c ? c.target : 'auto auto auto';
+  mv.fieldOfView  = c ? c.fov    : 'auto';
+  rotate = !c; mv.autoRotate = rotate; $('t-rotate').classList.toggle('on', rotate);
+  mv.jumpCameraToGoal();
+}
+
+// aplica o modo argila depois que o modelo carrega
+mv.addEventListener('load', () => {
+  if (clay) aplicarArgila();
+  const anims = mv.availableAnimations || [], sel = $('t-anim');
+  sel.hidden = anims.length === 0;
+  sel.innerHTML = anims.map(n => `<option>${n}</option>`).join('');
+  if (anims.length){ const pref = anims.find(n => /idle|dance|walk/i.test(n)) || anims[0]; sel.value = pref; mv.animationName = pref; mv.play(); }
+});
+mv.addEventListener('error', () => $('err').classList.add('show'));
+
+function aplicarArgila(){
+  for (const mat of mv.model?.materials || []){
+    const pbr = mat.pbrMetallicRoughness;
+    pbr.setBaseColorFactor([0.78,0.72,0.64,1]);
+    pbr.baseColorTexture?.setTexture(null);
+    pbr.metallicRoughnessTexture?.setTexture(null);
+    pbr.setMetallicFactor(0); pbr.setRoughnessFactor(0.55);
+    mat.emissiveTexture?.setTexture(null); mat.setEmissiveFactor?.([0,0,0]);
+  }
+}
+
+$('t-clay').onclick = () => {
+  clay = !clay; $('t-clay').classList.toggle('on', clay);
+  if (clay) aplicarArgila(); else { const s = mv.src; mv.src = ''; mv.src = s; } // recarrega com texturas originais
+};
+$('t-rotate').onclick = () => { rotate = !rotate; mv.autoRotate = rotate; $('t-rotate').classList.toggle('on', rotate); };
+$('t-bg').onclick = () => { viewer.classList.remove(fundos[fundo]); fundo = (fundo+1)%fundos.length; viewer.classList.add(fundos[fundo]); };
+$('t-anim').onchange = e => { mv.animationName = e.target.value; mv.play(); };
+$('t-reset').onclick = () => aplicarCamera(atual || {});
+$('t-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen();
+
+// carregar .glb do computador (botão ou arrastar e soltar)
+// .fbx é convertido em .glb no navegador (three.js), as texturas escolhidas junto são usadas na conversão
+let urlLocal = null;
+async function carregarArquivo(lista){
+  const files = [...(lista || [])];
+  const f = files.find(x => /\.(glb|gltf)$/i.test(x.name)) || files.find(x => /\.fbx$/i.test(x.name));
+  if (!f) return alert(EN() ? 'Choose a .glb, .gltf or .fbx file' : 'Escolha um arquivo .glb, .gltf ou .fbx');
+  document.querySelectorAll('.item').forEach(x => x.classList.remove('active'));
+  const ext = f.name.split('.').pop().toLowerCase();
+  let blob = f;
+  if (ext === 'fbx'){
+    $('v-cat').textContent = EN() ? 'Converting FBX → GLB…' : 'Convertendo FBX → GLB…'; $('v-name').textContent = f.name;
+    try{
+      const tex = new Map(files.filter(x => x !== f).map(x => [x.name.toLowerCase(), x]));
+      blob = await Ficha3D.fbxParaGlb(f, tex);
+    }catch(e){
+      console.error(e); $('v-cat').textContent = '';
+      $('err').innerHTML = `<div><b>${EN() ? 'Could not convert the FBX' : 'Não foi possível converter o FBX'}</b>${EN() ? 'Check your internet connection (the converter comes from a CDN) or export the model as .glb.' : 'Confira a internet (o conversor vem de um CDN) ou exporte o modelo em .glb.'}</div>`;
+      $('err').classList.add('show'); return;
+    }
+  }
+  if (urlLocal) URL.revokeObjectURL(urlLocal);
+  urlLocal = URL.createObjectURL(blob);
+  mostrar({ nome:f.name.replace(/\.\w+$/,''), cat:'Pré-visualização local', arquivo:urlLocal, blob, local:true,
+    arquivoNome: ext === 'fbx' ? f.name.replace(/\.fbx$/i, '.glb') : f.name,
+    desc:'Arquivo carregado do seu computador. Ele só aparece para você, para publicar, coloque-o na pasta modelos e adicione à lista no código.',
+    tamanho:(f.size/1048576).toFixed(f.size < 1048576 ? 2 : 1)+' MB', formato:'.'+ext,
+    specs:[['Tamanho',(f.size/1048576).toFixed(f.size < 1048576 ? 2 : 1)+' MB'],['Formato','.'+ext]], tags: ext === 'fbx' ? ['Local','FBX → GLB'] : ['Local'] });
+}
+$('file').onchange = e => carregarArquivo(e.target.files);
+['dragenter','dragover'].forEach(ev => viewer.addEventListener(ev, e => { e.preventDefault(); viewer.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => viewer.addEventListener(ev, e => { e.preventDefault(); viewer.classList.remove('drag'); }));
+viewer.addEventListener('drop', e => carregarArquivo(e.dataTransfer.files));
+
+// abas pelo endereço (#personagem, #outfit, #escultura)
+addEventListener('hashchange', () => abrirAba(location.hash.slice(1)));
+abrirAba(location.hash.slice(1));
+
+// se o visualizador 3D não carregar (sem internet), avisa
+setTimeout(() => { if (!customElements.get('model-viewer')) {
+  $('err').innerHTML = '<div><b>Visualizador 3D não carregou</b>É preciso estar conectado à internet para carregar o visualizador.</div>';
+  $('err').classList.add('show'); } }, 6000);
+</script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

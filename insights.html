@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insights | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.16); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif; --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,input{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:15px 26px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+  .btn-ghost{border-color:rgba(245,239,226,.35);color:var(--text);background:none}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:72px;gap:20px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900}
+  .back{font-size:14px;color:var(--muted)} .back:hover{color:var(--yolk)}
+
+  /* ---------- cabeçalho de revista ---------- */
+  .masthead{padding:56px 0 0;text-align:center}
+  .mast-meta{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-bottom:14px}
+  .mast-title{font-family:var(--serif);font-weight:900;font-size:clamp(80px,15vw,230px);line-height:.9;letter-spacing:-.03em;margin:26px 0 10px}
+  .mast-title span{color:var(--yolk);font-style:italic;font-weight:600}
+  .mast-sub{font-family:var(--serif);font-style:italic;font-size:22px;color:var(--text-soft,#CFC7B4)}
+  .mast-rule{height:6px;border-top:3px solid var(--yolk);border-bottom:1px solid var(--yolk);margin:30px 0 0}
+
+  /* ---------- busca ---------- */
+  .tools{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:26px 0;border-bottom:1px solid var(--line)}
+  .search{position:relative;flex:1;max-width:520px}
+  .search input{width:100%;background:var(--bg-2);border:1px solid var(--line);color:var(--text);border-radius:40px;padding:14px 20px 14px 48px;font-size:15px;outline:none;transition:.2s}
+  .search input:focus{border-color:var(--yolk);box-shadow:0 0 0 3px rgba(var(--a1),.15)}
+  .search svg{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chips button{background:none;border:1px solid var(--line);color:var(--muted);padding:9px 18px;border-radius:40px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+  .chips button:hover{color:var(--text)}
+  .chips button.active{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc)}
+  .count{font-size:13px;color:var(--muted)}
+
+  /* ---------- matéria de capa ---------- */
+  .lead{display:grid;grid-template-columns:7fr 5fr;gap:56px;padding:60px 0;border-bottom:1px solid var(--line);cursor:pointer}
+  .lead .art{aspect-ratio:4/3;border-radius:var(--radius);position:relative;overflow:hidden}
+  .lead h2{font-family:var(--serif);font-weight:900;font-size:clamp(40px,4.6vw,68px);line-height:1.02;letter-spacing:-.015em;margin:16px 0 20px;transition:color .2s}
+  .lead:hover h2{color:var(--yolk)}
+  .dek{font-family:var(--serif);font-style:italic;font-size:21px;color:var(--text-soft,#D8D0BE);line-height:1.45}
+  .byline{display:flex;gap:16px;align-items:center;margin-top:22px;font-size:13px;color:var(--muted)}
+  .byline b{color:var(--text)}
+  .tldr{margin-top:28px;border-left:3px solid var(--yolk);background:rgba(var(--a1),.06);padding:16px 20px}
+  .tldr strong{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin-bottom:6px}
+  .tldr p{font-size:15px;color:var(--text-soft,#E4DCCA)}
+
+  .label{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;padding:5px 11px;border-radius:2px}
+  .label.sucesso{background:var(--yolk);color:var(--on-acc)}
+  .label.fracasso{border:1px solid var(--yolk);color:var(--yolk)}
+  .label.insight{background:var(--cream);color:var(--on-acc)}
+
+  /* ---------- grade de matérias ---------- */
+  .section-title{display:flex;align-items:center;gap:18px;margin:60px 0 30px}
+  .section-title h3{font-family:var(--serif);font-size:34px;font-weight:800;white-space:nowrap}
+  .section-title i{flex:1;height:1px;background:var(--line)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--line)}
+  .story{padding:30px 28px 34px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);cursor:pointer;transition:background .25s}
+  .story:nth-child(3n){border-right:0}
+  .story:hover{background:rgba(var(--a1),.04)}
+  .story .art{aspect-ratio:16/10;border-radius:2px;margin-bottom:22px;position:relative;overflow:hidden}
+  .story .art div{position:absolute;inset:0;transition:transform 1s}
+  .story:hover .art div{transform:scale(1.06)}
+  .story h4{font-family:var(--serif);font-size:28px;font-weight:800;line-height:1.12;margin:14px 0 12px}
+  .story:hover h4{color:var(--yolk)}
+  .story p{font-size:15px;color:var(--muted)}
+  .story p::first-letter{font-family:var(--serif);float:left;font-size:54px;line-height:.85;padding:4px 8px 0 0;color:var(--yolk);font-weight:900}
+  .story .meta{margin-top:16px;font-size:12px;color:var(--muted);letter-spacing:.06em}
+  .story.quote{display:flex;flex-direction:column;justify-content:center;background:var(--yolk);color:var(--on-acc);cursor:default}
+  .story.quote:hover{background:var(--yolk)}
+  .story.quote blockquote{font-family:var(--serif);font-style:italic;font-size:30px;line-height:1.2;font-weight:600}
+  .story.quote cite{margin-top:18px;font-style:normal;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:700}
+  .empty{display:none;padding:60px;text-align:center;color:var(--muted);border-bottom:1px solid var(--line)}
+  .empty.show{display:block}
+
+  /* artes CSS, troque por imagens */
+  .a1{background:radial-gradient(circle at 60% 40%,var(--cream) 0,var(--yolk-bright) 8%,var(--yolk-deep) 25%,var(--bg-3) 55%,var(--bg) 80%)}
+  .a2{background:linear-gradient(135deg,var(--bg) 30%,var(--bg-3) 60%,var(--yolk))}
+  .a3{background:repeating-linear-gradient(90deg,#12100C 0 30px,var(--bg-3) 30px 32px),radial-gradient(circle at 30% 60%,var(--yolk),transparent 50%);background-blend-mode:screen}
+  .a4{background:conic-gradient(from 90deg at 40% 60%,var(--bg),var(--yolk-dark),var(--yolk-bright),var(--yolk-dark),var(--bg))}
+  .a5{background:radial-gradient(ellipse 80% 40% at 50% 100%,var(--yolk-deep),transparent 70%),linear-gradient(var(--bg),var(--bg-3))}
+  .a6{background:linear-gradient(160deg,var(--bg-3),var(--bg) 50%),radial-gradient(circle at 80% 20%,var(--yolk-bright),transparent 35%);background-blend-mode:screen}
+
+  /* imagens de exemplo (Unsplash, licença livre), troque pelas suas */
+  .a1,.a2,.a3,.a4,.a5,.a6{background-size:cover;background-position:center;background-blend-mode:normal}
+  .a1{background-image:url(imagem_meta_v2/insights/fantasma-3d-fundo-laranja_dougphil.jpg)}
+  .a2{background-image:linear-gradient(rgba(var(--a1),.12),rgba(var(--a1),.12)),url(imagem_meta_v2/insights/robo-branco-pensativo_dougphil.jpg)}
+  .a3{background-image:linear-gradient(rgba(var(--a1),.1),rgba(var(--a1),.1)),url(imagem_meta_v2/insights/retrato-luz-de-estudio-jaqueta-preta_dougphil.jpg)}
+  .a4{background-image:url(imagem_meta_v2/insights/escultura-de-argila-cabeca_dougphil.jpg)}
+  .a5{background-image:linear-gradient(rgba(var(--a1),.1),rgba(var(--a1),.1)),url(imagem_meta_v2/insights/artista-digital-dois-monitores_dougphil.jpg)}
+  .a6{background-image:url(imagem_meta_v2/insights/escultura-de-rosto-em-relevo_dougphil.jpg)}
+
+  /* ---------- leitor (abre a matéria) ---------- */
+  .reader{position:fixed;inset:0;z-index:100;background:rgba(5,4,3,.82);backdrop-filter:blur(8px);display:none;overflow-y:auto;padding:40px 20px}
+  .reader.open{display:block}
+  .paper{max-width:900px;margin:0 auto;background:var(--bg-2);border:1px solid var(--line);border-radius:var(--radius);padding:60px 64px;position:relative}
+  .close{position:absolute;right:20px;top:20px;width:42px;height:42px;border-radius:50%;background:none;border:1px solid var(--line);color:var(--text);font-size:22px;cursor:pointer}
+  .close:hover{background:var(--yolk);color:var(--on-acc);border-color:var(--yolk)}
+  .paper h2{font-family:var(--serif);font-weight:900;font-size:clamp(36px,5vw,58px);line-height:1.04;margin:18px 0 16px}
+  .paper .body{columns:2;column-gap:44px;column-rule:1px solid var(--line);margin-top:34px;font-size:17px;color:var(--text-soft,#E4DCCA)}
+  .paper .body p{margin-bottom:16px;break-inside:avoid-column}
+  .paper .body p:first-child::first-letter{font-family:var(--serif);float:left;font-size:76px;line-height:.82;padding:6px 10px 0 0;color:var(--yolk);font-weight:900}
+  .paper .body h5{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin:22px 0 8px;break-after:avoid}
+  .paper .lesson{margin-top:30px;padding:22px 26px;background:var(--yolk);color:var(--on-acc);border-radius:2px}
+  .paper .lesson strong{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px}
+  .paper .lesson p{font-family:var(--serif);font-size:22px;font-style:italic;line-height:1.3}
+
+  /* ---------- newsletter ---------- */
+  .news{margin:90px 0 0;border:1px solid var(--line);border-radius:var(--radius);display:grid;grid-template-columns:5fr 6fr;overflow:hidden}
+  .news-cover{position:relative;background:radial-gradient(circle at 70% 30%,rgba(var(--a2),.55),transparent 55%),linear-gradient(160deg,var(--bg-3),var(--bg));padding:48px;display:flex;flex-direction:column;justify-content:space-between;min-height:420px}
+  .mini-mag{width:200px;aspect-ratio:210/297;background:var(--cream);color:var(--on-acc);border-radius:2px;padding:16px;box-shadow:20px 30px 60px -10px rgba(0,0,0,.7);transform:rotate(-6deg);align-self:flex-end}
+  .mini-mag b{display:block;font-family:var(--serif);font-size:38px;line-height:.9;font-weight:900}
+  .mini-mag span{font-size:9px;letter-spacing:.16em;text-transform:uppercase}
+  .mini-mag i{display:block;height:80px;margin-top:14px;background:radial-gradient(circle at 60% 40%,var(--yolk-bright),var(--yolk-deep) 40%,var(--bg-3) 80%)}
+  .news-cover h3{font-family:var(--serif);font-size:40px;font-weight:900;line-height:1.05}
+  .news-form{padding:48px;background:var(--bg-2)}
+  .news-form h3{font-family:var(--serif);font-size:34px;font-weight:800;line-height:1.1;margin:12px 0 10px}
+  .news-form > p{color:var(--muted);margin-bottom:24px}
+  .field{display:grid;gap:6px;margin-bottom:14px}
+  .field label{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .field input{background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:14px 16px;font-size:15px;outline:none}
+  .field input:focus{border-color:var(--yolk)}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:13px;color:var(--muted);margin:6px 0 20px}
+  .check input{margin-top:3px;accent-color:var(--yolk)}
+  .news-form .btn{width:100%}
+  .ok{display:none;text-align:center;padding:40px 0}
+  .ok.show{display:block}
+  .ok b{font-family:var(--serif);font-size:30px;display:block;color:var(--yolk);margin-bottom:8px}
+  .perks{display:flex;gap:20px;margin-top:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .perks span::before{content:"✓ ";color:var(--yolk)}
+
+  /* ---------- edições em PDF ---------- */
+  .editions{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+  .edition{display:block}
+  .edition .cov{aspect-ratio:210/297;background:var(--cream);color:var(--on-acc);border-radius:2px;padding:18px;display:flex;flex-direction:column;transition:.3s}
+  .edition:hover .cov{transform:translateY(-6px);box-shadow:0 20px 40px -12px rgba(var(--a1),.4)}
+  .edition .cov b{font-family:var(--serif);font-size:44px;font-weight:900;line-height:.9}
+  .edition .cov span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;margin-top:6px}
+  .edition .cov i{flex:1;margin-top:14px;background:radial-gradient(circle at 60% 40%,var(--yolk-bright),var(--yolk-deep) 40%,var(--bg-3) 80%)}
+  .edition.soon .cov{background:var(--bg-3);color:var(--muted);border:1px dashed var(--line)}
+  .edition.soon .cov i{background:none}
+  .edition p{margin-top:12px;font-size:14px;color:var(--muted)}
+  .edition p b{color:var(--text)}
+
+  footer{border-top:1px solid var(--line);margin-top:100px;padding:40px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:960px){
+    .wrap{padding:0 20px}
+    .lead,.news{grid-template-columns:1fr;gap:30px}
+    .grid{grid-template-columns:1fr}
+    .story{border-right:0}
+    .editions{grid-template-columns:repeat(2,1fr)}
+    .paper{padding:50px 24px}
+    .paper .body{columns:1}
+    .mast-meta span:nth-child(2){display:none}
+  }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<main class="wrap">
+  <!-- CABEÇALHO DA REVISTA -->
+  <header class="masthead">
+    <div class="mast-meta"><span>Edição Nº 01</span><span>Casos reais do 3D em tempo real</span><span>Dezembro 2026</span></div>
+    <h1 class="mast-title">Insights <span>&amp;</span> Matérias</h1>
+    <p class="mast-sub">O que deu certo, o que deu errado, e o que aprendi com cada projeto.</p>
+    <div class="mast-rule"></div>
+  </header>
+
+  <!-- BUSCA E FILTROS -->
+  <div class="tools">
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="q" type="search" placeholder="Buscar matérias, ferramentas, temas..." autocomplete="off">
+    </label>
+    <div class="chips" id="chips">
+      <button class="active" data-f="todos">Todos</button>
+      <button data-f="sucesso">Sucesso</button>
+      <button data-f="fracasso">Fracasso</button>
+      <button data-f="insight">Insight</button>
+    </div>
+    <span class="count" id="count"></span>
+  </div>
+
+  <!-- MATÉRIA DE CAPA -->
+  <article class="lead" id="lead"></article>
+
+  <!-- MATÉRIAS -->
+  <div class="section-title"><h3>Nesta edição</h3><i></i></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">Nenhuma matéria encontrada para essa busca.</div>
+
+  <!-- NEWSLETTER -->
+  <section class="news" id="assinar">
+    <div class="news-cover">
+      <div>
+        <span class="eyebrow">Revista mensal · grátis</span>
+        <h3 style="margin-top:14px">Receba a próxima edição em PDF.</h3>
+      </div>
+      <div class="mini-mag"><span>Edição Nº 02</span><b>Insights</b><i></i></div>
+    </div>
+    <div class="news-form">
+      <!-- Formulário de cadastro. Hospedado na Netlify, cada cadastro fica salvo
+           em: painel do site > Forms > "newsletter" (dá para exportar em CSV). -->
+      <form name="newsletter" method="POST" data-netlify="true" netlify-honeypot="bot-field" id="news-form">
+        <input type="hidden" name="form-name" value="newsletter">
+        <p hidden><label>Não preencha: <input name="bot-field"></label></p>
+        <span class="eyebrow">Cadastro rápido</span>
+        <h3>Assine em 10 segundos</h3>
+        <p>Só e-mail e WhatsApp. Você recebe um aviso curto quando sair uma edição nova ou uma atualização no site.</p>
+        <div class="field"><label for="email">E-mail</label><input id="email" name="email" type="email" placeholder="voce@email.com" required></div>
+        <div class="field"><label for="whats">WhatsApp</label><input id="whats" name="whatsapp" type="tel" placeholder="(11) 98765-4321" required pattern="[\d\s()+\-]{10,}"></div>
+        <label class="check"><input type="checkbox" name="consentimento" value="sim" required> Aceito receber a revista e avisos por e-mail e WhatsApp. Posso cancelar quando quiser.</label>
+        <button class="btn btn-primary" type="submit">Quero receber</button>
+        <div class="perks"><span>1 edição por mês</span><span>Leitura de ~2 min</span><span>Sem spam</span></div>
+      </form>
+      <div class="ok" id="news-ok"><b>Cadastro feito!</b>Você vai receber a próxima edição no seu e-mail e WhatsApp.</div>
+    </div>
+  </section>
+
+  <!-- EDIÇÕES EM PDF -->
+  <div class="section-title"><h3>Edições em PDF</h3><i></i></div>
+  <div class="editions">
+    <a class="edition" href="edicao-01.html" target="_blank"><div class="cov"><span>Edição Nº 01 · Dez 2026</span><b>Insights</b><i></i></div><p><b>Nº 01</b> · Leitura de ~2 min</p></a>
+    <div class="edition soon"><div class="cov"><span>Edição Nº 02 · Jan 2027</span><b>Em breve</b><i></i></div><p><b>Nº 02</b> · Em produção</p></div>
+  </div>
+</main>
+
+<!-- LEITOR -->
+<div class="reader" id="reader">
+  <div class="paper">
+    <button class="close" id="close" aria-label="Fechar">×</button>
+    <div id="r-content"></div>
+  </div>
+</div>
+
+<footer><div class="wrap">© 2026 Doug Phil · Insights &amp; Matérias</div></footer>
+
+<script>
+/* =====================================================================
+   SUAS MATÉRIAS
+   Para escrever uma matéria nova, copie um bloco { ... } e mude os textos.
+   tipo: 'sucesso', 'fracasso' ou 'insight'
+   resumo10s: o resumo de 10 segundos (aparece no topo e vai no aviso por e-mail)
+   texto: parágrafos separados por linha em branco. Linhas que começam com
+          "## " viram subtítulos.
+   licao: a lição principal (fecha a matéria)
+   O tempo de leitura é calculado sozinho (238 palavras por minuto).
+   OS TEXTOS ABAIXO SÃO EXEMPLOS, substitua pelos seus casos reais.
+   ===================================================================== */
+const MATERIAS = [
+  { id:'avatar-web', tipo:'sucesso', capa:true, arte:'a1', data:'Dez 2026',
+    titulo:'Como um avatar de 55 MB virou uma experiência leve na web',
+    linha:'Otimização, texturas e um formato .glb bem pensado mudaram o resultado do projeto.',
+    resumo10s:'O avatar era pesado demais para celular. Reduzindo texturas e malha, ele passou a abrir rápido sem perder qualidade visível.',
+    texto:`[Exemplo] O cliente queria um avatar interativo direto no navegador, mas o arquivo original tinha mais de 50 MB e travava em celulares mais simples.
+
+## O desafio
+Texturas em 4K para cada parte do corpo, malha muito densa e animações que não seriam usadas no site.
+
+## O que foi feito
+As texturas foram reduzidas e combinadas, a malha foi simplificada nas áreas que a câmera quase não mostra e só as animações essenciais ficaram no arquivo.
+
+## O resultado
+O avatar passou a carregar em poucos segundos e a girar de forma suave, inclusive no celular.`,
+    licao:'Para a web, o melhor modelo é o que abre rápido, não o que tem mais polígonos.' },
+
+  { id:'testar-cedo', tipo:'insight', arte:'a2', data:'Nov 2026',
+    titulo:'Como ganhar duas semanas no cronograma.',
+    linha:'Um pequeno ajuste no planejamento que transforma imprevisto em prazo folgado.',
+    resumo10s:'Colocar o personagem em movimento logo no início do projeto, e não só no fim, revela ajustes cedo e pode poupar até duas semanas.',
+    texto:`[Exemplo] Num projeto recente, os ajustes de movimento do personagem apareceram só na reta final. Corrigir tudo ali consumiu duas semanas que não estavam no cronograma.
+
+## A oportunidade
+O aprendizado foi sobre planejamento: quanto mais tarde um teste acontece, mais caro fica qualquer ajuste. Ninguém errou sozinho, o processo é que deixava o teste para o fim.
+
+## O que fazemos diferente agora
+Logo nos primeiros dias, o personagem já é testado com as poses e movimentos mais exigentes do projeto. Os ajustes viram pequenas tarefas do dia a dia, e não uma corrida no fim.
+
+## O resultado
+Entregas mais tranquilas, menos retrabalho e prazo com folga para o que realmente importa: o acabamento.`,
+    licao:'Teste cedo e em movimento: o ajuste que custa uma hora no início custa uma semana no fim.' },
+
+  { id:'outfit-tecido', tipo:'sucesso', arte:'a3', data:'Nov 2026',
+    titulo:'Outfit com tecido simulado em metade do tempo',
+    linha:'Uma biblioteca de moldes reaproveitáveis acelerou a produção.',
+    resumo10s:'Criar moldes base reutilizáveis cortou pela metade o tempo de produção de cada roupa nova.',
+    texto:`[Exemplo] Cada roupa nova começava do zero. Montei uma biblioteca de moldes base que se adaptam a diferentes corpos.
+
+## Resultado
+Novas peças passaram a ser produzidas na metade do tempo, com mais consistência entre os personagens.`,
+    licao:'O que você repete toda semana merece virar um molde.' },
+
+  { id:'sculpt-cliente', tipo:'fracasso', arte:'a4', data:'Out 2026',
+    titulo:'A escultura perfeita que o cliente não aprovou',
+    linha:'Detalhe demais, alinhamento de menos.',
+    resumo10s:'Muitas horas foram gastas em detalhes antes de validar a forma geral com o cliente, que pediu outra direção.',
+    texto:`[Exemplo] Passei dias refinando poros e rugas antes de mostrar a silhueta para o cliente.
+
+## O problema
+O cliente queria um estilo mais estilizado. Todo o detalhamento foi descartado.`,
+    licao:'Aprove a forma geral primeiro. Detalhe vem depois.' },
+
+  { id:'pipeline', tipo:'insight', arte:'a5', data:'Out 2026',
+    titulo:'3 perguntas para fazer antes de começar qualquer personagem',
+    linha:'Uma checklist simples que evita a maioria dos retrabalhos.',
+    resumo10s:'Onde ele vai rodar? Que animações precisa? Quem aprova cada etapa? Responder isso antes evita retrabalho.',
+    texto:`[Exemplo] Depois de vários projetos, percebi que os problemas quase sempre vinham de perguntas que ninguém fez no começo.
+
+## 1. Onde ele vai rodar?
+Celular, computador, engine de jogo ou vídeo mudam tudo.
+
+## 2. Quais animações ele precisa?
+Isso define o rig e o peso final.
+
+## 3. Quem aprova cada etapa?
+Saber isso evita surpresas na entrega.`,
+    licao:'Cinco minutos de perguntas economizam dias de trabalho.' },
+];
+
+const PPM = 238; // palavras por minuto, média de leitura silenciosa de adultos (Brysbaert, 2019)
+const minutos = m => Math.max(1, Math.round((m.titulo+' '+m.texto+' '+m.licao).split(/\s+/).length / PPM));
+const nomeTipo = {sucesso:'Caso de sucesso', fracasso:'Caso de fracasso', insight:'Insight'};
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+let filtro = 'todos';
+
+function render(){
+  const q = $('q').value.trim().toLowerCase();
+  const ok = m => (filtro==='todos' || m.tipo===filtro) &&
+    (!q || [m.titulo,m.linha,m.texto,m.licao,nomeTipo[m.tipo]].join(' ').toLowerCase().includes(q));
+  const lista = MATERIAS.filter(ok);
+  const capa = lista.find(m => m.capa) || lista[0];
+  const resto = lista.filter(m => m !== capa);
+
+  $('lead').style.display = capa ? '' : 'none';
+  if (capa) $('lead').innerHTML = `
+    <div class="art ${capa.arte}"></div>
+    <div>
+      <span class="label ${capa.tipo}">${nomeTipo[capa.tipo]}</span>
+      <h2>${esc(capa.titulo)}</h2>
+      <p class="dek">${esc(capa.linha)}</p>
+      <div class="byline"><span>Por <b>Doug Phil</b></span><span>${capa.data}</span><span>${minutos(capa)} min de leitura</span></div>
+      <div class="tldr"><strong>Em 10 segundos</strong><p>${esc(capa.resumo10s)}</p></div>
+    </div>`;
+  if (capa) $('lead').onclick = () => abrir(capa);
+
+  const cards = resto.map(m => `
+    <article class="story" data-id="${m.id}">
+      <div class="art"><div class="${m.arte}"></div></div>
+      <span class="label ${m.tipo}">${nomeTipo[m.tipo]}</span>
+      <h4>${esc(m.titulo)}</h4>
+      <p>${esc(m.resumo10s)}</p>
+      <div class="meta">${m.data} · ${minutos(m)} min de leitura</div>
+    </article>`);
+  // citação de destaque no meio da grade, como numa revista
+  if (!q && filtro==='todos' && cards.length > 2)
+    cards.splice(2, 0, `<div class="story quote"><blockquote>“Todo fracasso bem documentado vira o atalho do próximo projeto.”</blockquote><cite>Doug Phil</cite></div>`);
+  $('grid').innerHTML = cards.join('');
+  $('grid').querySelectorAll('.story[data-id]').forEach(el => el.onclick = () => abrir(MATERIAS.find(m => m.id===el.dataset.id)));
+
+  $('empty').classList.toggle('show', lista.length===0);
+  $('count').textContent = `${lista.length} ${lista.length===1?'matéria':'matérias'}`;
+}
+
+function abrir(m){
+  const corpo = m.texto.split(/\n\s*\n/).map(b => {
+    b = b.trim();
+    if (b.startsWith('## ')) { const [h, ...r] = b.split('\n'); return `<h5>${esc(h.slice(3))}</h5>` + (r.length ? `<p>${esc(r.join(' '))}</p>` : ''); }
+    return `<p>${esc(b)}</p>`;
+  }).join('');
+  $('r-content').innerHTML = `
+    <span class="label ${m.tipo}">${nomeTipo[m.tipo]}</span>
+    <h2>${esc(m.titulo)}</h2>
+    <p class="dek">${esc(m.linha)}</p>
+    <div class="byline"><span>Por <b>Doug Phil</b></span><span>${m.data}</span><span>${minutos(m)} min de leitura</span></div>
+    <div class="tldr"><strong>Em 10 segundos</strong><p>${esc(m.resumo10s)}</p></div>
+    <div class="body">${corpo}</div>
+    <div class="lesson"><strong>A lição</strong><p>${esc(m.licao)}</p></div>`;
+  $('reader').classList.add('open'); document.body.style.overflow = 'hidden';
+  history.replaceState(null, '', '#' + m.id);
+}
+function fechar(){ $('reader').classList.remove('open'); document.body.style.overflow = ''; history.replaceState(null, '', location.pathname + location.search); }
+$('close').onclick = fechar;
+$('reader').onclick = e => { if (e.target.id==='reader') fechar(); };
+addEventListener('keydown', e => { if (e.key==='Escape') fechar(); });
+
+$('q').addEventListener('input', render);
+$('chips').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filtro = b.dataset.f; document.querySelectorAll('#chips button').forEach(x => x.classList.toggle('active', x===b)); render();
+};
+
+// busca vinda de outra página (insights.html?q=...)
+const qs = new URLSearchParams(location.search).get('q'); if (qs) $('q').value = qs;
+render();
+const link = MATERIAS.find(m => '#'+m.id === location.hash); if (link) abrir(link);
+
+// envio do cadastro (funciona quando o site está publicado na Netlify)
+$('news-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, btn = f.querySelector('button');
+  btn.disabled = true; btn.textContent = 'Enviando...';
+  try {
+    // teste no computador (localhost): guarda o cadastro só neste navegador (localStorage "leads")
+    if (window.LEADS) {
+      const d = Object.fromEntries(new FormData(f).entries());
+      delete d['form-name']; delete d['bot-field']; d.tipo = 'newsletter';
+      await window.LEADS.enviar(d);
+      f.style.display = 'none'; $('news-ok').classList.add('show');
+      return;
+    }
+    const r = await fetch('/', { method:'POST', headers:{'Content-Type':'application/x-www-form-urlencoded'}, body:new URLSearchParams(new FormData(f)).toString() });
+    if (!r.ok) throw new Error(r.status);
+    f.style.display = 'none'; $('news-ok').classList.add('show');
+  } catch (err) {
+    alert('Não foi possível enviar agora. Tente pelo WhatsApp.');
+    btn.disabled = false; btn.textContent = 'Quero receber';
+  }
+});
+</script>
+<script src="whatsapp.js"></script>
+<script src="parallax.js"></script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

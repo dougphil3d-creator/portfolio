@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insights Nº 01, Dezembro 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,600&display=swap" rel="stylesheet">
+<!--
+  EDIÇÃO EM PDF
+  Formato pensado para leitura rápida:
+   - 2 páginas A4, ~450 palavras  ->  ~2 minutos de leitura (teto: ~700 palavras = 3 min)
+     (média de leitura silenciosa de adultos: 238 palavras/min, Brysbaert, 2019)
+   - Cada caso tem um resumo de 10 segundos em negrito, para quem só passar o olho.
+  Para gerar o PDF: abra esta página e clique em "Salvar em PDF"
+  (ou Ctrl+P > Destino: Salvar como PDF > Margens: Nenhuma > marcar "Gráficos de fundo").
+-->
+<style>
+  :root{--yolk:#F6B21B;--yolk-deep:#D98E04;--ink:#17120A;--soft:#5E5443;--paper:#FFF9EC;--dark:var(--bg);
+    --serif:"Playfair Display",Georgia,serif;--sans:Inter,system-ui,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#2a251c;font-family:var(--sans);color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .bar{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:12px;padding:14px;background:var(--dark)}
+  .bar button,.bar a{background:var(--yolk);color:var(--ink);border:0;border-radius:4px;padding:12px 22px;font:700 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer;text-decoration:none}
+  .bar a{background:none;color:var(--text-soft,#F5EFE2);border:1px solid rgba(245,239,226,.3)}
+
+  .page{width:210mm;height:297mm;margin:24px auto;background:var(--paper);position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column}
+
+  /* ---------- página 1 ---------- */
+  .cover{background:radial-gradient(circle at 78% 30%,var(--yolk-bright) 0,var(--yolk-deep) 14%,var(--bg-3) 36%,var(--dark) 62%);color:var(--text-soft,#F5EFE2);padding:14mm 14mm 12mm;height:128mm;display:flex;flex-direction:column}
+  .cover .meta{display:flex;justify-content:space-between;font-size:8.5pt;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid rgba(var(--a2),.4);padding-bottom:3mm}
+  .cover h1{font-family:var(--serif);font-weight:900;font-size:68pt;line-height:.9;letter-spacing:-.02em;margin-top:9mm}
+  .cover h1 span{color:var(--yolk);font-style:italic;font-weight:600}
+  .cover .sub{font-family:var(--serif);font-style:italic;font-size:14pt;margin-top:4mm;max-width:120mm;color:var(--text-soft,#E8DFCB)}
+  .cover .read{margin-top:auto;display:inline-flex;align-self:flex-start;gap:3mm;align-items:center;background:var(--yolk);color:var(--ink);font-size:9pt;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:2.5mm 4mm;border-radius:1mm}
+
+  .p1{padding:10mm 14mm 0;display:grid;grid-template-columns:1fr 1fr;gap:10mm;flex:1}
+  .k{font-size:8pt;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk-deep)}
+  .editorial h2{font-family:var(--serif);font-size:19pt;line-height:1.1;margin:2mm 0 3mm}
+  .editorial p{font-size:10pt;line-height:1.55;color:var(--soft)}
+  .editorial p::first-letter{font-family:var(--serif);float:left;font-size:30pt;line-height:.85;padding:1mm 2mm 0 0;color:var(--yolk-deep);font-weight:900}
+  .sign{margin-top:3mm;font-family:var(--serif);font-style:italic;font-size:11pt}
+
+  .index li{list-style:none;display:grid;grid-template-columns:9mm 1fr;gap:2mm;padding:3mm 0;border-bottom:1px solid #E8DCC0}
+  .index li:first-child{border-top:2px solid var(--ink)}
+  .index .n{font-family:var(--serif);font-size:16pt;font-weight:900;color:var(--yolk-deep);line-height:1}
+  .index b{display:block;font-size:10pt;line-height:1.25}
+  .index span{font-size:8.5pt;color:var(--soft)}
+
+  .tag{display:inline-block;font-size:7pt;font-weight:800;letter-spacing:.18em;text-transform:uppercase;padding:.8mm 2mm;border-radius:.6mm;margin-bottom:1.5mm}
+  .tag.s{background:var(--yolk);color:var(--ink)}
+  .tag.f{border:1px solid var(--yolk-deep);color:var(--yolk-deep)}
+  .tag.i{background:var(--ink);color:var(--yolk)}
+
+  .foot{display:flex;justify-content:space-between;padding:4mm 14mm;font-size:7.5pt;letter-spacing:.14em;text-transform:uppercase;color:var(--soft);border-top:1px solid #E8DCC0;margin-top:auto}
+
+  /* ---------- página 2 ---------- */
+  .p2head{display:flex;justify-content:space-between;align-items:flex-end;padding:11mm 14mm 4mm;border-bottom:3px solid var(--ink)}
+  .p2head h2{font-family:var(--serif);font-size:26pt;font-weight:900;line-height:1}
+  .p2head h2 span{color:var(--yolk-deep);font-style:italic}
+  .cases{display:grid;grid-template-columns:1fr 1fr;padding:0 14mm;flex:1}
+  .case{padding:6mm 0;border-bottom:1px solid #E8DCC0}
+  .case:nth-child(odd){padding-right:6mm;border-right:1px solid #E8DCC0}
+  .case:nth-child(even){padding-left:6mm}
+  .case h3{font-family:var(--serif);font-size:14pt;line-height:1.12;margin-bottom:2.5mm}
+  .case .tldr{font-size:9.5pt;font-weight:700;line-height:1.4;margin-bottom:2mm}
+  .case p{font-size:9.5pt;line-height:1.5;color:var(--soft)}
+  .case .lesson{margin-top:3mm;padding:2.5mm 3.5mm;background:#FBEFCF;border-left:2.5mm solid var(--yolk);font-family:var(--serif);font-style:italic;font-size:10.5pt;line-height:1.3}
+  .closing{margin:0 14mm 6mm;background:var(--dark);color:var(--text-soft,#F5EFE2);border-radius:1.5mm;padding:6mm 8mm;display:flex;justify-content:space-between;align-items:center;gap:8mm}
+  .closing b{font-family:var(--serif);font-size:15pt;display:block}
+  .closing span{font-size:9pt;color:var(--text-soft,#CFC7B4)}
+  .closing .cta{background:var(--yolk);color:var(--ink);font-weight:800;font-size:9pt;letter-spacing:.1em;text-transform:uppercase;padding:3mm 5mm;border-radius:1mm;white-space:nowrap}
+
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:none}
+    .bar{display:none}
+    .page{margin:0;box-shadow:none;page-break-after:always;break-after:page}
+  }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<div class="bar">
+  <button onclick="print()">Salvar em PDF</button>
+  <a href="insights.html">Voltar para Insights</a>
+</div>
+
+<!-- ================= PÁGINA 1 ================= -->
+<section class="page">
+  <div class="cover">
+    <div class="meta"><span>Edição Nº 01</span><span>Doug Phil · 3D em tempo real</span><span>Dez 2026</span></div>
+    <h1>Insights<br><span>&amp; Matérias</span></h1>
+    <p class="sub">O que deu certo, o que deu errado, e o que aprendi com cada projeto.</p>
+    <span class="read">⏱ Leitura completa: 2 min · Só os resumos: 30 s</span>
+  </div>
+
+  <div class="p1">
+    <div class="editorial">
+      <span class="k">Editorial</span>
+      <h2>Errar rápido, aprender mais rápido ainda</h2>
+      <p>[Exemplo] Esta revista nasce para registrar, de forma curta e honesta, os bastidores dos meus projetos 3D. Cada edição traz casos de sucesso e de fracasso, sempre com a lição que ficou. Leia só os resumos em negrito se estiver com pressa, eles contam a história inteira em poucos segundos.</p>
+      <p class="sign">Doug Phil</p>
+    </div>
+    <div>
+      <span class="k">Nesta edição</span>
+      <ul class="index">
+        <li><span class="n">01</span><div><span class="tag s">Sucesso</span><b>Avatar de 55 MB leve na web</b><span>Otimização que fez o modelo abrir rápido no celular.</span></div></li>
+        <li><span class="n">02</span><div><span class="tag i">Insight</span><b>Duas semanas a mais no cronograma</b><span>Testar cedo transforma imprevisto em folga.</span></div></li>
+        <li><span class="n">03</span><div><span class="tag s">Sucesso</span><b>Outfit na metade do tempo</b><span>Moldes reaproveitáveis aceleram a produção.</span></div></li>
+        <li><span class="n">04</span><div><span class="tag i">Insight</span><b>3 perguntas antes de começar</b><span>A checklist que evita retrabalho.</span></div></li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Insights Nº 01</span><span>dougphil · portfólio</span><span>1 / 2</span></div>
+</section>
+
+<!-- ================= PÁGINA 2 ================= -->
+<section class="page">
+  <div class="p2head"><h2>Os casos <span>do mês</span></h2><span class="k">Resumo em negrito = 10 segundos</span></div>
+
+  <div class="cases">
+    <article class="case">
+      <span class="tag s">01 · Sucesso</span>
+      <h3>Como um avatar de 55 MB virou uma experiência leve na web</h3>
+      <p class="tldr">O avatar era pesado demais para celular. Reduzindo texturas e malha, passou a abrir rápido sem perder qualidade visível.</p>
+      <p>[Exemplo] Texturas em 4K, malha densa e animações sem uso travavam o site. Combinei texturas, simplifiquei áreas pouco vistas e mantive só as animações essenciais.</p>
+      <div class="lesson">Para a web, o melhor modelo é o que abre rápido.</div>
+    </article>
+    <article class="case">
+      <span class="tag i">02 · Insight</span>
+      <h3>Como ganhar duas semanas no cronograma.</h3>
+      <p class="tldr">Colocar o personagem em movimento logo no início revela ajustes cedo e pode poupar até duas semanas.</p>
+      <p>[Exemplo] Os ajustes de movimento apareciam só na reta final. Trazer esse teste para os primeiros dias transformou correria em pequenas tarefas do dia a dia.</p>
+      <div class="lesson">O ajuste que custa uma hora no início custa uma semana no fim.</div>
+    </article>
+    <article class="case">
+      <span class="tag s">03 · Sucesso</span>
+      <h3>Outfit com tecido simulado em metade do tempo</h3>
+      <p class="tldr">Moldes base reutilizáveis cortaram pela metade o tempo de cada roupa nova.</p>
+      <p>[Exemplo] Cada roupa começava do zero. Uma biblioteca de moldes que se adaptam a corpos diferentes trouxe velocidade e consistência.</p>
+      <div class="lesson">O que você repete toda semana merece virar um molde.</div>
+    </article>
+    <article class="case">
+      <span class="tag i">04 · Insight</span>
+      <h3>3 perguntas antes de começar qualquer personagem</h3>
+      <p class="tldr">Onde ele vai rodar? Que animações precisa? Quem aprova cada etapa?</p>
+      <p>[Exemplo] Quase todo retrabalho que vivi veio de uma dessas perguntas sem resposta no início do projeto.</p>
+      <div class="lesson">Cinco minutos de perguntas economizam dias.</div>
+    </article>
+  </div>
+
+  <div class="closing">
+    <div><b>Quer ver os modelos em 3D?</b><span>Gire e explore os personagens direto no navegador, na galeria do portfólio.</span></div>
+    <span class="cta">Acesse o portfólio →</span>
+  </div>
+  <div class="foot"><span>Insights Nº 01</span><span>Próxima edição: Janeiro 2027</span><span>2 / 2</span></div>
+</section>
+
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

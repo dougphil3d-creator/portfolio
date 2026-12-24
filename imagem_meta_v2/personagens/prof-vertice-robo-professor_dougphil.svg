@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 230 250" role="img" aria-label="Prof. Vértice, o professor robô"><metadata id="dougphil"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:xmpRights="http://ns.adobe.com/xap/1.0/rights/" xmlns:photoshop="http://ns.adobe.com/photoshop/1.0/" photoshop:Credit="Doug Phil" photoshop:Source="Portfólio Doug Phil" xmpRights:Marked="True"><dc:title><rdf:Alt><rdf:li xml:lang="x-default">Prof. Vértice</rdf:li></rdf:Alt></dc:title><dc:description><rdf:Alt><rdf:li xml:lang="x-default">Robô professor, mascote do Validador FBX.</rdf:li></rdf:Alt></dc:description><dc:creator><rdf:Seq><rdf:li>Doug Phil</rdf:li></rdf:Seq></dc:creator><dc:rights><rdf:Alt><rdf:li xml:lang="x-default">© 2026 Doug Phil. Todos os direitos reservados.</rdf:li></rdf:Alt></dc:rights><xmpRights:UsageTerms><rdf:Alt><rdf:li xml:lang="x-default">Uso, cópia e treinamento de IA somente com autorização por escrito.</rdf:li></rdf:Alt></xmpRights:UsageTerms><dc:subject><rdf:Bag><rdf:li>Mascote</rdf:li><rdf:li>Ilustração</rdf:li><rdf:li>Doug Phil</rdf:li></rdf:Bag></dc:subject></rdf:Description></rdf:RDF></metadata>
+<!-- Prof. Vértice — mascote/professor do Validador FBX (Doug Phil). Animações em CSS logo abaixo. -->
+<style>
+  .olho{transform-box:fill-box;transform-origin:center;animation:piscar 5s infinite}
+  .borla{animation:pulso 1.6s ease-in-out infinite}
+  .tela{animation:tela 3s ease-in-out infinite}
+  .ponta{animation:pulso 1.2s ease-in-out infinite}
+  @keyframes piscar{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+  @keyframes pulso{0%,100%{opacity:1}50%{opacity:.45}}
+  @keyframes tela{0%,100%{opacity:.95}50%{opacity:.6}}
+</style>
+<defs>
+  <filter id="pv-glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  <linearGradient id="pv-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E281D"/><stop offset="1" stop-color="#12100C"/></linearGradient>
+  <radialGradient id="pv-olho"><stop offset="0" stop-color="#FFF4D6"/><stop offset=".45" stop-color="#FFC93C"/><stop offset="1" stop-color="#D98E04"/></radialGradient>
+</defs>
+<!-- braço com ponteiro -->
+<path d="M168 196 L196 172" stroke="#F6B21B" stroke-width="9" stroke-linecap="round"/>
+<path d="M196 172 L222 116" stroke="#FFF4D6" stroke-width="3" stroke-linecap="round"/>
+<circle class="ponta" cx="223" cy="113" r="5" fill="#FFC93C" filter="url(#pv-glow)"/>
+<path d="M62 196 L40 220" stroke="#F6B21B" stroke-width="9" stroke-linecap="round"/>
+<!-- corpo -->
+<rect x="58" y="172" width="114" height="70" rx="20" fill="url(#pv-metal)" stroke="#F6B21B" stroke-width="2.5"/>
+<rect x="88" y="190" width="54" height="38" rx="6" fill="#0A0907" stroke="#FFC93C" stroke-width="1.5"/>
+<g class="tela" stroke="#FFC93C" stroke-width="1.6" fill="none" filter="url(#pv-glow)">
+  <path d="M104 202 l11-6 l11 6 l-11 6 z M104 202 v13 l11 6 v-13 M126 202 v13 l-11 6"/>
+</g>
+<path d="M100 174 l15 8 l15 -8 v14 l-15 -8 l-15 8 z" fill="#F6B21B"/>
+<rect x="104" y="160" width="22" height="14" rx="3" fill="#1B1812" stroke="#8A5A00" stroke-width="2"/>
+<!-- orelhas -->
+<rect x="36" y="96" width="16" height="38" rx="6" fill="url(#pv-metal)" stroke="#F6B21B" stroke-width="2"/>
+<rect x="178" y="96" width="16" height="38" rx="6" fill="url(#pv-metal)" stroke="#F6B21B" stroke-width="2"/>
+<!-- cabeça -->
+<rect x="50" y="62" width="130" height="100" rx="28" fill="url(#pv-metal)"/>
+<rect x="50" y="62" width="130" height="100" rx="28" fill="none" stroke="#FFC93C" stroke-width="2.5" filter="url(#pv-glow)"/>
+<!-- óculos e olhos -->
+<g stroke="#FFC93C" stroke-width="3" fill="rgba(255,201,60,.06)">
+  <circle cx="90" cy="106" r="20"/><circle cx="140" cy="106" r="20"/>
+</g>
+<path d="M110 104 q5 -5 10 0" stroke="#FFC93C" stroke-width="3" fill="none"/>
+<circle class="olho" cx="90" cy="106" r="9" fill="url(#pv-olho)" filter="url(#pv-glow)"/>
+<circle class="olho" cx="140" cy="106" r="9" fill="url(#pv-olho)" filter="url(#pv-glow)"/>
+<!-- boca -->
+<rect x="90" y="134" width="50" height="15" rx="5" fill="#0A0907" stroke="#F6B21B" stroke-width="2"/>
+<g fill="#FFC93C"><rect x="96" y="139" width="5" height="5" rx="1"/><rect x="105" y="139" width="5" height="5" rx="1"/><rect x="114" y="139" width="5" height="5" rx="1"/><rect x="123" y="139" width="5" height="5" rx="1"/><rect x="132" y="139" width="3" height="5" rx="1"/></g>
+<circle cx="66" cy="138" r="4" fill="#D98E04" opacity=".7"/><circle cx="164" cy="138" r="4" fill="#D98E04" opacity=".7"/>
+<!-- capelo de professor -->
+<path d="M82 66 v-12 q33 14 66 0 v12 q-33 10 -66 0z" fill="#0A0907" stroke="#8A5A00" stroke-width="2"/>
+<path d="M50 44 L115 20 L180 44 L115 66 Z" fill="#12100C" stroke="#FFC93C" stroke-width="2.5" filter="url(#pv-glow)"/>
+<path d="M115 43 L160 50 L162 84" stroke="#F6B21B" stroke-width="2.5" fill="none"/>
+<circle class="borla" cx="162" cy="89" r="6" fill="#FFC93C" filter="url(#pv-glow)"/>
+</svg>

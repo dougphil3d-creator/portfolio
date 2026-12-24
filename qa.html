@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QA 3D | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<!-- three.js (só usado ao carregar um .fbx: converte FBX → GLB no navegador) -->
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<!-- model-viewer: componente que exibe arquivos .glb / .gltf no navegador -->
+<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<style>
+  /* mesmo template da Galeria 3D (galeria.html) */
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --ok:#5BD47A; --fail:#FF6B5E; --warn:#FFB547;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,select,input,textarea{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 22px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+  .btn-ghost{background:none;border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  /* ---------- cabeçalho da aba ---------- */
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  /* subabas do QA (Checklist | Game) */
+  .subtabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:22px;border:1px solid var(--line);border-radius:30px;background:var(--bg-2)}
+  .subtabs a{padding:7px 18px;border-radius:30px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.2s}
+  .subtabs a:hover{color:var(--text)}
+  .subtabs a.on{background:var(--yolk);color:var(--on-acc)}
+  .subtabs + .eyebrow{display:block}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:18px}
+
+  /* ---------- palco: modelo 3D ao lado do checklist ---------- */
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 460px;gap:20px;padding-bottom:60px;align-items:start}
+  .viewer-col{position:sticky;top:150px;display:flex;flex-direction:column;gap:14px}
+  .viewer{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg-2);height:min(68vh,720px);min-height:440px}
+  .viewer.bg-dark{background:radial-gradient(ellipse at 50% 80%,var(--bg-3),var(--bg) 65%)}
+  .viewer.bg-yolk{background:radial-gradient(ellipse at 50% 70%,#FFD666,var(--yolk) 45%,#B87700)}
+  .viewer.bg-light{background:radial-gradient(ellipse at 50% 70%,#FFFFFF,#EDE5D3 70%)}
+  model-viewer{width:100%;height:100%;--poster-color:transparent;--progress-bar-color:var(--yolk);background:transparent}
+  .viewer.drag{outline:2px dashed var(--yolk);outline-offset:-12px}
+  .v-info{position:absolute;left:24px;top:22px;z-index:2;pointer-events:none}
+  .v-info .cat{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk);font-weight:700}
+  .v-info h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.1;margin-top:6px}
+  .viewer.bg-light .v-info h2,.viewer.bg-yolk .v-info h2{color:var(--on-acc)}
+  .viewer.bg-yolk .v-info .cat{color:var(--bg-3)}
+  .toolbar{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);z-index:3;display:flex;gap:6px;padding:6px;background:rgba(var(--bg-rgb),.78);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:40px}
+  .tool{display:flex;align-items:center;gap:8px;background:none;border:0;color:var(--text);padding:9px 14px;border-radius:30px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s;white-space:nowrap}
+  .tool:hover{background:rgba(var(--a2),.12)}
+  .tool.on{background:var(--yolk);color:var(--on-acc)}
+  .tool svg{width:16px;height:16px}
+  .tool[hidden]{display:none}
+  select.tool{appearance:none;background:rgba(var(--a2),.08);padding-right:16px}
+  select.tool option{background:var(--bg-2);color:var(--text)}
+  .drop-hint{position:absolute;right:20px;top:20px;z-index:2;font-size:12px;color:var(--muted);background:rgba(var(--bg-rgb),.6);padding:6px 12px;border-radius:20px;border:1px solid var(--line)}
+  .err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:40px;color:var(--muted);z-index:1}
+  .err.show{display:grid}
+  .err b{display:block;color:var(--text);font-size:18px;margin-bottom:8px}
+  .measures{position:absolute;right:20px;bottom:76px;z-index:2;font-size:11px;line-height:1.7;color:var(--muted);background:rgba(var(--bg-rgb),.7);border:1px solid var(--line);border-radius:var(--radius);padding:8px 12px;pointer-events:none;font-variant-numeric:tabular-nums}
+  .measures b{color:var(--text);font-weight:700}
+  .measures:empty{display:none}
+
+  .src-row{display:grid;grid-template-columns:1fr auto;gap:10px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field>span{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .inp{width:100%;background:var(--bg-2);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:14px;outline:none;transition:.2s}
+  .inp:focus{border-color:var(--yolk)}
+  select.inp option{background:var(--bg-2)}
+  textarea.inp{resize:vertical;min-height:64px}
+  .upload{display:flex;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(var(--a2),.4);border-radius:var(--radius);padding:10px 16px;cursor:pointer;color:var(--muted);font-size:13px;transition:.2s;white-space:nowrap}
+  .upload:hover{border-color:var(--yolk);color:var(--text)}
+  .upload b{color:var(--yolk)}
+  .upload input{display:none}
+
+  /* ---------- formulário de checklist ---------- */
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:24px}
+  .panel h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin-bottom:14px}
+  .qa{display:flex;flex-direction:column;gap:20px}
+  .qa-meta{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .qa-meta .full{grid-column:1/-1}
+  .summary{display:flex;flex-direction:column;gap:14px}
+  .sum-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .verdict{display:inline-flex;align-items:center;gap:8px;padding:5px 14px;border-radius:30px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;white-space:nowrap;color:var(--muted);border:1px solid var(--line)}
+  .verdict::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+  .verdict.ok{color:var(--ok);border-color:rgba(91,212,122,.4)}
+  .verdict.fail{color:var(--fail);border-color:rgba(255,107,94,.4)}
+  .verdict.run{color:var(--yolk);border-color:rgba(var(--a1),.45)}
+  .bar{height:8px;border-radius:8px;background:rgba(255,255,255,.07);overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .b-ok{background:var(--ok)} .bar .b-fail{background:var(--fail)} .bar .b-na{background:var(--muted)}
+  .counts{display:flex;gap:18px;font-size:13px;color:var(--muted)}
+  .counts b{color:var(--text);font-size:16px;margin-right:4px}
+
+  .grp{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);overflow:hidden}
+  .grp>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;user-select:none}
+  .grp>summary::-webkit-details-marker{display:none}
+  .grp>summary .gn{font-size:11px;color:var(--yolk-dark);font-weight:700}
+  .grp>summary b{flex:1;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--yolk)}
+  .grp>summary .gc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .grp>summary::after{content:"+";color:var(--muted);font-size:18px;line-height:1;transition:transform .2s}
+  .grp[open]>summary::after{transform:rotate(45deg)}
+  .items{border-top:1px solid var(--line)}
+  .it{display:grid;grid-template-columns:1fr auto;gap:6px 14px;padding:14px 20px;border-bottom:1px solid var(--line)}
+  .it:last-child{border-bottom:0}
+  .it.s-ok{background:rgba(91,212,122,.04)} .it.s-fail{background:rgba(255,107,94,.05)}
+  .it .lbl{font-size:14px;font-weight:600;line-height:1.35}
+  .it .hint{font-size:12px;color:var(--muted);line-height:1.45;grid-column:1/2}
+  .it .val{font-size:12px;color:var(--text);font-variant-numeric:tabular-nums}
+  .it .auto{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--yolk);border:1px solid rgba(var(--a1),.4);border-radius:20px;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .seg{display:flex;border:1px solid var(--line);border-radius:30px;overflow:hidden;align-self:start;grid-row:1/3;grid-column:2}
+  .seg button{background:none;border:0;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.06em;padding:7px 11px;cursor:pointer;transition:.15s}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button:hover{color:var(--text)}
+  .seg button.on[data-s="ok"]{background:var(--ok);color:#06210E}
+  .seg button.on[data-s="fail"]{background:var(--fail);color:#2A0603}
+  .seg button.on[data-s="na"]{background:var(--muted);color:var(--bg)}
+  .grp .note{padding:14px 20px;border-top:1px solid var(--line)}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions .btn-primary{grid-column:1/-1}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:1100px){ .stage{grid-template-columns:1fr} .viewer-col{position:static} }
+  @media (max-width:960px){
+    .wrap{padding:0 20px}
+    .toolbar{flex-wrap:wrap;justify-content:center;border-radius:14px;width:calc(100% - 24px)}
+    .drop-hint,.measures{display:none}
+    .qa-meta{grid-template-columns:1fr}
+  }
+</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab active" href="qa.html"><span class="n">06</span>QA</a>
+    <a class="tab" href="pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="conceito.html"><span class="n">08</span>Conceito</a>  </div>
+</nav>
+<script src="menu-abas.js"></script>
+
+<header class="head">
+  <div class="wrap">
+    <div class="subtabs" role="navigation" aria-label="QA"><a class="on" href="qa.html">Checklist</a><a href="qa/game.html">Game</a><a href="qa/luta.html">Luta</a><a href="qa/vila.html">Vila</a><a href="qa/vila-sombria.html">Sombria</a><a href="qa/vila-a1.html">A1</a><a href="qa/mercado.html">Mercado</a></div>
+    <span class="eyebrow">Aba 06 · Controle de qualidade</span>
+    <h1>QA <span>Web</span></h1>
+    <p>Checklist do modelo na web: carregue o arquivo, confira cada item com o modelo girando ao lado e exporte o relatório.</p>
+  </div>
+</header>
+
+<main class="wrap stage">
+  <!-- coluna do modelo 3D (fica parada ao rolar o checklist) -->
+  <div class="viewer-col">
+    <div class="viewer bg-dark" id="viewer">
+      <div class="v-info"><span class="cat" id="v-cat"></span><h2 id="v-name"></h2></div>
+      <span class="drop-hint">Arraste um .glb ou .fbx aqui</span>
+      <div class="err" id="err"><div><b>Não foi possível carregar o modelo</b>Verifique o arquivo ou abra o site por um servidor.</div></div>
+      <div class="measures" id="measures"></div>
+      <model-viewer id="mv"
+        camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="800" rotation-per-second="18deg"
+        shadow-intensity="1" shadow-softness=".8" exposure="1" environment-image="neutral"
+        interaction-prompt="auto" ar ar-modes="webxr scene-viewer quick-look">
+      </model-viewer>
+      <div class="toolbar">
+        <button class="tool on" id="t-rotate" title="Girar automaticamente">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>Girar</button>
+        <button class="tool" id="t-clay" title="Ver sem texturas, como argila">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18" fill="currentColor"/></svg>Argila</button>
+        <button class="tool" id="t-bg" title="Trocar fundo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg>Fundo</button>
+        <select class="tool" id="t-anim" title="Animação" hidden></select>
+        <button class="tool" id="t-reset" title="Voltar a câmera">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4M17 12h4M12 3v4M12 17v4"/><circle cx="12" cy="12" r="3"/></svg>Centralizar</button>
+        <button class="tool" id="t-full" title="Tela cheia">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Tela cheia</button>
+      </div>
+    </div>
+    <div class="src-row">
+      <label class="field"><span>Modelo em teste</span><select class="inp" id="src"></select></label>
+      <label class="upload" style="align-self:end">
+        <input type="file" id="file" accept=".glb,.gltf,.fbx,.png,.jpg,.jpeg,.tga,.webp" multiple>
+        <b>Carregar .glb ou .fbx</b>
+      </label>
+    </div>
+  </div>
+
+  <!-- formulário de checklist -->
+  <form class="qa" id="qa" autocomplete="off" onsubmit="return false">
+    <div class="panel">
+      <h3>Ficha do teste</h3>
+      <div class="qa-meta">
+        <label class="field full"><span>Projeto</span><input class="inp" id="m-proj" placeholder="Ex.: Avatar, site"></label>
+        <label class="field"><span>Responsável</span><input class="inp" id="m-resp" placeholder="Nome"></label>
+        <label class="field"><span>Data</span><input class="inp" id="m-data" type="date"></label>
+        <label class="field"><span>Plataforma</span><select class="inp" id="m-plat"><option value="web">Web (desktop)</option><option value="mobile">Mobile</option></select></label>
+        <label class="field"><span>Navegador</span><input class="inp" id="m-nav"></label>
+      </div>
+    </div>
+
+    <div class="panel summary">
+      <div class="sum-top"><h3 style="margin:0">Resultado</h3><span class="verdict" id="verdict"></span></div>
+      <div class="bar" id="bar"></div>
+      <div class="counts" id="counts"></div>
+    </div>
+
+    <div id="groups" class="qa"></div>
+
+    <div class="panel">
+      <h3>Observações gerais</h3>
+      <textarea class="inp" id="m-obs" rows="3" placeholder="Anote o que precisa ser corrigido…"></textarea>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="b-export">Exportar relatório</button>
+      <button type="button" class="btn btn-ghost" id="b-auto">Refazer automáticos</button>
+      <button type="button" class="btn btn-ghost" id="b-clear">Limpar checklist</button>
+    </div>
+  </form>
+</main>
+
+<!-- ficha técnica do modelo em teste (mesma da Galeria) -->
+<section class="wrap ficha" id="ficha" hidden></section>
+
+<footer><div class="wrap">© 2026 Doug Phil · QA 3D</div></footer>
+<script src="whatsapp.js"></script>
+<script src="ficha3d.js"></script>
+
+<script type="module">
+/* =====================================================================
+   QA 3D, checklist do modelo na web
+   - Modelos do site: lista MODELOS abaixo (troque/adicione caminhos .glb).
+   - Itens "auto" são preenchidos pela análise do arquivo (ficha3d.js) e
+     por medições no navegador (tempo de carga, FPS, medidas). Dá para
+     mudar qualquer resposta à mão.
+   - As respostas ficam salvas neste navegador, por modelo.
+   ===================================================================== */
+const MODELOS = [
+  { nome:'Prof. Vértice', arquivo:'modelos/prof-vertice.glb' },
+
+  { nome:'Mercado do Deserto', arquivo:'3DWEB_glb/mercado_deserto.glb' },
+];
+// limites por plataforma (os mesmos do Validador FBX)
+const LIMITES = {
+  web:    { tris:50000, mats:4, tex:8, res:2048, mb:25, inf:4, carga:5, fps:30 },
+  mobile: { tris:15000, mats:2, tex:4, res:1024, mb:10, inf:4, carga:8, fps:30 },
+};
+
+const $ = id => document.getElementById(id);
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+const L = (pt, en) => EN() ? en : pt;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = (n, d = 0) => Number(n).toLocaleString(EN() ? 'en-US' : 'pt-BR', {maximumFractionDigits:d});
+const isPOT = n => n > 0 && (n & (n-1)) === 0;
+
+// ---------- itens do checklist: [id, rótulo PT, rótulo EN, dica PT, dica EN, auto?]
+const GRUPOS = [
+  { id:'carga', pt:'Carregamento', en:'Loading', itens:[
+    ['abre',    'Arquivo abre sem erro no navegador', 'File opens without errors in the browser', 'O modelo aparece no visualizador ao lado.', 'The model shows up in the viewer.', true],
+    ['tamanho', 'Tamanho do arquivo dentro do limite', 'File size within the limit', 'Arquivos grandes demoram para abrir no celular.', 'Big files take long to open on phones.', true],
+    ['tempo',   'Tempo de carregamento aceitável', 'Acceptable load time', 'Medido neste navegador, do pedido até aparecer.', 'Measured in this browser, from request to display.', true],
+    ['compr',   'Malha/texturas comprimidas (Draco, Meshopt ou KTX2)', 'Compressed mesh/textures (Draco, Meshopt or KTX2)', 'Recomendado para web; não é obrigatório.', 'Recommended for web; not mandatory.', true],
+  ]},
+  { id:'geo', pt:'Geometria', en:'Geometry', itens:[
+    ['tris',    'Triângulos dentro do orçamento', 'Triangles within budget', '', '', true],
+    ['draw',    'Materiais / draw calls dentro do limite', 'Materials / draw calls within the limit', '', '', true],
+    ['escala',  'Escala real correta (metros)', 'Correct real-world scale (meters)', 'Confira as medidas no canto do visualizador.', 'Check the size in the viewer corner.', false],
+    ['pivo',    'Pivô / base apoiada no chão', 'Pivot / base resting on the ground', 'A base do modelo deve ficar em y = 0.', 'The model base should sit at y = 0.', false],
+    ['normais', 'Sem faces invertidas ou buracos', 'No flipped faces or holes', 'Gire o modelo e use o modo Argila.', 'Rotate the model and use Clay mode.', false],
+  ]},
+  { id:'tex', pt:'Texturas e materiais', en:'Textures & materials', itens:[
+    ['texqtd',  'Quantidade de texturas dentro do limite', 'Texture count within the limit', '', '', true],
+    ['res',     'Resolução das texturas dentro do limite', 'Texture resolution within the limit', '', '', true],
+    ['pot',     'Texturas em potência de 2', 'Textures in power of two', '512 · 1024 · 2048 px.', '512 · 1024 · 2048 px.', true],
+    ['texok',   'Todas as texturas aparecem (nada rosa/preto)', 'All textures show up (nothing pink/black)', '', '', false],
+    ['pbr',     'Materiais PBR coerentes (metal, rugosidade, normal)', 'Consistent PBR materials (metal, roughness, normal)', '', '', false],
+    ['alpha',   'Transparências sem erros de ordem', 'Transparency without sorting errors', 'Cabelo, cílios, vidros.', 'Hair, eyelashes, glass.', false],
+  ]},
+  { id:'rig', pt:'Rig e animação', en:'Rig & animation', itens:[
+    ['anims',   'Animações tocam corretamente', 'Animations play correctly', 'Use o seletor de animação na barra.', 'Use the animation picker in the toolbar.', false],
+    ['inf',     'Máx. 4 influências por vértice', 'Max 4 influences per vertex', 'Limite comum de engines e WebGL.', 'Common engine and WebGL limit.', true],
+    ['deform',  'Deformação sem quebras nas juntas', 'No breaks at the joints when deforming', '', '', false],
+  ]},
+  { id:'vis', pt:'Visual na web', en:'Look on the web', itens:[
+    ['luz',     'Iluminação e exposição corretas', 'Correct lighting and exposure', 'Teste os três fundos.', 'Try all three backgrounds.', false],
+    ['camera',  'Câmera inicial enquadra bem o modelo', 'Initial camera frames the model well', 'Clique em Centralizar.', 'Click Center.', false],
+    ['fps',     'Roda fluido (FPS)', 'Runs smoothly (FPS)', 'Medido com o modelo girando.', 'Measured while the model spins.', true],
+    ['ar',      'AR funciona no celular', 'AR works on the phone', 'Abra esta página no celular e toque no ícone de AR.', 'Open this page on a phone and tap the AR icon.', false],
+  ]},
+];
+const TODOS = GRUPOS.flatMap(g => g.itens.map(i => i[0]));
+
+// ---------- estado (salvo por modelo no navegador)
+let modelo = null, analise = null, medidas = {}, st = novoEstado();
+function novoEstado(){ return { itens:{}, notas:{}, meta:{} }; }
+const chave = () => 'qa3d:' + (modelo ? modelo.nome : '-');
+function salvar(){ try{ localStorage.setItem(chave(), JSON.stringify(st)); }catch(e){} }
+function carregarEstado(){ try{ st = JSON.parse(localStorage.getItem(chave()) || 'null') || novoEstado(); }catch(e){ st = novoEstado(); } }
+
+// ---------- formulário
+function desenharGrupos(){
+  $('groups').innerHTML = GRUPOS.map((g, gi) => `
+    <details class="grp" open data-g="${g.id}">
+      <summary><span class="gn">${String(gi+1).padStart(2,'0')}</span><b>${L(g.pt, g.en)}</b><span class="gc" data-gc="${g.id}"></span></summary>
+      <div class="items">${g.itens.map(([id, pt, en, hpt, hen, auto]) => `
+        <div class="it" data-i="${id}">
+          <div class="lbl">${L(pt, en)}${auto ? `<span class="auto">auto</span>` : ''}</div>
+          <div class="seg">
+            <button type="button" data-s="ok">${L('OK','OK')}</button><button type="button" data-s="fail">${L('Falha','Fail')}</button><button type="button" data-s="na">N/A</button>
+          </div>
+          <div class="hint"><span class="val" data-v="${id}"></span>${(hpt || hen) ? `<span>${L(hpt, hen)}</span>` : ''}</div>
+        </div>`).join('')}
+      </div>
+      <div class="note"><textarea class="inp" rows="2" data-n="${g.id}" placeholder="${L('Notas deste grupo…','Notes for this group…')}"></textarea></div>
+    </details>`).join('');
+  atualizarForm();
+}
+function atualizarForm(){
+  for(const id of TODOS){
+    const s = st.itens[id]?.s, row = document.querySelector(`.it[data-i="${id}"]`); if(!row) continue;
+    row.className = 'it' + (s ? ' s-' + s : '');
+    row.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.s === s));
+    const v = row.querySelector('[data-v]'); const txt = st.itens[id]?.v || '';
+    v.textContent = txt ? txt + ' · ' : '';
+  }
+  document.querySelectorAll('[data-n]').forEach(t => t.value = st.notas[t.dataset.n] || '');
+  for(const k of ['proj','resp','data','obs']) if($('m-' + k)) $('m-' + k).value = st.meta[k] ?? $('m-' + k).value;
+  if(st.meta.plat) $('m-plat').value = st.meta.plat;
+  resumo();
+}
+function resumo(){
+  const c = {ok:0, fail:0, na:0};
+  for(const id of TODOS){ const s = st.itens[id]?.s; if(s) c[s]++; }
+  const tot = TODOS.length, feito = c.ok + c.fail + c.na;
+  $('bar').innerHTML = ['ok','fail','na'].map(k => `<i class="b-${k}" style="width:${c[k]/tot*100}%"></i>`).join('');
+  $('counts').innerHTML = `<span><b>${c.ok}</b>OK</span><span><b>${c.fail}</b>${L('falhas','fails')}</span><span><b>${c.na}</b>N/A</span><span><b>${tot - feito}</b>${L('pendentes','pending')}</span>`;
+  const v = $('verdict');
+  if(c.fail){ v.className = 'verdict fail'; v.textContent = L('Reprovado','Failed'); }
+  else if(feito < tot){ v.className = 'verdict run'; v.textContent = L(`Em andamento · ${feito}/${tot}`, `In progress · ${feito}/${tot}`); }
+  else { v.className = 'verdict ok'; v.textContent = L('Aprovado','Approved'); }
+  for(const g of GRUPOS){
+    const n = g.itens.filter(i => st.itens[i[0]]?.s).length, f = g.itens.filter(i => st.itens[i[0]]?.s === 'fail').length;
+    const el = document.querySelector(`[data-gc="${g.id}"]`); if(el) el.textContent = `${n}/${g.itens.length}` + (f ? ' · ' + f + ' ✖' : '');
+  }
+}
+$('groups').addEventListener('click', e => {
+  const b = e.target.closest('.seg button'); if(!b) return;
+  const id = b.closest('.it').dataset.i, cur = st.itens[id] || {};
+  st.itens[id] = {...cur, s: cur.s === b.dataset.s ? undefined : b.dataset.s, manual:true};
+  salvar(); atualizarForm();
+});
+$('groups').addEventListener('input', e => { const n = e.target.dataset.n; if(n){ st.notas[n] = e.target.value; salvar(); } });
+for(const k of ['proj','resp','data','obs','plat']) $('m-' + k).addEventListener('input', e => { st.meta[k] = e.target.value; salvar(); if(k === 'plat') autoChecks(true); });
+
+// ---------- verificações automáticas (análise do arquivo + medições no navegador)
+function marcar(id, ok, valor, forcar){
+  const cur = st.itens[id] || {};
+  if(cur.manual && !forcar){ st.itens[id] = {...cur, v: valor}; return; }   // resposta manual: só atualiza o valor medido
+  st.itens[id] = { s: ok === null ? 'na' : ok ? 'ok' : 'fail', v: valor, auto:true };
+}
+function autoChecks(forcar){
+  const lim = LIMITES[$('m-plat').value] || LIMITES.web, r = analise;
+  if(medidas.erro){ marcar('abre', false, L('erro ao abrir','failed to open'), forcar); }
+  else if(medidas.carga !== undefined) marcar('abre', true, L('abriu','opened'), forcar);
+  if(medidas.bytes) marcar('tamanho', medidas.bytes / 1048576 <= lim.mb, nf(medidas.bytes / 1048576, 1) + ' MB / ≤ ' + lim.mb + ' MB', forcar);
+  if(medidas.carga !== undefined) marcar('tempo', medidas.carga <= lim.carga, nf(medidas.carga, 1) + ' s / ≤ ' + lim.carga + ' s', forcar);
+  if(medidas.fps) marcar('fps', medidas.fps >= lim.fps, nf(medidas.fps) + ' FPS / ≥ ' + lim.fps, forcar);
+  if(r){
+    const ext = r.extensions || [], comp = ext.filter(x => /draco|meshopt|basisu|ktx/i.test(x));
+    marcar('compr', comp.length ? true : null, comp.length ? comp.map(x => x.replace(/^(KHR|EXT)_/, '')).join(', ') : L('sem compressão','not compressed'), forcar);
+    marcar('tris', r.totals.tris <= lim.tris, nf(r.totals.tris) + ' / ≤ ' + nf(lim.tris), forcar);
+    marcar('draw', r.materials.length <= lim.mats, `${r.materials.length} ${L('materiais','materials')} · ${r.totals.draws} draw calls / ≤ ${lim.mats}`, forcar);
+    const maxRes = r.textures.reduce((m, t) => Math.max(m, t.w, t.h), 0), npot = r.textures.filter(t => t.w && !(isPOT(t.w) && isPOT(t.h)));
+    marcar('texqtd', r.textures.length <= lim.tex, r.textures.length + ' / ≤ ' + lim.tex, forcar);
+    marcar('res', r.textures.length ? maxRes <= lim.res : null, r.textures.length ? L('maior: ','largest: ') + maxRes + ' px / ≤ ' + lim.res : L('sem texturas','no textures'), forcar);
+    marcar('pot', r.textures.length ? !npot.length : null, r.textures.length ? (npot.length ? npot.length + L(' fora do padrão',' not power of two') : L('todas','all')) : L('sem texturas','no textures'), forcar);
+    const rg = r.rig;
+    marcar('inf', !rg.skinned ? null : rg.infLidas ? rg.maxInf <= lim.inf : null, !rg.skinned ? L('sem skin','no skin') : rg.infLidas ? rg.maxInf + ' / ≤ ' + lim.inf : L('? (Draco)','? (Draco)'), forcar);
+    if(!r.anims.length) marcar('anims', null, L('sem animações','no animations'), forcar);
+    else { const c = st.itens.anims || {}; st.itens.anims = {...c, v: r.anims.length + ' ' + L('animação(ões)','animation(s)')}; }
+  }
+  if(medidas.dim){ for(const id of ['escala','pivo']){ const c = st.itens[id] || {}; st.itens[id] = {...c, v: id === 'escala' ? medidas.dim : medidas.base}; } }
+  salvar(); atualizarForm();
+}
+
+// ---------- visualizador (mesmo da Galeria)
+const mv = $('mv'), viewer = $('viewer');
+let clay = false, rotate = true, urlLocal = null, t0 = 0;
+const fundos = ['bg-dark','bg-yolk','bg-light']; let fundo = 0;
+
+function abrir(m){
+  modelo = m; analise = null; medidas = {}; carregarEstado();
+  if(!st.meta.data) st.meta.data = new Date().toISOString().slice(0,10);
+  $('v-cat').textContent = m.local ? 'Pré-visualização local' : 'Modelo do site'; $('v-name').textContent = m.nome;
+  $('err').classList.remove('show'); $('measures').innerHTML = '';
+  desenharGrupos();
+  t0 = performance.now();
+  mv.cameraOrbit = 'auto auto auto'; mv.cameraTarget = 'auto auto auto'; mv.fieldOfView = 'auto';
+  mv.src = m.arquivo;
+  analisar(m);
+}
+async function analisar(m){
+  const ficha = $('ficha');
+  try{
+    const buf = m.blob ? await m.blob.arrayBuffer() : await (await fetch(m.arquivo)).arrayBuffer();
+    if(modelo !== m) return;
+    medidas.bytes = m.bytesOrig || buf.byteLength;
+    analise = Ficha3D.analisar(buf, m.arquivoNome || m.arquivo.split('/').pop());
+    ficha.hidden = false; Ficha3D.render(ficha, analise);
+  }catch(e){ console.warn('QA: análise', e); ficha.hidden = true; }
+  autoChecks(false);
+}
+mv.addEventListener('load', () => {
+  medidas.carga = (performance.now() - t0) / 1000;
+  if(clay) aplicarArgila();
+  const anims = mv.availableAnimations || [], sel = $('t-anim');
+  sel.hidden = anims.length === 0;
+  sel.innerHTML = anims.map(n => `<option>${esc(n)}</option>`).join('');
+  if(anims.length){ const pref = anims.find(n => /idle|dance|walk/i.test(n)) || anims[0]; sel.value = pref; mv.animationName = pref; mv.play(); }
+  // medidas (metros) e base do modelo
+  const d = mv.getDimensions(), c = mv.getBoundingBoxCenter(), base = c.y - d.y / 2;
+  medidas.d = {x:d.x, y:d.y, z:d.z}; medidas.dim = `${nf(d.x,2)} × ${nf(d.y,2)} × ${nf(d.z,2)} m`;
+  medidas.y = base; medidas.base = L('base em y = ','base at y = ') + nf(base, 2) + ' m';
+  quadroMedidas();
+  autoChecks(false);
+  medirFps();
+});
+mv.addEventListener('error', () => { $('err').classList.add('show'); medidas.erro = true; autoChecks(false); });
+
+// FPS médio por 3 s com o modelo girando
+function medirFps(){
+  const m = modelo; let n = 0; const ini = performance.now();
+  (function quadro(t){
+    if(modelo !== m) return;
+    n++;
+    if(t - ini < 3000) return requestAnimationFrame(quadro);
+    medidas.fps = n / ((t - ini) / 1000);
+    quadroMedidas();
+    autoChecks(false);
+  })(ini);
+}
+// quadro de medidas no canto do visualizador
+function quadroMedidas(){
+  if(medidas.y === undefined){ $('measures').innerHTML = ''; return; }
+  medidas.base = L('base em y = ','base at y = ') + nf(medidas.y, 2) + ' m';
+  const d = medidas.d; if(d) medidas.dim = `${nf(d.x,2)} × ${nf(d.y,2)} × ${nf(d.z,2)} m`;
+  $('measures').innerHTML = `${L('Medidas','Size')} <b>${medidas.dim}</b><br>${L('Base','Base')} <b>y = ${nf(medidas.y,2)} m</b><br>${L('Carga','Load')} <b>${nf(medidas.carga,1)} s</b>` +
+    (medidas.fps ? `<br>FPS <b>${nf(medidas.fps)}</b>` : '');
+}
+
+function aplicarArgila(){
+  for(const mat of mv.model?.materials || []){
+    const pbr = mat.pbrMetallicRoughness;
+    pbr.setBaseColorFactor([0.78,0.72,0.64,1]);
+    pbr.baseColorTexture?.setTexture(null); pbr.metallicRoughnessTexture?.setTexture(null);
+    pbr.setMetallicFactor(0); pbr.setRoughnessFactor(0.55);
+    mat.emissiveTexture?.setTexture(null); mat.setEmissiveFactor?.([0,0,0]);
+  }
+}
+$('t-clay').onclick = () => { clay = !clay; $('t-clay').classList.toggle('on', clay); if(clay) aplicarArgila(); else { const s = mv.src; mv.src = ''; mv.src = s; } };
+$('t-rotate').onclick = () => { rotate = !rotate; mv.autoRotate = rotate; $('t-rotate').classList.toggle('on', rotate); };
+$('t-bg').onclick = () => { viewer.classList.remove(fundos[fundo]); fundo = (fundo+1)%fundos.length; viewer.classList.add(fundos[fundo]); };
+$('t-anim').onchange = e => { mv.animationName = e.target.value; mv.play(); };
+$('t-reset').onclick = () => { mv.cameraOrbit = 'auto auto auto'; mv.cameraTarget = 'auto auto auto'; mv.fieldOfView = 'auto'; mv.jumpCameraToGoal(); };
+$('t-full').onclick = () => document.fullscreenElement ? document.exitFullscreen() : viewer.requestFullscreen();
+
+// ---------- origem do modelo: lista do site ou arquivo do computador
+$('src').innerHTML = MODELOS.map((m, i) => `<option value="${i}">${esc(m.nome)}</option>`).join('');
+$('src').onchange = e => { if(e.target.value !== 'local') abrir(MODELOS[+e.target.value]); };
+async function carregarArquivo(lista){
+  const files = [...(lista || [])];
+  const f = files.find(x => /\.(glb|gltf)$/i.test(x.name)) || files.find(x => /\.fbx$/i.test(x.name));
+  if(!f) return alert(L('Escolha um arquivo .glb, .gltf ou .fbx','Choose a .glb, .gltf or .fbx file'));
+  const ext = f.name.split('.').pop().toLowerCase(); let blob = f;
+  if(ext === 'fbx'){
+    $('v-cat').textContent = L('Convertendo FBX → GLB…','Converting FBX → GLB…'); $('v-name').textContent = f.name;
+    try{ blob = await Ficha3D.fbxParaGlb(f, new Map(files.filter(x => x !== f).map(x => [x.name.toLowerCase(), x]))); }
+    catch(e){ console.error(e); $('err').classList.add('show'); return; }
+  }
+  if(urlLocal) URL.revokeObjectURL(urlLocal);
+  urlLocal = URL.createObjectURL(blob);
+  let opt = $('src').querySelector('option[value="local"]');
+  if(!opt){ opt = document.createElement('option'); opt.value = 'local'; $('src').appendChild(opt); }
+  opt.textContent = f.name; $('src').value = 'local';
+  abrir({ nome:f.name, arquivo:urlLocal, blob, local:true, bytesOrig:f.size, arquivoNome: ext === 'fbx' ? f.name.replace(/\.fbx$/i, '.glb') : f.name });
+}
+$('file').onchange = e => carregarArquivo(e.target.files);
+['dragenter','dragover'].forEach(ev => viewer.addEventListener(ev, e => { e.preventDefault(); viewer.classList.add('drag'); }));
+['dragleave','drop'].forEach(ev => viewer.addEventListener(ev, e => { e.preventDefault(); viewer.classList.remove('drag'); }));
+viewer.addEventListener('drop', e => carregarArquivo(e.dataTransfer.files));
+
+// ---------- ações
+$('b-auto').onclick = () => { for(const id of TODOS) if(st.itens[id]?.auto || st.itens[id]?.manual) delete st.itens[id].manual; autoChecks(true); };
+$('b-clear').onclick = () => {
+  if(!confirm(L('Limpar todas as respostas deste modelo?','Clear every answer for this model?'))) return;
+  const meta = st.meta; st = novoEstado(); st.meta = meta; autoChecks(true);
+};
+$('b-export').onclick = () => {
+  const S = {ok:'✅ OK', fail:'❌ ' + L('Falha','Fail'), na:'➖ N/A'};
+  const lim = LIMITES[$('m-plat').value];
+  let md = `# ${L('Relatório de QA 3D','3D QA report')}, ${modelo ? modelo.nome : ''}\n\n` +
+    `- ${L('Projeto','Project')}: ${st.meta.proj || '—'}\n- ${L('Responsável','Owner')}: ${st.meta.resp || '—'}\n- ${L('Data','Date')}: ${st.meta.data || '—'}\n` +
+    `- ${L('Plataforma','Platform')}: ${$('m-plat').selectedOptions[0].text}\n- ${L('Navegador','Browser')}: ${$('m-nav').value}\n` +
+    `- ${L('Resultado','Result')}: **${$('verdict').textContent}**\n\n`;
+  if(analise) md += `${L('Ficha','Sheet')}: ${nf(analise.totals.tris)} ${L('triângulos','triangles')} · ${analise.materials.length} ${L('materiais','materials')} · ${analise.textures.length} ${L('texturas','textures')} · ${analise.rig.bones} ${L('ossos','bones')} · ${nf((medidas.bytes||0)/1048576,1)} MB\n\n`;
+  for(const g of GRUPOS){
+    md += `## ${L(g.pt, g.en)}\n\n| ${L('Item','Item')} | ${L('Status','Status')} | ${L('Medido','Measured')} |\n|---|---|---|\n`;
+    for(const [id, pt, en] of g.itens){ const x = st.itens[id] || {}; md += `| ${L(pt, en)} | ${x.s ? S[x.s] : L('pendente','pending')} | ${x.v || ''} |\n`; }
+    if(st.notas[g.id]) md += `\n${L('Notas','Notes')}: ${st.notas[g.id]}\n`;
+    md += '\n';
+  }
+  if(st.meta.obs) md += `## ${L('Observações gerais','General notes')}\n\n${st.meta.obs}\n`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([md], {type:'text/markdown'}));
+  a.download = `QA_${(modelo ? modelo.nome : 'modelo').replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '_')}.md`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// navegador em uso (preenchido automaticamente)
+$('m-nav').value = (() => { const u = navigator.userAgent; const m = u.match(/(Edg|OPR|Chrome|Firefox|Version)\/(\d+)/); const n = m ? ({Edg:'Edge',OPR:'Opera',Chrome:'Chrome',Firefox:'Firefox',Version:'Safari'})[m[1]] + ' ' + m[2] : 'Navegador'; return n + (/Mobi/.test(u) ? ' · mobile' : ''); })();
+// troca de idioma: redesenha o formulário e a ficha
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(() => { desenharGrupos(); quadroMedidas(); autoChecks(false); if(analise) Ficha3D.render($('ficha'), analise); }, 0); });
+
+abrir(MODELOS[0]);
+</script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>

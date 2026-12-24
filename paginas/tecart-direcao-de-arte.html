@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Direção de arte | Doug Phil</title>
+<meta name="description" content="A linguagem visual do projeto e o processo de revisão que mantém todos na mesma direção.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Inter+Tight:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pagina.css">
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+<!-- Página gerada por gerar-paginas.ps1 a partir de conteudo.json -->
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+</nav>
+
+<header class="head"><div class="wrap">
+  <span class="eyebrow">TecArt · Direção de arte</span>
+  <h1>Direção de <span>arte</span></h1>
+  <p>A linguagem visual do projeto e o processo de revisão que mantém todos na mesma direção.</p>
+  
+</div></header>
+
+<section class="wrap blocos n3">
+  <article class="card"><span class="n">01</span><h3>Guia de estilo</h3><p>Paleta, formas, materiais e referências aprovadas.</p></article>
+  <article class="card"><span class="n">02</span><h3>Revisões</h3><p>Rodadas de feedback com marcações claras e prazos definidos.</p></article>
+  <article class="card"><span class="n">03</span><h3>Qualidade final</h3><p>Checklist de entrega antes de qualquer arquivo sair do estúdio.</p></article>
+</section>
+
+<section class="wrap irmas" data-grupo="tecart"></section>
+
+<section class="cta"><div class="wrap">
+  <h2>Vamos conversar sobre o <span>seu projeto?</span></h2>
+  <p>Conte o que você precisa e receba uma proposta pelo WhatsApp.</p>
+  <a class="btn btn-primary" href="../index.html#contato">Fale comigo</a>
+</div></section>
+
+<footer><div class="wrap">Direção de arte</div></footer>
+
+<script src="../whatsapp.js"></script>
+<script>window.EN_EXTRA = {"Direção de arte | Doug Phil":"Art direction | Doug Phil","TecArt · Direção de arte":"TecArt · Art direction","Direção de":"Art","arte":"direction","A linguagem visual do projeto e o processo de revisão que mantém todos na mesma direção.":"The project\u0027s visual language and the review process that keeps everyone heading the same way.","Modelo genérico · revise antes de publicar":"Generic template · review before publishing","Nesta seção":"In this section","Vamos conversar sobre o":"Let\u0027s talk about","seu projeto?":"your project?","Conte o que você precisa e receba uma proposta pelo WhatsApp.":"Tell us what you need and get a proposal on WhatsApp.","Fale comigo":"Talk to me","← Voltar ao portfólio":"← Back to portfolio","Preferências de cookies":"Cookie preferences","Guia de estilo":"Style guide","Paleta, formas, materiais e referências aprovadas.":"Palette, shapes, materials and approved references.","Revisões":"Reviews","Rodadas de feedback com marcações claras e prazos definidos.":"Feedback rounds with clear notes and set deadlines.","Qualidade final":"Final quality","Checklist de entrega antes de qualquer arquivo sair do estúdio.":"Delivery checklist before any file leaves the studio."};</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+<script>
+/* "Nesta seção": os outros itens do mesmo menu (lidos de site.js) */
+(function () {
+  var box = document.querySelector('.irmas[data-grupo]'); if (!box || !window.SITE) return;
+  var m = SITE.MENU.filter(function (x) { return x.id === box.dataset.grupo; })[0]; if (!m) return;
+  var aqui = location.pathname.split('/').pop();
+  box.innerHTML = '<h6>Nesta seção</h6><div class="lista">' + m.itens.map(function (i) {
+    var a = new URL(i.h, document.querySelector('script[src$="site.js"]').src).href;
+    var e = new URL(a).pathname.split('/').pop() === aqui && a.indexOf('#') < 0;
+    return '<a' + (e ? ' class="aqui"' : '') + ' href="' + a + '"><span>' + (i.n || '↳') + '</span><b>' + i.t + '</b></a>';
+  }).join('') + '</div>';
+})();
+</script>
+</body>
+</html>

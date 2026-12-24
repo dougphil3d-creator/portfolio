@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luta | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<style>
+  /* mesmo template da Galeria 3D */
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --cyan:#28F0FF; --pink:#FF2E9A;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:13px 28px;font-weight:700;font-size:13px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:18px}
+  /* subabas do QA */
+  .subtabs{display:inline-flex;gap:4px;padding:4px;margin-bottom:22px;border:1px solid var(--line);border-radius:30px;background:var(--bg-2)}
+  .subtabs a{padding:7px 18px;border-radius:30px;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);transition:.2s}
+  .subtabs a:hover{color:var(--text)}
+  .subtabs a.on{background:var(--yolk);color:var(--on-acc)}
+  .subtabs + .eyebrow{display:block}
+  /* banner do topo com a imagem do próprio game, mesma estrutura, só o fundo muda */
+  .head.com-capa{background:
+      linear-gradient(90deg,rgba(var(--bg-rgb),.96) 0%,rgba(var(--bg-rgb),.78) 34%,rgba(var(--bg-rgb),.1) 62%,rgba(var(--bg-rgb),0) 100%),
+      linear-gradient(0deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),0) 22%),
+      var(--banner) 72% 62%/cover no-repeat}
+  .head.com-capa::before{display:none}
+  @media (max-width:760px){ .head.com-capa{background:linear-gradient(0deg,rgba(var(--bg-rgb),.9),rgba(var(--bg-rgb),.55)),var(--banner) 75% 60%/cover no-repeat} }
+  .head{--banner:url(../imagem_meta_v2/games/jogo-neon-clash_dougphil.jpg)}
+
+  /* ---------- jogo ---------- */
+  .game{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#07060d;height:min(74vh,780px);min-height:460px;user-select:none}
+  .game canvas{display:block;width:100%;height:100%}
+  /* HUD: barras de vida e energia */
+  .hud{position:absolute;left:0;right:0;top:0;z-index:2;display:grid;grid-template-columns:1fr 110px 1fr;gap:18px;align-items:start;padding:20px 26px;pointer-events:none}
+  .side .nm{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+  .side.r .nm{flex-direction:row-reverse}
+  .pips{display:flex;gap:5px}
+  .pips i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.35)}
+  .pips i.on{background:var(--yolk);border-color:var(--yolk);box-shadow:0 0 8px var(--yolk)}
+  .bar{position:relative;height:20px;margin-top:6px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:3px;overflow:hidden;transform:skewX(-14deg)}
+  .side.r .bar{transform:skewX(14deg)}
+  .bar i{position:absolute;top:0;bottom:0;left:0}
+  .side.r .bar i{left:auto;right:0}
+  .bar .ghost{background:#fff;opacity:.75;transition:width .6s .25s}
+  .bar .hp{background:linear-gradient(180deg,#FFE27A,var(--yolk) 55%,var(--yolk-deep));transition:width .08s}
+  .bar .hp.low{background:linear-gradient(180deg,#ff8a8a,#ff3b3b 55%,#b30f0f)}
+  .en{height:8px;margin-top:6px;width:72%}
+  .side.r .en{margin-left:auto}
+  .en .fill{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+  .side.r .en .fill{background:var(--pink);box-shadow:0 0 10px var(--pink)}
+  .en.full .fill{animation:pulsa .5s infinite alternate}
+  @keyframes pulsa{to{filter:brightness(1.8)}}
+  .en-lbl{font-size:10px;font-weight:800;letter-spacing:.2em;color:var(--muted);margin-top:4px;text-transform:uppercase}
+  .side.r .en-lbl{text-align:right}
+  .timer{text-align:center;font-size:44px;font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(var(--a1),.5)}
+  .timer small{display:block;font-size:10px;letter-spacing:.22em;color:var(--muted);margin-top:6px;font-weight:700}
+  .banner{position:absolute;left:0;right:0;top:42%;z-index:3;text-align:center;font-size:clamp(46px,8vw,110px);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;pointer-events:none;opacity:0;transform:scale(1.6);transition:opacity .2s,transform .25s;-webkit-text-stroke:2px rgba(0,0,0,.4);text-shadow:0 0 30px rgba(var(--a1),.7)}
+  .banner.show{opacity:1;transform:scale(1)}
+  .banner.ko{color:var(--pink);text-shadow:0 0 40px var(--pink)}
+  .keys{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);z-index:2;display:flex;gap:2px;padding:6px 10px;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:40px;font-size:12px;color:var(--muted);pointer-events:none;white-space:nowrap}
+  .keys span{padding:4px 8px}
+  .keys b{color:var(--text);border:1px solid var(--line);border-radius:4px;padding:1px 6px;margin-right:6px;font-size:11px}
+  .overlay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at center,rgba(7,6,13,.55),rgba(7,6,13,.9))}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-size:clamp(36px,5vw,64px);font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+  .overlay h2 span{color:var(--pink);text-shadow:0 0 24px rgba(255,46,154,.6)}
+  .overlay p{color:var(--muted);margin:14px auto 26px;font-size:16px;max-width:520px}
+  .flash{position:absolute;inset:0;z-index:1;pointer-events:none;background:#fff;opacity:0}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px;margin-top:60px}
+  @media (max-width:960px){ .wrap{padding:0 20px} .keys{display:none} .hud{grid-template-columns:1fr 70px 1fr;padding:14px} .timer{font-size:30px} }
+</style>
+<style>
+  /* modo capa (?capa): mostra só a cena do jogo, para gerar a imagem do banner e do cartão */
+  html.capa body>:not(main){display:none!important}
+  html.capa main{max-width:none!important;padding:0!important;margin:0!important}
+  html.capa .game{height:100vh!important;min-height:0!important;border:0!important;border-radius:0!important}
+  html.capa .game>:not(canvas){display:none!important}
+  html.capa .game:has(#capa-img)>canvas:not(#capa-img){display:none!important}
+  html.capa #capa-img{width:100%;height:100%;display:block}
+</style><script>if(/[?&]capa/.test(location.search))document.documentElement.classList.add('capa')</script>
+<link rel="stylesheet" href="../tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="../tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="../index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="../logo3d.js"></script>
+    <a href="../index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="../galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="../galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="../galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="../galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="../validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab active" href="../qa.html"><span class="n">06</span>QA</a>
+    <a class="tab" href="../pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab" href="../conceito.html"><span class="n">08</span>Conceito</a>
+  </div>
+</nav>
+<script src="../menu-abas.js"></script>
+
+<header class="head com-capa">
+  <div class="wrap">
+    <div class="subtabs" role="navigation" aria-label="QA"><a href="../qa.html">Checklist</a><a href="game.html">Game</a><a class="on" href="luta.html">Luta</a><a href="vila.html">Vila</a><a href="vila-sombria.html">Sombria</a><a href="vila-a1.html">A1</a><a href="mercado.html">Mercado</a></div>
+    <span class="eyebrow">Aba 06 · QA · Game de luta</span>
+    <h1>Neon <span>Clash</span></h1>
+    <p>Luta 1 contra 1 entre dois lutadores low poly cyber. Barra de vida, barra de energia e um golpe especial quando a energia enche. Vence quem ganhar 2 rounds.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="game" id="game">
+    <div class="flash" id="flash"></div>
+    <div class="hud">
+      <div class="side l">
+        <div class="nm"><span id="n1"></span><span class="pips" id="p1"></span></div>
+        <div class="bar"><i class="ghost" id="g1"></i><i class="hp" id="h1"></i></div>
+        <div class="bar en" id="e1b"><i class="fill" id="e1"></i></div>
+        <div class="en-lbl" id="el1"></div>
+      </div>
+      <div class="timer"><span id="tm">60</span><small id="rd"></small></div>
+      <div class="side r">
+        <div class="nm"><span id="n2"></span><span class="pips" id="p2"></span></div>
+        <div class="bar"><i class="ghost" id="g2"></i><i class="hp" id="h2"></i></div>
+        <div class="bar en" id="e2b"><i class="fill" id="e2"></i></div>
+        <div class="en-lbl" id="el2"></div>
+      </div>
+    </div>
+    <div class="banner" id="banner"></div>
+    <div class="keys" id="keys"></div>
+    <div class="overlay" id="ov">
+      <div>
+        <h2 id="ov-t"></h2>
+        <p id="ov-p"></p>
+        <button class="btn btn-primary" id="ov-b"></button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 Doug Phil · Game de luta</div></footer>
+<script src="../whatsapp.js"></script>
+
+<script type="module">
+/* =====================================================================
+   Neon Clash, luta 1x1 simples em three.js (lutadores originais)
+   Controles: A / D andar · W ou Espaço pular · S defender
+              J soco · K chute · L especial (com a energia cheia)
+              mouse: clique esquerdo = soco, direito = chute
+   Ajustes rápidos em CONFIG e GOLPES.
+   ===================================================================== */
+import * as THREE from 'three';
+
+const CAPA = /[?&]capa/.test(location.search);   // modo capa: gera a imagem do banner
+const CONFIG = { limite:8.5, vel:4.2, pulo:9.5, gravidade:26, tempoRound:60, roundsParaVencer:2, vidaMax:100 };
+// golpes: dano, alcance, duração total, janela ativa [início, fim], energia ganha ao acertar
+const GOLPES = {
+  soco:     { dano:6,  alcance:1.55, dur:0.30, ativo:[0.08, 0.16], energia:10, empurra:2.5 },
+  chute:    { dano:10, alcance:1.95, dur:0.46, ativo:[0.16, 0.28], energia:14, empurra:4.5 },
+  especial: { dano:18, dur:0.55, solta:0.26, custo:100, vel:11, empurra:7 },
+};
+const $ = id => document.getElementById(id);
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+const L = (pt, en) => EN() ? en : pt;
+
+// ---------- cena
+const box = $('game');
+const renderer = new THREE.WebGLRenderer({ antialias:true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+box.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07060d);
+scene.fog = new THREE.Fog(0x07060d, 18, 46);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 200);
+scene.add(new THREE.HemisphereLight(0x8a7cff, 0x1a0a18, 0.9));
+const sol = new THREE.DirectionalLight(0xffffff, 1.5);
+sol.position.set(4, 12, 8); sol.castShadow = true; sol.shadow.mapSize.set(1024, 1024);
+Object.assign(sol.shadow.camera, { left:-14, right:14, top:10, bottom:-4 });
+scene.add(sol);
+const flat = (c, e = 0x000000, ei = 0) => new THREE.MeshStandardMaterial({ color:c, emissive:e, emissiveIntensity:ei, flatShading:true, roughness:0.55, metalness:0.3 });
+
+// palco: chão neon + cidade low poly ao fundo
+const chao = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), new THREE.MeshStandardMaterial({ color:0x0d0b18, roughness:0.4, metalness:0.4 }));
+chao.rotation.x = -Math.PI/2; chao.receiveShadow = true; scene.add(chao);
+const grid = new THREE.GridHelper(60, 40, 0xff2e9a, 0x2a3a8a); grid.position.y = 0.01; scene.add(grid);
+for(const z of [-1.6, 1.6]){ const f = new THREE.Mesh(new THREE.BoxGeometry(CONFIG.limite*2+2, 0.04, 0.06), new THREE.MeshBasicMaterial({ color: z < 0 ? 0x28f0ff : 0xff2e9a })); f.position.set(0, 0.03, z); scene.add(f); }
+const mJanela = [flat(0x000000, 0x28f0ff, 1.6), flat(0x000000, 0xff2e9a, 1.6), flat(0x000000, 0xf6b21b, 1.4)];
+for(let i = 0; i < 26; i++){
+  const w = 2 + Math.random()*3, h = 4 + Math.random()*12, x = -26 + i*2.1 + Math.random(), z = -12 - Math.random()*10;
+  const p = new THREE.Mesh(new THREE.BoxGeometry(w, h, 2), flat(0x12111f)); p.position.set(x, h/2, z); scene.add(p);
+  for(let j = 0; j < 3; j++){
+    const jan = new THREE.Mesh(new THREE.BoxGeometry(w*0.7, 0.12, 0.05), mJanela[(i+j)%3]);
+    jan.position.set(x, h*(0.35 + j*0.22), z + 1.03); scene.add(jan);
+  }
+}
+const lua = new THREE.Mesh(new THREE.IcosahedronGeometry(3, 0), flat(0x000000, 0xff2e9a, 1.2)); lua.position.set(10, 14, -30); scene.add(lua);
+
+// ---------- lutador low poly cyber
+function criarLutador(neon, casco){
+  const g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo);
+  const mC = flat(casco), mE = flat(0x111119), mN = flat(0x000000, neon, 2.4);
+  const peca = (geo, mat, x, y, z, p = corpo) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; p.add(m); return m; };
+  peca(new THREE.CylinderGeometry(0.46, 0.34, 0.95, 6), mC, 0, 1.45, 0);
+  peca(new THREE.BoxGeometry(0.55, 0.12, 0.3), mN, 0, 1.6, 0.3);
+  peca(new THREE.CylinderGeometry(0.3, 0.38, 0.22, 6), mE, 0, 0.95, 0);                  // cinto
+  const cab = peca(new THREE.DodecahedronGeometry(0.32, 0), mC, 0, 2.18, 0);
+  peca(new THREE.BoxGeometry(0.46, 0.11, 0.2), mN, 0, 2.2, 0.24);                        // visor
+  peca(new THREE.ConeGeometry(0.12, 0.42, 4), mN, 0, 2.55, -0.1).rotation.x = -0.6;      // crista
+  const braco = x => { const b = new THREE.Group(); b.position.set(x, 1.82, 0); corpo.add(b);
+    peca(new THREE.BoxGeometry(0.34, 0.24, 0.4), mE, 0, 0.04, 0, b);                      // ombreira
+    peca(new THREE.BoxGeometry(0.17, 0.62, 0.17), mC, 0, -0.34, 0, b);
+    peca(new THREE.BoxGeometry(0.24, 0.22, 0.24), mN, 0, -0.72, 0, b);                    // luva neon
+    return b; };
+  const perna = x => { const p = new THREE.Group(); p.position.set(x, 0.95, 0); corpo.add(p);
+    peca(new THREE.BoxGeometry(0.23, 0.9, 0.26), mE, 0, -0.45, 0, p);
+    peca(new THREE.BoxGeometry(0.28, 0.1, 0.4), mN, 0, -0.9, 0.06, p);
+    return p; };
+  const r = { g, corpo, cab, bE: braco(-0.55), bD: braco(0.55), pE: perna(-0.2), pD: perna(0.2), mats:[mC, mE], neon };
+  scene.add(g); return r;
+}
+const P1 = { nome:'Volt', ...criarLutador(0x28f0ff, 0x2a3350), cor:0x28f0ff, cpu:false };
+const P2 = { nome:'Nyx',  ...criarLutador(0xff2e9a, 0x3a2236), cor:0xff2e9a, cpu:true };
+const LUT = [P1, P2];
+
+// ---------- efeitos
+const efeitos = [];
+const geoFaisca = new THREE.TetrahedronGeometry(0.1, 0);
+function faiscas(p, cor, n = 16, forca = 9){
+  const mat = new THREE.MeshBasicMaterial({ color:cor });
+  for(let i = 0; i < n; i++){
+    const m = new THREE.Mesh(geoFaisca, mat); m.position.copy(p); scene.add(m);
+    efeitos.push({ m, v: new THREE.Vector3((Math.random()-.5)*forca, Math.random()*forca*0.8, (Math.random()-.5)*forca*0.5), vida:0.45, max:0.45, tipo:'f' });
+  }
+}
+const geoAnel = new THREE.RingGeometry(0.5, 0.62, 16);
+function anel(p, cor, tam = 1){
+  const m = new THREE.Mesh(geoAnel, new THREE.MeshBasicMaterial({ color:cor, transparent:true, side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false }));
+  m.position.copy(p); m.lookAt(camera.position); scene.add(m);
+  efeitos.push({ m, vida:0.28, max:0.28, tipo:'a', tam });
+}
+let tremor = 0, camLenta = 0;
+function flash(f = 0.35){ const el = $('flash'); el.style.transition = 'none'; el.style.opacity = f; requestAnimationFrame(() => { el.style.transition = 'opacity .25s'; el.style.opacity = 0; }); }
+
+// projéteis do golpe especial
+const bolas = [];
+function soltarEspecial(a){
+  const g = new THREE.Group();
+  const nucleo = new THREE.Mesh(new THREE.IcosahedronGeometry(0.32, 0), new THREE.MeshBasicMaterial({ color:0xffffff }));
+  const aura = new THREE.Mesh(new THREE.IcosahedronGeometry(0.6, 1), new THREE.MeshBasicMaterial({ color:a.cor, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false }));
+  g.add(nucleo, aura); g.position.set(a.x + a.lado*0.9, a.y + 1.6, 0); scene.add(g);
+  bolas.push({ g, aura, dono:a, dir:a.lado, vida:2 });
+  anel(g.position.clone(), a.cor, 1.6); flash(0.15);
+}
+
+// ---------- estado da luta
+function zerarLutador(a, x){
+  Object.assign(a, { x, y:0, vy:0, vx:0, vida:CONFIG.vidaMax, energia:0, estado:'parado', t:0, acertou:false, lado: x < 0 ? 1 : -1, pisca:0, passo:0, defendendo:false });
+}
+let fase = 'menu', round = 1, vitorias = [0, 0], tempo = CONFIG.tempoRound, pausaFase = 0, vencedorRound = -1;
+const teclas = new Set();
+
+function iniciarLuta(){ vitorias = [0, 0]; round = 1; novoRound(); }
+function novoRound(){
+  zerarLutador(P1, -3); zerarLutador(P2, 3);
+  for(const b of bolas) scene.remove(b.g); bolas.length = 0;
+  tempo = CONFIG.tempoRound; vencedorRound = -1;
+  $('ov').hidden = true; hud(true);
+  fase = 'intro'; pausaFase = 1.6;
+  mostrarBanner(L(`Round ${round}`, `Round ${round}`));
+  setTimeout(() => { if(fase === 'intro') mostrarBanner(L('Lute!', 'Fight!')); }, 900);
+}
+function mostrarBanner(txt, ko = false){
+  const b = $('banner'); b.textContent = txt; b.className = 'banner' + (ko ? ' ko' : '');
+  requestAnimationFrame(() => b.classList.add('show'));
+}
+function esconderBanner(){ $('banner').classList.remove('show'); }
+function fimRound(venc){
+  fase = 'ko'; pausaFase = 2.6; vencedorRound = venc;
+  if(venc >= 0) vitorias[venc]++;
+  mostrarBanner(venc < 0 ? L('Empate', 'Draw') : 'K.O.', venc >= 0); camLenta = 1.2; flash(0.5);
+  hud();
+}
+
+// ---------- entrada
+addEventListener('keydown', e => {
+  if(fase === 'menu' || fase === 'fim') return;
+  if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code)) e.preventDefault();
+  if(e.repeat) return;
+  teclas.add(e.code);
+  if(fase !== 'luta') return;
+  if(e.code === 'KeyJ') golpe(P1, 'soco');
+  if(e.code === 'KeyK') golpe(P1, 'chute');
+  if(e.code === 'KeyL') golpe(P1, 'especial');
+  if(['KeyW','Space','ArrowUp'].includes(e.code)) pular(P1);
+  if(e.code === 'Escape') pausar();
+});
+addEventListener('keyup', e => teclas.delete(e.code));
+addEventListener('blur', () => teclas.clear());
+box.addEventListener('contextmenu', e => e.preventDefault());
+box.addEventListener('pointerdown', e => { if(fase !== 'luta' || e.target.closest('button')) return; golpe(P1, e.button === 2 ? 'chute' : 'soco'); });
+document.addEventListener('visibilitychange', () => { if(document.hidden && fase === 'luta') pausar(); });
+
+const livre = a => ['parado','andando','pulo'].includes(a.estado);
+function golpe(a, tipo){
+  if(!livre(a) || a.defendendo) return;
+  if(tipo === 'especial'){ if(a.energia < GOLPES.especial.custo || a.y > 0.05) return; a.energia = 0; }
+  a.estado = tipo; a.t = 0; a.acertou = false; a.soltou = false;
+}
+function pular(a){ if(a.y <= 0.001 && livre(a) && !a.defendendo){ a.vy = CONFIG.pulo; a.estado = 'pulo'; } }
+
+// dano: com defesa o golpe tira só 20 %
+function acertar(atk, alvo, dano, empurra, ponto){
+  if(fase !== 'luta') return;                       // depois do K.O. nada mais conta
+  const defendeu = alvo.defendendo && alvo.y <= 0.05 && Math.sign(atk.x - alvo.x) === alvo.lado;
+  if(defendeu){
+    alvo.vida -= dano * 0.2; alvo.vx = -alvo.lado * empurra * 0.5;
+    faiscas(ponto, 0xffffff, 8, 6); anel(ponto, 0x9ad8ff, 0.8);
+    alvo.energia = Math.min(100, alvo.energia + 4);
+  } else {
+    alvo.vida -= dano; alvo.estado = 'dano'; alvo.t = 0; alvo.vx = -alvo.lado * empurra; alvo.pisca = 0.15;
+    if(alvo.y > 0.05) alvo.vy = 4;
+    faiscas(ponto, atk.cor, 18, 10); faiscas(ponto, 0xffffff, 6, 6); anel(ponto, atk.cor, dano > 12 ? 2.2 : 1.2);
+    tremor = Math.min(0.35, 0.08 + dano * 0.012);
+    atk.energia = Math.min(100, atk.energia + (GOLPES[atk.estado]?.energia || 6));
+    alvo.energia = Math.min(100, alvo.energia + 6);
+  }
+  alvo.vida = Math.max(0, alvo.vida);
+  hud();
+  if(alvo.vida <= 0){ alvo.estado = 'ko'; alvo.t = 0; alvo.vy = 6; alvo.vx = -alvo.lado * 6; fimRound(LUT.indexOf(atk)); }
+}
+
+// ---------- CPU simples
+let cpuTempo = 0, cpuAcao = null;
+function cpu(dt){
+  const a = P2, o = P1, dist = Math.abs(o.x - a.x);
+  cpuTempo -= dt;
+  a.defendendo = cpuAcao === 'defender' && cpuTempo > 0;
+  const ameaca = (['soco','chute'].includes(o.estado) && dist < 2.4) || bolas.some(b => b.dono === o && Math.abs(b.g.position.x - a.x) < 3.5);
+  if(ameaca && cpuAcao !== 'defender' && Math.random() < dt * 9){ cpuAcao = 'defender'; cpuTempo = 0.45; }
+  if(cpuTempo > 0) return cpuAcao === 'avancar' ? a.lado : cpuAcao === 'recuar' ? -a.lado : 0;
+  if(!livre(a)) return 0;
+  const r = Math.random();
+  if(dist > 2.3){
+    if(a.energia >= 100 && r < 0.6){ golpe(a, 'especial'); cpuAcao = null; cpuTempo = 0.6; }
+    else if(r < 0.12){ pular(a); cpuAcao = 'avancar'; cpuTempo = 0.4; }
+    else { cpuAcao = 'avancar'; cpuTempo = 0.25 + Math.random()*0.3; }
+  } else {
+    if(r < 0.42){ golpe(a, 'soco'); cpuAcao = null; cpuTempo = 0.32 + Math.random()*0.35; }
+    else if(r < 0.7){ golpe(a, 'chute'); cpuAcao = null; cpuTempo = 0.5 + Math.random()*0.3; }
+    else if(r < 0.85){ cpuAcao = 'recuar'; cpuTempo = 0.3; }
+    else { cpuAcao = 'defender'; cpuTempo = 0.4; }
+  }
+  return 0;
+}
+
+// ---------- poses (animação procedural)
+const lerp = (o, k, v) => { o[k] += (v - o[k]) * 0.35; };
+function pose(a, dt){
+  a.g.position.set(a.x, a.y, 0);
+  a.g.rotation.y = a.lado > 0 ? Math.PI/2 : -Math.PI/2;
+  const t = a.t, s = a.estado, base = { bE:[-0.9, 0.3], bD:[-1.1, -0.2], pE:[0.25, 0], pD:[-0.2, 0], corpo:0, inc:0 };
+  let bE = [...base.bE], bD = [...base.bD], pE = base.pE[0], pD = base.pD[0], inc = 0, alt = Math.sin(performance.now()/260 + a.x) * 0.03;
+  if(s === 'andando'){ a.passo += dt * 10; pE = Math.sin(a.passo) * 0.6; pD = -pE; alt = Math.abs(Math.sin(a.passo)) * 0.06; }
+  if(s === 'pulo'){ pE = -0.9; pD = 0.5; }
+  if(a.defendendo){ bE = [-2.3, 0.5]; bD = [-2.2, -0.5]; inc = -0.15; }
+  if(s === 'soco'){ const k = t < GOLPES.soco.ativo[1] ? 1 : 0.4; bD = [-Math.PI/2 * (0.4 + 0.6*k) - 0.05, 0]; inc = 0.18 * k; }
+  if(s === 'chute'){ const k = t > 0.1 && t < GOLPES.chute.ativo[1] + 0.05 ? 1 : 0.35; pD = -Math.PI/2 * k * 1.05; pE = 0.35; inc = -0.25 * k; }
+  if(s === 'especial'){ const k = t < GOLPES.especial.solta ? t / GOLPES.especial.solta : 1; bE = [-Math.PI/2 * k, 0.15]; bD = [-Math.PI/2 * k, -0.15]; inc = 0.2 * k; }
+  if(s === 'dano'){ inc = -0.45; bE = [-0.3, 0.6]; bD = [-0.3, -0.6]; }
+  if(s === 'ko'){ inc = -Math.min(1.5, t * 4); }
+  if(s === 'vitoria'){ bD = [-3.0, -0.3]; bE = [-0.5, 0.4]; alt = Math.abs(Math.sin(performance.now()/180)) * 0.15; }
+  lerp(a.bE.rotation, 'x', bE[0]); lerp(a.bE.rotation, 'z', bE[1]);
+  lerp(a.bD.rotation, 'x', bD[0]); lerp(a.bD.rotation, 'z', bD[1]);
+  lerp(a.pE.rotation, 'x', pE); lerp(a.pD.rotation, 'x', pD);
+  lerp(a.corpo.rotation, 'x', inc); a.corpo.position.y = alt;
+  // piscar ao levar golpe
+  a.pisca -= dt;
+  for(const m of a.mats) m.emissive.setHex(a.pisca > 0 ? 0xffffff : 0x000000), m.emissiveIntensity = a.pisca > 0 ? 1.4 : 0;
+}
+
+// ---------- atualização
+function atualizar(dt){
+  const luta = fase === 'luta';
+  // entrada do jogador
+  let dirP1 = 0;
+  if(luta){
+    P1.defendendo = (teclas.has('KeyS') || teclas.has('ArrowDown')) && P1.y <= 0.05 && livre(P1);
+    dirP1 = (teclas.has('KeyD') || teclas.has('ArrowRight')) - (teclas.has('KeyA') || teclas.has('ArrowLeft'));
+  } else P1.defendendo = false;
+  const dirP2 = luta ? cpu(dt) : 0;
+  if(!luta) P2.defendendo = false;
+
+  for(const [a, dir] of [[P1, dirP1], [P2, dirP2]]){
+    const o = a === P1 ? P2 : P1;
+    a.t += dt;
+    if(a.estado !== 'ko' && a.y <= 0.05 && ['parado','andando'].includes(a.estado)) a.lado = o.x > a.x ? 1 : -1;
+    // andar
+    if(livre(a) && !a.defendendo && dir){ a.x += dir * CONFIG.vel * (Math.sign(dir) === a.lado ? 1 : 0.75) * dt; if(a.y <= 0.05) a.estado = 'andando'; }
+    else if(a.estado === 'andando') a.estado = 'parado';
+    // física
+    a.x += a.vx * dt; a.vx *= Math.pow(0.0015, dt);
+    a.vy -= CONFIG.gravidade * dt; a.y += a.vy * dt;
+    if(a.y <= 0){ a.y = 0; a.vy = 0; if(a.estado === 'pulo') a.estado = 'parado'; }
+    a.x = THREE.MathUtils.clamp(a.x, -CONFIG.limite, CONFIG.limite);
+    // golpes em andamento
+    const G = GOLPES[a.estado];
+    if(G && a.estado !== 'especial'){
+      if(!a.acertou && a.t >= G.ativo[0] && a.t <= G.ativo[1] && o.estado !== 'ko'){
+        const dx = (o.x - a.x) * a.lado, alturaOk = Math.abs((o.y) - (a.y)) < 1.3;
+        if(dx > 0 && dx < G.alcance && alturaOk){
+          a.acertou = true;
+          const ponto = new THREE.Vector3(a.x + a.lado * Math.min(dx, G.alcance) * 0.85, a.y + (a.estado === 'chute' ? 1.25 : 1.75), 0.3);
+          acertar(a, o, G.dano, G.empurra, ponto);
+        }
+      }
+      if(a.t >= G.dur) a.estado = a.y > 0.05 ? 'pulo' : 'parado';
+    }
+    if(a.estado === 'especial'){
+      if(!a.soltou && a.t >= GOLPES.especial.solta){ a.soltou = true; soltarEspecial(a); }
+      if(a.t >= GOLPES.especial.dur) a.estado = 'parado';
+    }
+    if(a.estado === 'dano' && a.t > 0.32) a.estado = a.y > 0.05 ? 'pulo' : 'parado';
+  }
+  // não deixar um atravessar o outro
+  const d = P2.x - P1.x;
+  if(Math.abs(d) < 0.9 && Math.abs(P1.y - P2.y) < 1.6 && P1.estado !== 'ko' && P2.estado !== 'ko'){
+    const empurra = (0.9 - Math.abs(d)) / 2 * (Math.sign(d) || 1);
+    P1.x -= empurra; P2.x += empurra;
+  }
+
+  // projéteis
+  for(let i = bolas.length - 1; i >= 0; i--){
+    const b = bolas[i], alvo = b.dono === P1 ? P2 : P1;
+    b.g.position.x += b.dir * GOLPES.especial.vel * dt; b.vida -= dt;
+    b.g.rotation.x += dt * 8; b.g.rotation.y += dt * 6;
+    b.aura.scale.setScalar(1 + Math.sin(performance.now()/50) * 0.12);
+    if(Math.random() < 0.8) faiscas(b.g.position.clone().add(new THREE.Vector3(-b.dir*0.3, 0, 0)), b.dono.cor, 1, 2);
+    // dois especiais se anulam
+    const outra = bolas.find(x => x !== b && x.dono !== b.dono && Math.abs(x.g.position.x - b.g.position.x) < 0.6);
+    if(outra){ faiscas(b.g.position, 0xffffff, 30, 12); anel(b.g.position.clone(), 0xffffff, 2.5); tremor = 0.25; scene.remove(b.g, outra.g); bolas.splice(bolas.indexOf(outra), 1); bolas.splice(bolas.indexOf(b), 1); i = bolas.length; continue; }
+    const acertou = alvo.estado !== 'ko' && Math.abs(alvo.x - b.g.position.x) < 0.65 && Math.abs(alvo.y + 1.4 - b.g.position.y) < 1.3;
+    if(acertou){
+      const at = b.dono.estado; b.dono.estado = b.dono.estado === 'especial' ? 'especial' : b.dono.estado;
+      acertar(b.dono, alvo, GOLPES.especial.dano, GOLPES.especial.empurra, b.g.position.clone());
+      b.dono.estado = at;
+      faiscas(b.g.position, 0xffffff, 20, 12); flash(0.3);
+    }
+    if(acertou || b.vida <= 0 || Math.abs(b.g.position.x) > CONFIG.limite + 3){ scene.remove(b.g); bolas.splice(i, 1); }
+  }
+
+  // relógio do round
+  if(luta){
+    tempo -= dt;
+    if(tempo <= 0){ tempo = 0; fimRound(P1.vida === P2.vida ? -1 : P1.vida > P2.vida ? 0 : 1); }
+    $('tm').textContent = Math.ceil(tempo);
+  }
+  // fases: intro → luta → ko → próximo round / fim
+  if(fase === 'intro'){ pausaFase -= dt; if(pausaFase <= 0){ fase = 'luta'; esconderBanner(); } }
+  if(fase === 'ko'){
+    pausaFase -= dt;
+    if(pausaFase < 1.4 && vencedorRound >= 0){ const v = LUT[vencedorRound]; if(v.estado !== 'ko') v.estado = 'vitoria'; }
+    if(pausaFase <= 0){
+      esconderBanner();
+      const campeao = vitorias.findIndex(v => v >= CONFIG.roundsParaVencer);
+      if(campeao >= 0){ fase = 'fim'; tela('fim', campeao); }
+      else { round++; novoRound(); }
+    }
+  }
+  // energia cheia: brilho
+  $('e1b').classList.toggle('full', P1.energia >= 100); $('e2b').classList.toggle('full', P2.energia >= 100);
+  $('e1').style.width = P1.energia + '%'; $('e2').style.width = P2.energia + '%';
+
+  // efeitos
+  for(let i = efeitos.length - 1; i >= 0; i--){
+    const e = efeitos[i]; e.vida -= dt; const k = Math.max(e.vida / e.max, 0);
+    if(e.tipo === 'f'){ e.v.y -= 18 * dt; e.m.position.addScaledVector(e.v, dt); e.m.rotation.x += dt * 10; e.m.scale.setScalar(k + 0.01); }
+    else { e.m.scale.setScalar((1 - k) * 2.2 * e.tam + 0.2); e.m.material.opacity = k; }
+    if(e.vida <= 0){ scene.remove(e.m); efeitos.splice(i, 1); }
+  }
+}
+
+// ---------- HUD
+function hud(reset){
+  $('n1').textContent = P1.nome + ' · ' + L('você', 'you'); $('n2').textContent = P2.nome + ' · CPU';
+  for(const [i, a] of [[1, P1], [2, P2]]){
+    const w = (a.vida / CONFIG.vidaMax * 100) + '%';
+    $('h' + i).style.width = w; $('h' + i).classList.toggle('low', a.vida < 30);
+    if(reset){ $('g' + i).style.transition = 'none'; $('g' + i).style.width = w; requestAnimationFrame(() => $('g' + i).style.transition = ''); }
+    else $('g' + i).style.width = w;
+    $('p' + i).innerHTML = Array.from({ length: CONFIG.roundsParaVencer }, (_, k) => `<i class="${k < vitorias[i-1] ? 'on' : ''}"></i>`).join('');
+    $('el' + i).textContent = L('Energia', 'Energy');
+  }
+  $('rd').textContent = 'ROUND ' + round;
+  $('keys').innerHTML = `<span><b>A D</b>${L('andar','move')}</span><span><b>W</b>${L('pular','jump')}</span><span><b>S</b>${L('defender','block')}</span><span><b>J</b>${L('soco','punch')}</span><span><b>K</b>${L('chute','kick')}</span><span><b>L</b>${L('especial','special')}</span><span><b>Esc</b>${L('pausa','pause')}</span>`;
+}
+let telaAtual = ['menu'];
+function tela(tipo, venc){
+  telaAtual = [tipo, venc];
+  $('ov').hidden = false;
+  const T = {
+    menu:  [`Neon <span>Clash</span>`, L('Você é o Volt (ciano) contra a Nyx (rosa). Acerte golpes para encher a energia e solte o especial com L.', 'You are Volt (cyan) against Nyx (pink). Land hits to fill your energy and unleash the special with L.'), L('Lutar', 'Fight')],
+    pausa: [L('Pausado', 'Paused'), L('A luta está parada.', 'The fight is on hold.'), L('Continuar', 'Resume')],
+    fim:   [venc === 0 ? L('Você <span>venceu</span>', 'You <span>win</span>') : L('Nyx <span>venceu</span>', 'Nyx <span>wins</span>'), L(`Placar: ${vitorias[0]} × ${vitorias[1]}`, `Score: ${vitorias[0]} × ${vitorias[1]}`), L('Lutar de novo', 'Fight again')],
+  }[tipo];
+  $('ov-t').innerHTML = T[0]; $('ov-p').textContent = T[1]; $('ov-b').textContent = T[2];
+}
+let fasePausada = null;
+function pausar(){ fasePausada = fase; fase = 'pausa'; teclas.clear(); tela('pausa'); }
+$('ov-b').onclick = () => {
+  if(telaAtual[0] === 'pausa'){ fase = fasePausada; $('ov').hidden = true; relogio.getDelta(); return; }
+  iniciarLuta();
+};
+
+// ---------- loop
+const relogio = new THREE.Clock(), cam = new THREE.Vector3(0, 2.4, 14);
+function quadro(){
+  requestAnimationFrame(quadro);
+  let dt = Math.min(relogio.getDelta(), 0.05);
+  if(camLenta > 0){ camLenta -= dt; dt *= 0.3; }
+  if(fase !== 'pausa' && fase !== 'menu') atualizar(dt);
+  for(const a of LUT) pose(a, dt);
+  // câmera: centro entre os lutadores, aproxima quando estão perto
+  const meio = (P1.x + P2.x) / 2, sep = Math.abs(P1.x - P2.x);
+  cam.x += (meio - cam.x) * 0.08; cam.z += (Math.max(11.5, 9 + sep * 0.9) - cam.z) * 0.05;
+  tremor *= Math.pow(0.002, dt);
+  camera.position.set(cam.x + (Math.random()-.5) * tremor, cam.y + (Math.random()-.5) * tremor, cam.z);
+  camera.lookAt(cam.x, 1.85, 0);
+  if(CAPA){ camera.position.set(cam.x - 1.6, 2.1, 9.6); camera.lookAt(cam.x - 3.4, 1.7, 0); }   // modo capa: lutadores de perto, à direita
+  lua.rotation.y += dt * 0.1;
+  renderer.render(scene, camera);
+}
+new ResizeObserver(() => {
+  const w = box.clientWidth, h = box.clientHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+}).observe(box);
+
+// troca de idioma
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(() => { hud(); if(!$('ov').hidden) tela(...telaAtual); }, 0); });
+
+zerarLutador(P1, -3); zerarLutador(P2, 3);
+hud(true); tela('menu'); quadro();
+window.CLASH = { get estado(){ return { fase, round, vitorias:[...vitorias], tempo:Math.ceil(tempo), p1:{ vida:P1.vida, energia:P1.energia, estado:P1.estado, x:+P1.x.toFixed(2) }, p2:{ vida:P2.vida, energia:P2.energia, estado:P2.estado, x:+P2.x.toFixed(2) }, bolas:bolas.length }; }, P1, P2, golpe };
+</script>
+<script src="../site.js"></script>
+<script src="../idioma.js"></script>
+</body>
+</html>

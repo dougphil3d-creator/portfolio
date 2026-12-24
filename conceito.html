@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conceito | Doug Phil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* mesmo template da Galeria 3D / QA */
+  :root{
+    --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
+    --bg:#0A0907; --bg-2:#12100C; --bg-3:#1B1812;
+    --line:rgba(255,201,60,.14); --text:#F5EFE2; --muted:#A79F8C; --radius:4px; --max:1320px;
+    --font:Inter,system-ui,sans-serif;
+    --ok:#5BD47A; --fail:#FF6B5E;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-decoration:none}
+  button,select,input,textarea{font-family:var(--font)}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 40px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk)}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:11px 22px;font-weight:700;font-size:12px;letter-spacing:.08em;text-transform:uppercase;border-radius:var(--radius);transition:.25s;cursor:pointer;border:1px solid transparent}
+  .btn-primary{background:var(--yolk);color:var(--on-acc)}
+  .btn-primary:hover{background:var(--yolk-bright)}
+  .btn-ghost{background:none;border-color:var(--line);color:var(--text)}
+  .btn-ghost:hover{border-color:var(--yolk);color:var(--yolk)}
+
+  /* ---------- navegação com abas ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(var(--bg-rgb),.72);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  nav .top{display:flex;align-items:center;justify-content:space-between;height:72px}
+  .logo{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}
+  .logo-mark{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 35%,var(--yolk-bright),var(--yolk-deep) 70%);display:grid;place-items:center;color:var(--on-acc);font-size:14px;font-weight:900;box-shadow:0 0 30px rgba(var(--a1),.35)}
+  .back{font-size:14px;color:var(--muted);transition:.2s}
+  .back:hover{color:var(--yolk)}
+  .tabs{display:flex;gap:6px;overflow-x:auto}
+  .tab{position:relative;padding:16px 22px 18px;font-size:14px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .2s}
+  .tab:hover{color:var(--text)}
+  .tab::after{content:"";position:absolute;left:22px;right:22px;bottom:0;height:3px;background:var(--yolk);transform:scaleX(0);transition:transform .3s}
+  .tab.active{color:var(--yolk)}
+  .tab.active::after{transform:scaleX(1)}
+  .tab .n{font-size:11px;color:var(--yolk-dark);margin-right:8px}
+
+  /* ---------- cabeçalho da aba ---------- */
+  .head{padding:70px 0 40px;position:relative;overflow:hidden}
+  .head::before{content:"";position:absolute;right:-200px;top:-300px;width:800px;height:800px;background:radial-gradient(circle,rgba(var(--a1),.18),transparent 60%);pointer-events:none}
+  .head h1{font-size:clamp(52px,8vw,120px);font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.02em;margin:16px 0 20px}
+  .head h1 span{color:var(--yolk)}
+  .head p{max-width:640px;color:var(--text-soft,#CFC7B4);font-size:18px}
+  /* capa: imagem de conceito do orçamento (draco_star) */
+  .head.capa{padding:110px 0 90px;margin-bottom:30px;border-bottom:1px solid var(--line);background:var(--bg)}
+  .head.capa::before{display:none}
+  .head.capa .capa-img{position:absolute;top:0;bottom:0;right:0;left:34%;background:url(imagem_meta_v2/conceito/dragao-draco-star-sobre-nuvens_dougphil.jpg) 40% 46%/cover no-repeat}
+  .head.capa .capa-img::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(var(--bg-rgb),1) 0%,rgba(var(--bg-rgb),.55) 22%,rgba(var(--bg-rgb),0) 50%),linear-gradient(0deg,rgba(var(--bg-rgb),.85),transparent 28%)}
+  @media (max-width:960px){ .head.capa .capa-img{left:0} .head.capa .capa-img::after{background:rgba(var(--bg-rgb),.72)} }
+  .head.capa .wrap{position:relative}
+  .head.capa .credito{position:absolute;right:40px;bottom:-60px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+  /* ---------- palco: estrutura ao lado do formulário ---------- */
+  .stage{display:grid;grid-template-columns:minmax(0,1fr) 520px;gap:20px;padding-bottom:60px;align-items:start}
+  .tree-col{position:sticky;top:150px}
+  .tree-box{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:radial-gradient(ellipse at 50% 0%,var(--bg-3),var(--bg-2) 70%);height:min(72vh,760px);min-height:440px;display:flex;flex-direction:column;overflow:hidden}
+  .tree-head{padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+  .tree-head .cat{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--yolk);font-weight:700}
+  .tree-head h2{font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.15;margin-top:6px;word-break:break-word}
+  .tree-head .cnt{font-size:13px;color:var(--muted);margin-top:4px}
+  .tree{flex:1;overflow:auto;padding:18px 24px 24px;font-size:14px}
+  .tree ul{list-style:none;padding-left:22px;border-left:1px dashed rgba(var(--a2),.25);margin-left:8px}
+  .tree>ul{padding-left:0;border-left:0;margin-left:0}
+  .tree li{padding:3px 0}
+  .tree .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .tree .ico{width:18px;height:18px;flex:none;color:var(--yolk)}
+  .tree .file .ico{color:var(--muted)}
+  .tree .nm{font-weight:600}
+  .tree .file .nm{font-weight:400;color:var(--muted)}
+  .chip{font-size:10px;font-weight:700;letter-spacing:.06em;color:var(--yolk);border:1px solid rgba(var(--a1),.35);border-radius:20px;padding:0 7px;line-height:17px}
+  .tree .empty{color:var(--muted);font-size:13px;padding:20px 0}
+
+  /* ---------- formulário ---------- */
+  .form{display:flex;flex-direction:column;gap:20px}
+  .panel{border:1px solid var(--line);border-radius:var(--radius);background:var(--bg-2);padding:24px}
+  .panel h3{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--yolk);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+  .panel h3 .gn{font-size:11px;color:var(--yolk-dark)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .grid2 .full{grid-column:1/-1}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field>span{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .field small{font-size:12px;color:var(--muted)}
+  .inp{width:100%;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px;font-size:14px;outline:none;transition:.2s}
+  .inp:focus{border-color:var(--yolk)}
+  select.inp option{background:var(--bg-2)}
+  textarea.inp{resize:vertical;min-height:70px}
+
+  .rows{display:flex;flex-direction:column;gap:8px}
+  .rows-head,.frow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.1fr) minmax(0,.9fr) 34px;gap:8px;align-items:center}
+  .pattern{font-size:13px;color:var(--muted);margin-bottom:14px;line-height:1.5}
+  .pattern b{color:var(--text);font-weight:600}
+  .dest{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-top:10px}
+  .dest i{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:none}
+  .dest.on i{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+  .dest b{color:var(--text);font-weight:600;word-break:break-all}
+  .rows-head span{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .frow .inp{padding:8px 10px;font-size:13px}
+  .frow .del{height:34px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:var(--radius);cursor:pointer;font-size:16px;transition:.2s}
+  .frow .del:hover{border-color:var(--fail);color:var(--fail)}
+  .add{margin-top:6px;border:1px dashed rgba(var(--a2),.4);border-radius:var(--radius);padding:10px;background:none;color:var(--muted);font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+  .add:hover{border-color:var(--yolk);color:var(--yolk)}
+  .tip{font-size:12px;color:var(--muted);margin-top:10px}
+  .tip code{color:var(--yolk);font-size:12px}
+  .check{display:flex;align-items:flex-start;gap:10px;font-size:14px;cursor:pointer;padding:4px 0}
+  .check input{accent-color:var(--yolk);width:16px;height:16px;margin-top:3px}
+  .check small{display:block;color:var(--muted);font-size:12px}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .actions .btn-primary{grid-column:1/-1;padding:15px 22px;font-size:13px}
+  .msg{font-size:14px;border-radius:var(--radius);padding:12px 16px;border:1px solid var(--line);display:none}
+  .msg.show{display:block}
+  .msg.ok{border-color:rgba(91,212,122,.4);color:var(--ok)}
+  .msg.fail{border-color:rgba(255,107,94,.4);color:var(--fail)}
+  .msg.info{color:var(--muted)}
+
+  /* ---------- orçamento de horas ---------- */
+  .orc-total{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:16px 18px;border:1px solid rgba(var(--a1),.35);border-radius:var(--radius);background:rgba(var(--a1),.06)}
+  .orc-total b{font-size:32px;font-weight:900;color:var(--yolk);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  .orc-total small{font-size:13px;color:var(--muted)}
+  .orc-send{width:100%;margin-top:16px;padding:15px 22px;font-size:13px}
+
+  footer{border-top:1px solid var(--line);padding:40px 0;color:var(--muted);font-size:14px}
+
+  @media (max-width:1100px){ .stage{grid-template-columns:1fr} .tree-col{position:static} .tree-box{height:auto;max-height:520px} }
+  @media (max-width:960px){ .wrap{padding:0 20px} .grid2{grid-template-columns:1fr} }
+  /* ---------- aba 08 · conceito ---------- */
+  .conc{display:grid;grid-template-columns:480px minmax(0,1fr);gap:20px;padding-bottom:60px;align-items:start}
+  .drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:220px;padding:24px;border:1.5px dashed rgba(var(--a2),.45);border-radius:var(--radius);background:var(--bg);color:var(--muted);cursor:pointer;transition:.2s}
+  .drop:hover,.drop.on{border-color:var(--yolk);color:var(--yolk);background:rgba(var(--a1),.05)}
+  .drop b{color:var(--text);font-size:16px}
+  .drop span{font-size:13px}
+  .galeria h3 small{font-size:11px;color:var(--muted);letter-spacing:.1em}
+  .thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+  .thumb{position:relative;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:var(--bg)}
+  .thumb img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--bg-3)}
+  .thumb figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px}
+  .thumb figcaption b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .thumb figcaption span{font-size:11px;color:var(--muted)}
+  .thumb figcaption span.ok{color:var(--ok)}
+  .thumb .nota{margin-top:6px;padding:7px 9px;font-size:12px}
+  .thumb .del{position:absolute;top:8px;right:8px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;cursor:pointer}
+  .thumb .del:hover{background:var(--fail)}
+  .vazio{color:var(--muted);font-size:14px;padding:30px 0}
+  .thumbs{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+  .analise{margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+  .analise summary{cursor:pointer;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--yolk)}
+  .analise summary em{font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;color:var(--muted);font-size:11px}
+  .an-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .an-grid label{display:flex;flex-direction:column;gap:3px}
+  .an-grid span{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+  .an-grid .inp{padding:6px 8px;font-size:12px}
+  .thumb .blender{margin-top:10px;width:100%;padding:9px 12px;font-size:11px}
+  .thumb .blender:disabled{opacity:.4;cursor:not-allowed}
+  .ir-orc{margin-top:20px}
+  @media (max-width:1100px){ .conc{grid-template-columns:1fr} }</style>
+<link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+</head>
+<body>
+
+<nav>
+  <div class="wrap top">
+    <a href="index.html" class="logo"><span class="logo-mark">DP</span> DOUG PHIL</a><script src="logo3d.js"></script>
+    <a href="index.html" class="back">← Voltar ao portfólio</a>
+  </div>
+  <div class="wrap tabs" id="tabs">
+    <a class="tab" href="galeria.html#personagem"><span class="n">01</span>Personagem 3D</a>
+    <a class="tab" href="galeria.html#outfit"><span class="n">02</span>Outfit</a>
+    <a class="tab" href="galeria.html#escultura"><span class="n">03</span>Escultura Digital</a>
+    <a class="tab" href="galeria.html#3dweb"><span class="n">04</span>3DWEB</a>
+    <a class="tab" href="validador.html"><span class="n">05</span>Validador FBX</a>
+    <a class="tab" href="qa.html"><span class="n">06</span>QA</a>
+    <a class="tab" href="pastas.html"><span class="n">07</span>Pastas</a>
+    <a class="tab active" href="conceito.html"><span class="n">08</span>Conceito</a>  </div>
+</nav>
+<script src="menu-abas.js"></script>
+
+<header class="head capa">
+  <div class="capa-img" role="img" aria-label="Conceito Draco Star: dragão blindado com propulsores sobre o mar"></div>
+  <div class="wrap">
+    <span class="eyebrow">Aba 08 · Conceito do cliente</span>
+    <h1>Con<span>ceito</span></h1>
+    <p>Envie as imagens de referência do projeto. Cada imagem é salva na pasta de referências do projeto e já entra no orçamento, junto do briefing.</p>
+    <span class="credito">Conceito · Draco Star</span>
+  </div>
+</header>
+
+<main class="wrap conc">
+  <form class="form" id="form" autocomplete="off" onsubmit="return false">
+    <div class="panel">
+      <h3><span class="gn">01</span>Projeto</h3>
+      <div class="grid2">
+        <label class="field full"><span>Nome do projeto</span><input class="inp" id="c-proj" placeholder="Ex.: Formulario Briefing"><small id="c-dest"></small></label>
+        <label class="field full"><span>Pasta de referências</span><input class="inp" id="c-ref" placeholder="01_Referencias"></label>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3><span class="gn">02</span>Imagens de conceito</h3>
+      <label class="drop" id="drop">
+        <input type="file" id="c-file" accept="image/png,image/jpeg,image/webp,image/gif" multiple hidden>
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>
+        <b>Arraste as imagens aqui</b>
+        <span>ou clique para escolher · JPG, PNG, WEBP</span>
+      </label>
+      <div id="c-msg" class="msg"></div>
+    </div>
+  </form>
+
+  <div class="panel galeria">
+    <h3><span class="gn">03</span>No orçamento <small id="c-cnt"></small></h3>
+    <div class="thumbs" id="thumbs"></div>
+    <a class="btn btn-primary ir-orc" href="pastas.html#orc">Ir para o orçamento →</a>
+  </div>
+</main>
+
+<footer><div class="wrap">© 2026 Doug Phil · Conceito do cliente</div></footer>
+<script src="whatsapp.js"></script>
+<script src="conceito-db.js"></script>
+<script>
+/* =====================================================================
+   Aba 08 · Conceito, o cliente envia imagens de referência.
+   Cada imagem: 1) é gravada na pasta de referências do projeto
+   (Área de Trabalho\<projeto>\01_Referencias) pelo servidor local;
+   2) fica guardada no navegador (conceito-db.js) e entra no PDF do
+   orçamento, na parte do briefing (aba 07 Pastas › 04 Orçamento).
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const EN = () => !!(window.IDIOMA && window.IDIOMA() === 'en');
+const L = (pt, en) => EN() ? en : pt;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+const limpar = s => String(s || '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '').trim().replace(/[. ]+$/, '');
+
+// projeto e pasta de referência vêm da aba Pastas (mesmo navegador)
+let pastas = {};
+try{ pastas = JSON.parse(localStorage.getItem('pastas3d-v2') || '{}'); }catch(e){}
+const refPadrao = () => ((pastas.pastas || []).map(r => r[0]).find(n => /refer/i.test(n || '')) || '01_Referencias');
+$('c-proj').value = localStorage.getItem('conceito-proj') || pastas.pasta || pastas.proj || '';
+$('c-ref').value = localStorage.getItem('conceito-ref') || refPadrao();
+const projeto = () => limpar($('c-proj').value);
+const pastaRef = () => limpar($('c-ref').value) || '01_Referencias';
+
+let servidor = false, desk = '';
+fetch('/api/salvar-arquivo').then(r => r.json()).then(j => { servidor = !!j.ok; desk = j.destino || ''; destino(); }).catch(destino);
+function destino(){
+  const p = projeto();
+  $('c-dest').textContent = !p ? L('Digite o nome do projeto (o mesmo da aba Pastas).', 'Type the project name (the same as in the Folders tab).')
+    : servidor ? L(`As imagens vão para: ${desk}\\${p}\\${pastaRef()}`, `Images go to: ${desk}\\${p}\\${pastaRef()}`)
+    : L('Abra o site pelo servidor local para salvar direto na pasta. Sem ele, as imagens ficam só no orçamento.', 'Open the site through the local server to save straight to the folder. Without it, images stay in the quote only.');
+}
+for(const id of ['c-proj', 'c-ref']) $(id).addEventListener('input', () => { localStorage.setItem(id === 'c-proj' ? 'conceito-proj' : 'conceito-ref', $(id).value); destino(); mostrar(); });
+
+function aviso(tipo, txt){ const m = $('c-msg'); m.className = 'msg show ' + tipo; m.textContent = txt; }
+
+// grava a imagem na pasta de referências do projeto
+async function gravarNaPasta(item){
+  const r = await fetch('/api/salvar-arquivo', { method:'POST', headers:{ 'Content-Type':'application/json' },
+    body: JSON.stringify({ raiz: projeto(), caminho: `${pastaRef()}/${item.arquivo}`, base64: item.original.split(',')[1] }) });
+  const j = await r.json(); if(!j.ok) throw new Error(j.erro || 'erro'); return j.caminho;
+}
+// ---------- análise automática da imagem (estimativa, o artista ajusta nos campos)
+// luz: compara o brilho dos lados/topo/centro; temperatura: vermelho × azul; período: brilho médio;
+// quantidade de objetos/elementos: densidade de bordas (quanto mais recortes, mais peças).
+function analisarImagem(dataURL){
+  return new Promise(ok => {
+    const img = new Image();
+    img.onload = () => {
+      const W = 160, H = Math.max(8, Math.round(160 * img.height / img.width)), c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d'); x.drawImage(img, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data, lum = new Float32Array(W * H);
+      let R = 0, B = 0, T = 0;
+      for(let i = 0; i < W * H; i++){ const r = d[i*4] / 255, g = d[i*4+1] / 255, b = d[i*4+2] / 255; lum[i] = .2126*r + .7152*g + .0722*b; R += r; B += b; T += lum[i]; }
+      const n = W * H, media = T / n;
+      const zona = (x0, x1, y0, y1) => { let s = 0, k = 0; for(let y = Math.floor(y0*H); y < y1*H; y++) for(let xx = Math.floor(x0*W); xx < x1*W; xx++){ s += lum[y*W + xx]; k++; } return s / Math.max(1, k); };
+      const esq = zona(0, .33, 0, 1), dir = zona(.67, 1, 0, 1), topo = zona(0, 1, 0, .33), centro = zona(.33, .67, .25, .75), borda = (esq + dir + topo) / 3;
+      let luz_dir = 'frente';
+      if(borda - centro > .08) luz_dir = 'contra';
+      else if(Math.abs(esq - dir) > .05) luz_dir = esq > dir ? 'esquerda' : 'direita';
+      else if(topo - zona(0, 1, .67, 1) > .12) luz_dir = 'cima';
+      const quente = (R - B) / n;
+      let bordas = 0;
+      for(let y = 1; y < H - 1; y++) for(let xx = 1; xx < W - 1; xx++){ const i = y*W + xx; if(Math.abs(lum[i+1] - lum[i-1]) + Math.abs(lum[i+W] - lum[i-W]) > .16) bordas++; }
+      const dens = bordas / n, prop = img.width / img.height;
+      ok({
+        personagens: 1,
+        elementos_personagem: Math.max(3, Math.min(20, Math.round(3 + dens * 60))),
+        objetos_cenario: Math.max(2, Math.min(40, Math.round(2 + dens * 110))),
+        plano: prop < .9 ? 'close' : 'medio', angulo: 'normal', lente: prop < .9 ? 85 : 50,
+        luz_dir, luz_temp: quente > .06 ? 'quente' : quente < -.04 ? 'fria' : 'neutra', periodo: media < .3 ? 'noite' : 'dia',
+        proporcao: +prop.toFixed(3), estimado: true,
+      });
+    };
+    img.src = dataURL;
+  });
+}
+const lerDataURL = f => new Promise((ok, erro) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => erro(r.error); r.readAsDataURL(f); });
+
+async function adicionar(arquivos){
+  const p = projeto();
+  if(!p){ aviso('fail', L('Preencha o nome do projeto antes de enviar imagens.', 'Fill in the project name before sending images.')); $('c-proj').focus(); return; }
+  const imgs = [...arquivos].filter(f => /^image\/(png|jpe?g|webp|gif)$/.test(f.type));
+  if(!imgs.length){ aviso('fail', L('Escolha arquivos de imagem (JPG, PNG ou WEBP).', 'Pick image files (JPG, PNG or WEBP).')); return; }
+  aviso('info', L(`Processando ${imgs.length} imagem(ns)…`, `Processing ${imgs.length} image(s)…`));
+  let salvas = 0, soOrc = 0;
+  for(const f of imgs){
+    const { dataURL, w, h } = await CONCEITO.preparar(f);
+    const ext = (f.name.match(/\.(png|jpe?g|webp|gif)$/i) || ['.jpg'])[0].toLowerCase();
+    const item = { id: Date.now() + '-' + Math.random().toString(36).slice(2, 7), projeto: p, nome: f.name, arquivo: limpar(f.name) || ('conceito' + ext),
+                   dataURL, w, h, nota: '', criado: Date.now(), caminho: '', rel: '' };
+    item.analise = await analisarImagem(dataURL);
+    if(servidor){
+      try{ item.caminho = await gravarNaPasta({ ...item, original: await lerDataURL(f) }); item.rel = `${pastaRef()}/${item.caminho.split(/[\\/]/).pop()}`; salvas++; }
+      catch(e){ soOrc++; }
+    } else soOrc++;
+    await CONCEITO.salvar(item);
+  }
+  aviso(soOrc ? 'info' : 'ok', soOrc
+    ? L(`${imgs.length} imagem(ns) no orçamento. ${salvas} salva(s) na pasta; ${soOrc} não (abra pelo servidor local).`, `${imgs.length} image(s) in the quote. ${salvas} saved to the folder; ${soOrc} not (open through the local server).`)
+    : L(`${salvas} imagem(ns) salva(s) em ${pastaRef()} e incluída(s) no orçamento.`, `${salvas} image(s) saved to ${pastaRef()} and added to the quote.`));
+  mostrar();
+}
+
+// campos da análise (vão para o Blender e para o cálculo de horas do orçamento)
+const OPC = {
+  plano:    [['geral', 'Plano geral', 'Wide shot'], ['medio', 'Plano médio', 'Medium shot'], ['close', 'Close', 'Close-up']],
+  angulo:   [['baixo', 'Câmera baixa', 'Low angle'], ['normal', 'Altura dos olhos', 'Eye level'], ['alto', 'Câmera alta', 'High angle']],
+  luz_dir:  [['esquerda', 'Luz da esquerda', 'Light from left'], ['direita', 'Luz da direita', 'Light from right'], ['frente', 'Luz de frente', 'Front light'], ['contra', 'Contraluz', 'Backlight'], ['cima', 'Luz de cima', 'Top light']],
+  luz_temp: [['quente', 'Luz quente', 'Warm light'], ['neutra', 'Luz neutra', 'Neutral light'], ['fria', 'Luz fria', 'Cool light']],
+  periodo:  [['dia', 'Dia', 'Day'], ['noite', 'Noite', 'Night']],
+};
+function formAnalise(it){
+  const a = it.analise || {};
+  const n = (k, rot, min, max) => `<label><span>${rot}</span><input class="inp an" type="number" data-k="${k}" min="${min}" max="${max}" value="${a[k] ?? ''}"></label>`;
+  const s = k => `<label><span>&nbsp;</span><select class="inp an" data-k="${k}">${OPC[k].map(([v, pt, en]) => `<option value="${v}"${a[k] === v ? ' selected' : ''}>${L(pt, en)}</option>`).join('')}</select></label>`;
+  return `<details class="analise"${it.analise ? ' open' : ''}><summary>${L('Análise do conceito', 'Concept analysis')}${a.estimado ? ` <em>${L('estimativa automática, ajuste', 'automatic estimate, adjust')}</em>` : ''}</summary>
+    <div class="an-grid">
+      ${n('personagens', L('Personagens', 'Characters'), 0, 6)}${n('elementos_personagem', L('Elementos / personagem', 'Items / character'), 0, 40)}
+      ${n('objetos_cenario', L('Objetos do cenário', 'Set objects'), 0, 60)}${n('lente', L('Lente (mm)', 'Lens (mm)'), 12, 200)}
+      ${s('plano')}${s('angulo')}${s('luz_dir')}${s('luz_temp')}${s('periodo')}
+    </div></details>`;
+}
+let temBlender = false;
+fetch('/api/blender').then(r => r.json()).then(j => { temBlender = !!j.ok; mostrar(); }).catch(() => {});
+async function abrirBlender(it){
+  aviso('info', L('Abrindo o Blender e montando a cena blocada…', 'Opening Blender and building the blockout scene…'));
+  try{
+    const r = await fetch('/api/blender', { method:'POST', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify({ raiz: projeto(), imagem: it.rel, analise: it.analise || {} }) });
+    const j = await r.json(); if(!j.ok) throw new Error(j.erro);
+    it.blend = j.blend; await CONCEITO.salvar(it);
+    aviso('ok', L(`Blender aberto. A cena será salva em ${j.blend}`, `Blender opened. The scene will be saved to ${j.blend}`));
+  }catch(e){ aviso('fail', L(`Não deu para abrir o Blender: ${e.message}`, `Could not open Blender: ${e.message}`)); }
+}
+
+// galeria: o que vai para o briefing do orçamento
+async function mostrar(){
+  const lista = projeto() ? await CONCEITO.listar(projeto()) : [];
+  $('c-cnt').textContent = lista.length ? `· ${lista.length} ${L(lista.length > 1 ? 'imagens' : 'imagem', lista.length > 1 ? 'images' : 'image')}` : '';
+  $('thumbs').innerHTML = lista.length ? lista.map(it => `
+    <figure class="thumb" data-id="${it.id}">
+      <img src="${it.dataURL}" alt="${esc(it.nome)}">
+      <figcaption>
+        <b title="${esc(it.caminho || '')}">${esc(it.nome)}</b>
+        <span class="${it.caminho ? 'ok' : ''}">${it.caminho ? L('Salva na pasta de referências', 'Saved to the reference folder') : L('Só no orçamento', 'Quote only')}</span>
+        <input class="inp nota" placeholder="${L('Nota para o briefing (opcional)', 'Note for the brief (optional)')}" value="${esc(it.nota || '')}">
+        ${formAnalise(it)}
+        <button type="button" class="btn btn-ghost blender" ${it.rel && temBlender ? '' : 'disabled'} title="${it.rel ? '' : L('Salve a imagem na pasta do projeto (servidor local) para usar no Blender.', 'Save the image to the project folder (local server) to use it in Blender.')}">${L('Criar cena blocada no Blender', 'Build blockout scene in Blender')}</button>
+      </figcaption>
+      <button type="button" class="del" title="${L('Tirar do orçamento', 'Remove from the quote')}">×</button>
+    </figure>`).join('')
+    : `<p class="vazio">${L('Nenhuma imagem ainda. As imagens enviadas aparecem aqui e entram no PDF do orçamento.', 'No images yet. Images you send show up here and go into the quote PDF.')}</p>`;
+}
+const achar = async el => (await CONCEITO.listar(projeto())).find(x => x.id === el.closest('.thumb').dataset.id);
+$('thumbs').addEventListener('click', async e => {
+  const b = e.target.closest('.del'); if(b){ await CONCEITO.remover(b.closest('.thumb').dataset.id); mostrar(); return; }
+  const bl = e.target.closest('.blender'); if(bl){ const it = await achar(bl); if(it) abrirBlender(it); }
+});
+$('thumbs').addEventListener('change', async e => {
+  const it = await achar(e.target); if(!it) return;
+  if(e.target.classList.contains('nota')) it.nota = e.target.value;
+  else if(e.target.classList.contains('an')){
+    const k = e.target.dataset.k, v = e.target.type === 'number' ? Math.max(0, +e.target.value || 0) : e.target.value;
+    it.analise = { ...(it.analise || {}), [k]: v, estimado: false };
+  } else return;
+  await CONCEITO.salvar(it);
+});
+
+const drop = $('drop');
+$('c-file').addEventListener('change', e => { adicionar(e.target.files); e.target.value = ''; });
+for(const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('on'); });
+for(const ev of ['dragleave', 'drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('on'); });
+drop.addEventListener('drop', e => adicionar(e.dataTransfer.files));
+document.addEventListener('click', e => { if(e.target.closest('.idioma button')) setTimeout(() => { destino(); mostrar(); }, 0); });
+destino(); mostrar();
+window.CONC = { adicionar, mostrar };
+</script>
+<script src="site.js"></script>
+<script src="idioma.js"></script>
+</body>
+</html>
