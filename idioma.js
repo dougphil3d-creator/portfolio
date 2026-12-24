@@ -132,7 +132,7 @@ const EN = {
   'Escultura digital': 'Digital sculpting', 'Retopologia e UV': 'Retopology and UV', 'Textura PBR': 'PBR texturing', 'Shader e luz': 'Shaders and lighting',
   'Roupas e acessórios': 'Clothing and accessories', 'Anatomia': 'Anatomy', 'IA aplicada ao 3D': 'AI applied to 3D', 'Cinemáticas e simulações': 'Cinematics and simulations',
   'Simuladores, reconstituição criminal, games, filmes e liderança de equipe': 'Simulators, crime scene reconstruction, games, films and team leadership', 'Freelancer PJ': 'Freelancer (own company)',
- '2026 até hoje': '2026 to present', '2024 a 2025': '2024 to 2025',
+ '2026 até hoje': '2026 to present', 'Jun a dez de 2026': 'Jun to Dec 2026', '2024 a 2025': '2024 to 2025',
   'Personagens e avatares falantes (ARKit, Blend Shapes, MetaHuman, UE5)': 'Characters and talking avatars (ARKit, Blend Shapes, MetaHuman, UE5)',
   'Samurai Corp · Silicon Valley / Nova York': 'Samurai Corp · Silicon Valley / New York',
   'Personagens game-ready para o jogo A.I.L.A': 'Game-ready characters for the game A.I.L.A',
