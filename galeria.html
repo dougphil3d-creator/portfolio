@@ -10,7 +10,7 @@
 <!-- three.js (só usado ao carregar um .fbx: converte FBX → GLB no navegador) -->
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <!-- model-viewer: componente que exibe arquivos .glb / .gltf no navegador -->
-<script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+<script defer src="vendor/model-viewer-4.0.0.js"></script>
 <style>
   :root{
     --yolk:#F6B21B; --yolk-bright:#FFC93C; --yolk-deep:#D98E04; --yolk-dark:#8A5A00; --cream:#FFF4D6;
@@ -140,6 +140,7 @@
   .etapa div{padding:22px 24px 26px}
   .etapa-n{font-size:13px;font-weight:700;color:var(--yolk)}
   .etapa h3{font-size:22px;font-weight:800;line-height:1.2;margin:6px 0 10px}
+  .om-reference-button{margin-top:12px;padding:8px 12px;border:1px solid var(--line);background:var(--bg-3);color:var(--yolk);border-radius:var(--radius);cursor:pointer;font:inherit}
   .etapa p{color:var(--text-soft,#CFC7B4);font-size:15px;line-height:1.6}
   @media (max-width:800px){ .etapas{grid-template-columns:1fr} }
 
@@ -153,6 +154,7 @@
   }
 </style>
 <link rel="stylesheet" href="tema.css"><script>(function(){var d=document.documentElement,m=location.search.match(/[?&]tema=(\w+)/),t=m?m[1]:null;try{t=t||localStorage.getItem("tema");if(t==="custom"){var v=JSON.parse(localStorage.getItem("tema-vars")||"{}");for(var k in v)d.style.setProperty(k,v[k])}}catch(e){}if(t==="ovo"||t==="custom")d.dataset.tema=t;try{var f=JSON.parse(localStorage.getItem("fundo-vars")||"null");if(f)for(var k in f)d.style.setProperty(k,f[k])}catch(e){}})()</script><script src="tema.js" defer></script>
+<link rel="stylesheet" href="outfit-mockup.css">
 </head>
 <body>
 
@@ -181,6 +183,7 @@
   </div>
 </header>
 
+<div id="viewer-position" hidden></div>
 <main class="wrap stage">
   <div class="viewer bg-dark" id="viewer">
     <div class="v-info"><span class="cat" id="v-cat"></span><h2 id="v-name"></h2></div>
@@ -226,15 +229,14 @@
   </aside>
 </main>
 
-<!-- as 3 etapas da roupa: aparecem só na aba Outfit (ver abrirAba) -->
+<section class="wrap om-section" id="outfit-mockup" hidden></section>
+
+<!-- Referências usadas no Ateliê 3D -->
 <section class="wrap etapas-sec" id="etapas" hidden>
   <div class="etapas">
-    <article class="etapa"><img src="imagem_meta_v2/outfit/etapa-1-construcao-moldes-3d_dougphil.jpg" width="1600" height="1200" loading="lazy" alt="Manequim 3D com vestido amarelo, moldes de costura e malha da saia à mostra">
-      <div><span class="etapa-n">1</span><h3>Construção</h3><p>Moldes, costuras e malha. A peça é montada em 3D no corpo do modelo.</p></div></article>
-    <article class="etapa"><img src="imagem_meta_v2/outfit/etapa-2-animacao-caminhar-3d_dougphil.jpg" width="1600" height="1200" loading="lazy" alt="Sequência de poses do manequim caminhando, com o esqueleto de animação visível">
-      <div><span class="etapa-n">2</span><h3>Animação</h3><p>O modelo caminha e o tecido reage a cada passo, com peso e caimento.</p></div></article>
-    <article class="etapa"><img src="imagem_meta_v2/outfit/etapa-3-entrega-modelo-interativo_dougphil.jpg" width="1600" height="1200" loading="lazy" alt="Manequim com capa vermelha em um pedestal, diante de uma tela com amostras de cor e setas de giro">
-      <div><span class="etapa-n">3</span><h3>Finalização e entrega</h3><p>Materiais, luz e render. A peça sai pronta para vídeo, imagem ou 3D interativo.</p></div></article>
+    <article class="etapa"><img src="imagens/mockup/referencias/zip-azul.jpg" width="1200" height="900" loading="lazy" alt="Hoodie com zíper — referência do Ateliê 3D"><div><span class="etapa-n">REF 01</span><h3>Hoodie com zíper</h3><p>Referência azul usada no Ateliê 3D.</p><button type="button" class="om-reference-button" data-om-reference="zip">Usar referência</button></div></article>
+    <article class="etapa"><img src="imagens/mockup/referencias/renda-trico.jpg" width="1200" height="900" loading="lazy" alt="Renda & tricô — referência do Ateliê 3D"><div><span class="etapa-n">REF 02</span><h3>Renda & tricô</h3><p>Referência de renda e saia canelada usada no Ateliê 3D.</p><button type="button" class="om-reference-button" data-om-reference="lace">Usar referência</button></div></article>
+    <article class="etapa"><img src="imagens/mockup/referencias/hoodie-classico.jpg" width="1200" height="900" loading="lazy" alt="Hoodie clássico — referência do Ateliê 3D"><div><span class="etapa-n">REF 03</span><h3>Hoodie clássico</h3><p>Base clara para cores, tecidos e estampas.</p><button type="button" class="om-reference-button" data-om-reference="hoodie">Usar referência</button></div></article>
   </div>
 </section>
 
@@ -252,6 +254,7 @@
 <!-- ficha técnica do modelo exibido (mesmos dados do Validador FBX), montada por ficha3d.js -->
 <section class="wrap ficha" id="ficha" hidden></section>
 
+<div id="viewer-end" hidden></div>
 <footer><div class="wrap">© 2026 Doug Phil · Galeria 3D</div></footer>
 <script src="whatsapp.js"></script>
 <script src="ficha3d.js"></script>
@@ -340,20 +343,38 @@ const ABAS = {
 
 const $ = id => document.getElementById(id);
 const mv = $('mv'), viewer = $('viewer');
+const viewerStage = document.querySelector('main.stage');
+function positionViewer(atEnd){
+  const anchor = $(atEnd ? 'viewer-end' : 'viewer-position');
+  const parent = anchor.parentNode;
+  const before = atEnd ? anchor : anchor.nextSibling;
+  if(viewerStage === before) return;
+  if(typeof parent.moveBefore === 'function') parent.moveBefore(viewerStage, before);
+  else parent.insertBefore(viewerStage, before);
+}
 let aba = 'personagem', atual = null, clay = false, rotate = true;
 const fundos = ['bg-dark','bg-yolk','bg-light']; let fundo = 0;
 
 function abrirAba(nome){
   if (!ABAS[nome]) nome = 'personagem';
   aba = nome; const a = ABAS[nome];
+  positionViewer(nome === 'outfit');
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab===nome));
   $('h-eyebrow').textContent = a.eyebrow; $('h-title').innerHTML = a.titulo; $('h-text').textContent = a.texto;
   $('etapas').hidden = nome !== 'outfit';
+  $('outfit-mockup').hidden = nome !== 'outfit';
   clay = !!a.clay; $('t-clay').classList.toggle('on', clay);
   $('list').innerHTML = '';
+  const outfitThumbs = {
+    'modelos/outfit-vestido-amarelo.glb':'imagens/mockup/modelos/outfit-vestido-amarelo.png',
+    'modelos/outfit-saia-azul.glb':'imagens/mockup/modelos/outfit-saia-azul.png',
+    'modelos/outfit-capa-vermelha.glb':'imagens/mockup/modelos/outfit-capa-vermelha.png'
+  };
   a.modelos.forEach((m,i) => {
-    const b = document.createElement('button'); b.className = 'item';
-    b.innerHTML = `<span class="thumb">${String(i+1).padStart(2,'0')}</span><span><b></b><span></span></span>`;
+    const b = document.createElement('button');
+    const thumb = nome === 'outfit' && outfitThumbs[m.arquivo];
+    b.className = thumb ? 'item outfit-item' : 'item';
+    b.innerHTML = `<span class="thumb">${thumb ? '<img src="'+thumb+'" alt="" loading="lazy">' : String(i+1).padStart(2,'0')}</span><span><b></b><span></span></span>`;
     b.querySelector('b').textContent = m.nome; b.querySelector('span span').textContent = m.cat;
     b.onclick = () => mostrar(m, b); $('list').appendChild(b);
   });
@@ -511,5 +532,6 @@ setTimeout(() => { if (!customElements.get('model-viewer')) {
 </script>
 <script src="site.js"></script>
 <script src="idioma.js"></script>
+<script src="outfit-mockup.js" defer></script>
 </body>
 </html>

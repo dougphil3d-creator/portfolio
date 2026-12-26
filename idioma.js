@@ -568,6 +568,78 @@ const EN = {
   '© 2026 Doug Phil · Pastas do projeto': '© 2026 Doug Phil · Project folders',
 };
 
+/* Textos do Ateliê 3D · Outfit */
+Object.assign(EN, {
+  'Apresentação':'Presentation', 'Editorial 3D · argila':'3D editorial · clay', 'Editar ficha':'Edit sheet',
+  'Ficha de coleção · detalhes':'Collection sheet · details', 'Zíper azul · fundo claro':'Blue zipper · light background',
+  'Renda & tricô · fundo neutro':'Lace & knit · neutral background', 'Cartaz rosa · tipografia':'Pink poster · typography',
+  'Streetwear · cartaz tipográfico':'Streetwear · typographic poster', 'Estúdio · fundo transparente':'Studio · transparent background',
+  'Fundo da ficha':'Sheet background', 'Editorial azul':'Blue editorial', 'Editorial cinza':'Gray editorial', 'Holográfico':'Holographic', 'Clássico':'Classic',
+  'Brilho holográfico':'Holographic brightness', 'Modelos de apresentação':'Presentation models', 'Ficha de coleção':'Collection sheet',
+  'Hoodie azul com zíper':'Blue zip hoodie', 'Vestido de renda com saia marrom':'Lace dress with brown skirt',
+  'Hoodie de cartaz rosa':'Pink poster hoodie', 'Hoodie vermelho streetwear':'Red streetwear hoodie',
+  'Zíper azul':'Blue zipper', 'Produto · fundo claro':'Product · light background', 'Renda & tricô':'Lace & knit',
+  'Coleção · fundo neutro':'Collection · neutral background', 'Cartaz rosa':'Pink poster',
+  'Editorial · tipografia':'Editorial · typography', 'Cartaz · vermelho e preto':'Poster · red and black',
+  'ATELIÊ 3D':'3D ATELIER', 'ROUPAS 3D · MARVELOUS':'3D CLOTHING · MARVELOUS',
+  'Peça':'Garment', 'Mockups 2D':'2D mockups', 'Vestido de renda':'Lace dress', 'Hoodie com zíper':'Zip hoodie',
+  'Hoodie clássico':'Classic hoodie', 'Clothes 3D · roupa atual do Marvelous':'Clothes 3D · current Marvelous garment',
+  'Camada 3D opcional':'Optional 3D layer', 'Abrir outro GLB':'Open another GLB', 'Usar roupa do Marvelous':'Use Marvelous garment',
+  'Mostrar vestido original atrás':'Show original dress behind', 'Abrir GLB local':'Open local GLB',
+  'Conectar pasta do Marvelous':'Connect Marvelous folder', 'Rotação automática':'Auto-rotation',
+  'Selecione um GLB ou conecte uma pasta. Os arquivos ficam neste dispositivo.':'Select a GLB or connect a folder. Files stay on this device.',
+  'Inspiração':'Inspiration', 'Zoom da inspiração':'Inspiration zoom', 'Paleta':'Palette', 'Sem cor':'No tint',
+  'Tecidos':'Fabrics', 'Tecidos · visualização 3D':'Fabrics · 3D view', 'Visualização 3D':'3D view',
+  'Material original':'Original material', 'Material':'Material', 'Pontos':'Points',
+  'Escolher xadrez ou listras':'Choose checks or stripes', 'Zerar configurações':'Reset settings',
+  'Peça da coleção':'Collection garment', 'Modelo 3D local':'Local 3D model',
+  'Roupa 3D. Arraste para girar e use a roda para aproximar.':'3D garment. Drag to rotate and use the wheel to zoom.',
+  'Detalhes':'Details', 'Modo de exibição':'Display mode', 'Velocidade':'Speed', 'Escala':'Scale',
+  'Horizontal':'Horizontal', 'Vertical':'Vertical', 'Enquadrar no vestido':'Fit to dress',
+  'Gola e acabamento':'Collar and finish', 'Cintura e textura':'Waist and texture', 'Detalhe do tecido':'Fabric detail',
+  'Vista geral':'Overview', 'Cintura e costuras':'Waist and seams', 'Detalhe da calça':'Trouser detail',
+  'Capuz e zíper':'Hood and zipper', 'Tecido e costura':'Fabric and stitching', 'Punhos e acabamento':'Cuffs and finish',
+  'Capuz e cordões':'Hood and drawstrings', 'Estampa e tecido':'Print and fabric', 'Bolso e acabamento':'Pocket and finish',
+  'Detalhe superior':'Upper detail', 'Detalhe central':'Middle detail', 'Detalhe inferior':'Lower detail',
+  'Título':'Title', 'Chamada':'Heading', 'Texto inferior':'Footer text', 'Texto grande de fundo':'Large background text',
+  'Chamada superior':'Top heading', 'Chamada inferior':'Bottom heading', 'Mostrar logo ou estampa':'Show logo or print',
+  'Logo ou estampa':'Logo or print', 'Remover fundo branco do logo':'Remove white logo background', 'Aplicação':'Application',
+  'Logo único':'Single logo', 'Trama repetida':'Repeating pattern', 'Cor do logo Doug Phil':'Doug Phil logo color',
+  'Automática':'Automatic', 'Escuro':'Dark', 'Claro':'Light', 'Cor da blusa':'Garment color', 'Cor original':'Original color',
+  'Cor única':'Single color', 'Degradê de duas cores':'Two-color gradient', 'Duas cores por partes':'Two colors by panel',
+  'Cor principal':'Primary color', 'Cor secundária':'Secondary color', 'Textura do tecido':'Fabric texture',
+  'Malha de algodão':'Cotton jersey', 'Tecido elástico':'Stretch fabric', 'Couro':'Leather', 'Trocar textura':'Change texture',
+  'Intensidade da textura':'Texture strength', 'Escala da textura':'Texture scale', 'Mapas de tecido':'Fabric maps',
+  'Escolher padrão':'Choose pattern', 'Sem padrão aplicado':'No pattern applied', 'Escala do padrão':'Pattern scale',
+  'Intensidade do padrão':'Pattern strength', 'Remover padrão':'Remove pattern', 'Tamanho':'Size', 'Rotação':'Rotation',
+  'Posição horizontal':'Horizontal position', 'Posição vertical':'Vertical position', 'Opacidade':'Opacity',
+  'Baixar PNG':'Download PNG', 'Arraste a estampa na prévia para mover. Seus arquivos ficam neste navegador.':
+    'Drag the print in the preview to move it. Your files stay in this browser.',
+  'Biblioteca de tecidos':'Fabric library', 'Apresentação':'Presentation', 'Peça e cor':'Garment and color',
+  'Tecidos e padrões':'Fabrics and patterns', 'Logo e estampa':'Logo and print', 'Exportação':'Export',
+  'ESTILO EM CADA PASSO':'STYLE YOUR JOURNEY', 'NOVIDADE':'NEW ARRIVAL',
+  'INSPIRAÇÃO':'INSPIRATION', 'PALETA':'PALETTE', 'TECIDOS':'FABRICS', 'DETALHES':'DETAILS',
+  'RENDA & TRICÔ':'LACE & KNIT', 'ATELIÊ 3D · OUTFIT':'3D ATELIER · OUTFIT',
+  'Malha':'Jersey', 'Jeans':'Denim', 'Fleece':'Fleece', 'Original':'Original',
+  'Carregando visualização…':'Loading view…', 'Abrindo roupa do Marvelous…':'Opening Marvelous garment…',
+  'Escolha um arquivo GLB.':'Choose a GLB file.', 'Não foi possível abrir o arquivo.':"Couldn’t open the file.",
+  'Arraste para girar. Use a roda para aproximar.':'Drag to rotate. Use the wheel to zoom.',
+  'Não foi possível exibir este GLB.':"Couldn’t display this GLB.",
+  'Todas as configurações foram zeradas.':'All settings have been reset.',
+  'Aguarde a camada 3D carregar.':'Please wait for the 3D layer to load.',
+  'Aguarde a base carregar.':'Please wait for the base to load.',
+  'Não foi possível capturar a camada 3D.':"Couldn’t capture the 3D layer.",
+  'Não foi possível carregar o modelo.':"Couldn’t load the model.", 'Estampa carregada.':'Print loaded.',
+  'Não foi possível ler a imagem.':"Couldn’t read the image.", 'Falha ao exportar.':'Export failed.',
+  'Xadrez clássico':'Classic check', 'Tartã diagonal':'Diagonal tartan', 'Listra areia':'Sand stripe',
+  'Tartã escuro':'Dark tartan', 'Xadrez campo':'Country check', 'Listra fina':'Fine stripe',
+  'Tartã contrastado':'Contrast tartan', 'Tartã sálvia':'Sage tartan', 'Xadrez oliva':'Olive check',
+  'Listra militar':'Military stripe', 'Tartã fechado':'Dense tartan', 'Quadriculado café':'Coffee check',
+  'Xadrez bege':'Beige check', 'Losango claro':'Light diamond', 'Listra chocolate':'Chocolate stripe',
+  'Prévia do hoodie com estampa':'Hoodie print preview', 'Prévia da apresentação de moda':'Fashion presentation preview',
+  'Escolher xadrez ou listras':'Choose checks or stripes'
+});
+
 /* textos montados com números e datas */
 /* textos extras de site.js e das páginas novas (window.EN_EXTRA) */
 Object.assign(EN, window.EN_EXTRA || {});
@@ -577,7 +649,7 @@ const REGRAS = [
   [/^Nº (\d+)$/, 'No. $1'], [/\bDez\b/g, 'Dec'], [/\bOut\b/g, 'Oct'], [/\bJan\b/g, 'Jan'], [/\bNov\b/g, 'Nov'],
 ];
 
-const ATRIBUTOS = ['placeholder', 'title', 'aria-label'];
+const ATRIBUTOS = ['placeholder', 'title', 'aria-label', 'label'];
 const ORIGINAL = new WeakMap();      // texto original de cada nó traduzido
 const ATTR_ORIG = new WeakMap();
 let lang = 'pt';
@@ -681,4 +753,5 @@ if (!inicial) inicial = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
 aplicar(inicial === 'en' ? 'en' : 'pt');
 
 window.IDIOMA = () => lang;
+window.TRADUZIR_SITE = txt => lang === 'en' ? (traduzir(txt) ?? txt) : txt;
 })();
