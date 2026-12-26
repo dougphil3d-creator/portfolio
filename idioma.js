@@ -23,6 +23,12 @@ const EN = {
   'Animação': 'Animation', 'O modelo caminha e o tecido reage a cada passo, com peso e caimento.': 'The model walks and the fabric reacts to every step, with weight and drape.',
   'Finalização e entrega': 'Finishing and delivery', 'Materiais, luz e render. A peça sai pronta para vídeo, imagem ou 3D interativo.': 'Materials, light and render. The garment leaves ready for video, stills or interactive 3D.',
 
+  'Vestido Amarelo': 'Yellow Dress', 'Vestido longo': 'Long dress', 'Vestido tomara que caia com saia longa. Gire e veja o tecido acompanhar cada passo.': 'Strapless dress with a long skirt. Rotate it and watch the fabric follow every step.',
+  'Saia Azul': 'Blue Skirt', 'Blusa e saia': 'Top and skirt', 'Blusa branca de manga longa com minissaia de pregas em tecido simulado.': 'White long-sleeve top with a pleated mini skirt in simulated fabric.',
+  'Capa Vermelha': 'Red Cape', 'Macacão e capa': 'Jumpsuit and cape', 'Macacão grafite com capa aberta. A capa balança com o caminhar.': 'Graphite jumpsuit with an open cape that sways with the walk.',
+  '≈40 mil': '≈40k',
+  '≈33 mil': '≈33k',
+
   /* ---------- menu e comuns ---------- */
   'Destaques': 'Highlights', 'Projetos': 'Projects', 'Sobre': 'About', 'Contato': 'Contact',
   'Fale comigo': 'Talk to me', '← Voltar ao portfólio': '← Back to portfolio',
