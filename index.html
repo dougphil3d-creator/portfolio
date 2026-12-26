@@ -565,7 +565,7 @@
     <span class="eyebrow reveal">O que eu faço</span>
     <h2 class="reveal" style="margin-top:22px">Eu transformo ideias em <em>mundos 3D vivos</em>, dos primeiros polígonos ao último frame renderizado.</h2>
     <p class="reveal" style="margin-top:26px;font-size:clamp(18px,1.7vw,24px);font-weight:600;color:var(--yolk)">Do conceito ao treinamento, da criação à simulação imersiva.</p>
-    <video class="reveal" id="manifesto-video" src="videos/for-lead-abertura.mp4" autoplay muted loop controls playsinline preload="metadata" aria-label="Personagem 3D estilizada falando e sorrindo para a câmera" style="display:block;width:100%;aspect-ratio:16/9;margin-top:44px;background:#000;border:1px solid var(--line);border-radius:var(--radius)"></video>
+    <video class="reveal" id="manifesto-video" src="videos/for-lead-abertura.mp4" muted controls playsinline preload="auto" aria-label="Personagem 3D estilizada falando e sorrindo para a câmera" style="display:block;width:100%;aspect-ratio:16/9;margin-top:44px;background:#000;border:1px solid var(--line);border-radius:var(--radius)"></video>
     <!-- caixas no mesmo estilo dos botões do topo; data-filtro abre o mosaico já filtrado -->
     <div class="caixas">
       <a class="caixa cheia reveal" href="#filters" data-filtro="Escultura"><strong>Modelagem & Escultura</strong><p>Personagens e props com topologia limpa, prontos para animação e para jogos.</p><span class="ir"><span>Ver esculturas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></a>
@@ -1199,6 +1199,19 @@
 <script src="whatsapp.js"></script>
 <script src="parallax.js"></script>
 <script src="profundidade.js"></script>
+
+<!-- VÍDEO DE "O QUE EU FAÇO": toca uma única vez, quando aparece na tela -->
+<script>
+(() => {
+  const v = document.getElementById('manifesto-video');
+  const io = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    if (v.paused && !v.currentTime) v.play().catch(() => {});
+  }, { threshold: .4 });
+  io.observe(v);
+})();
+</script>
 
 <!-- SHOWREEL: troque o arquivo em videos/showreel.mp4 para mudar o vídeo -->
 <div class="reel" id="reel">
