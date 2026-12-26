@@ -37,7 +37,7 @@ const EN = {
  "O que você procura?": "What are you looking for?",
  "Escolha o caminho e vá direto ao que interessa. Não precisa entender de 3D para começar.": "Choose your path and go straight to what matters. You don’t need to know 3D to get started.",
  "Para empresas": "For companies",
- "Quero contratar um projeto como freelancer": "I want to hire a freelancer for a project",
+ "Quero contratar um freelancer para um projeto": "I want to hire a freelancer for a project",
  "Conte a sua ideia": "Share your idea",
  "Diga com as suas palavras o que você precisa e para quando.": "Tell me in your own words what you need and by when.",
  "Receba uma proposta": "Get a proposal",
