@@ -18,6 +18,13 @@ const EN = {
   'Serviços | Doug Phil': 'Services | Doug Phil',
   'Insights Nº 01, Dezembro 2026': 'Insights No. 01, December 2026',
 
+  /* ---------- desfile (aba Outfit) ---------- */
+  'Desfile 3D': '3D runway', 'Da modelagem': 'From modeling', 'à passarela': 'to the runway',
+  'Três looks com tecido simulado, caminhando em uma passarela feita em 3D.': 'Three looks with simulated fabric, walking a runway built in 3D.',
+  'Construção': 'Construction', 'Moldes, costuras e malha. A peça é montada em 3D no corpo do modelo.': 'Patterns, seams and mesh. The garment is assembled in 3D on the model.',
+  'Animação': 'Animation', 'O modelo caminha e o tecido reage a cada passo, com peso e caimento.': 'The model walks and the fabric reacts to every step, with weight and drape.',
+  'Finalização e entrega': 'Finishing and delivery', 'Materiais, luz e render. A peça sai pronta para vídeo, imagem ou 3D interativo.': 'Materials, light and render. The garment leaves ready for video, stills or interactive 3D.',
+
   /* ---------- menu e comuns ---------- */
   'Destaques': 'Highlights', 'Projetos': 'Projects', 'Sobre': 'About', 'Contato': 'Contact',
   'Fale comigo': 'Talk to me', '← Voltar ao portfólio': '← Back to portfolio',
