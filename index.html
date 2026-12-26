@@ -298,7 +298,8 @@
   .tile .plus{position:absolute;top:16px;right:16px;z-index:2;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,244,214,.3);display:grid;place-items:center;transition:.3s;font-size:20px;font-weight:300}
   .tile:hover .plus{background:var(--yolk);border-color:var(--yolk);color:var(--on-acc);transform:rotate(90deg)}
   .mais{display:flex;justify-content:center;margin-top:40px}
-  .mais[hidden]{display:none}
+  .mais[hidden],#manifesto-som[hidden]{display:none}
+  @media(max-width:700px){#manifesto-som{padding:8px 14px;font-size:11px;bottom:14px!important}}
   .mais button{background:none;border:1px solid var(--line);color:var(--text);padding:13px 28px;border-radius:40px;font:700 12px Inter,system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:.2s}
   .mais button:hover{border-color:var(--yolk);color:var(--yolk)}
   /* visualizador em tela cheia */
@@ -565,7 +566,10 @@
     <span class="eyebrow reveal">O que eu faço</span>
     <h2 class="reveal" style="margin-top:22px">Eu transformo ideias em <em>mundos 3D vivos</em>, dos primeiros polígonos ao último frame renderizado.</h2>
     <p class="reveal" style="margin-top:26px;font-size:clamp(18px,1.7vw,24px);font-weight:600;color:var(--yolk)">Do conceito ao treinamento, da criação à simulação imersiva.</p>
-    <video class="reveal" id="manifesto-video" src="videos/for-lead-abertura.mp4" muted controls playsinline preload="auto" aria-label="Personagem 3D estilizada falando e sorrindo para a câmera" style="display:block;width:100%;aspect-ratio:16/9;margin-top:44px;background:#000;border:1px solid var(--line);border-radius:var(--radius)"></video>
+    <div class="reveal" style="position:relative;margin-top:44px">
+      <video id="manifesto-video" src="videos/for-lead-abertura.mp4" controls playsinline preload="auto" aria-label="Personagem 3D estilizada falando e sorrindo para a câmera" style="display:block;width:100%;aspect-ratio:16/9;background:#000;border:1px solid var(--line);border-radius:var(--radius)"></video>
+      <button type="button" class="btn btn-primary" id="manifesto-som" hidden style="position:absolute;left:50%;bottom:72px;transform:translateX(-50%);white-space:nowrap">Ativar som</button>
+    </div>
     <!-- caixas no mesmo estilo dos botões do topo; data-filtro abre o mosaico já filtrado -->
     <div class="caixas">
       <a class="caixa cheia reveal" href="#filters" data-filtro="Escultura"><strong>Modelagem & Escultura</strong><p>Personagens e props com topologia limpa, prontos para animação e para jogos.</p><span class="ir"><span>Ver esculturas</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span></a>
@@ -1200,16 +1204,32 @@
 <script src="parallax.js"></script>
 <script src="profundidade.js"></script>
 
-<!-- VÍDEO DE "O QUE EU FAÇO": toca uma única vez, quando aparece na tela -->
+<!-- VÍDEO DE "O QUE EU FAÇO": toca uma única vez, com som, quando aparece na tela.
+     O navegador só libera som depois de um clique na página. Se bloquear, toca mudo
+     com o botão "Ativar som", e o primeiro clique recomeça o vídeo com áudio. -->
 <script>
 (() => {
-  const v = document.getElementById('manifesto-video');
+  const v = document.getElementById('manifesto-video'), som = document.getElementById('manifesto-som');
+  let bloqueado = false;
+  const comSom = () => { bloqueado = false; som.hidden = true; v.muted = false; v.currentTime = 0; v.play().catch(() => {}); };
   const io = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     io.disconnect();
-    if (v.paused && !v.currentTime) v.play().catch(() => {});
+    if (!v.paused || v.currentTime) return;
+    v.play().catch(err => {
+      if (err.name !== 'NotAllowedError') return;
+      bloqueado = true; som.hidden = false; v.muted = true; v.play().catch(() => {});
+    });
   }, { threshold: .4 });
   io.observe(v);
+  som.addEventListener('click', e => { e.stopPropagation(); comSom(); });
+  v.addEventListener('volumechange', () => { if (bloqueado && !v.muted) { bloqueado = false; som.hidden = true; } });
+  document.addEventListener('click', e => {
+    if (!bloqueado || v.paused || e.target === v || e.target.closest('a')) return;
+    const r = v.getBoundingClientRect();
+    if (r.bottom > 0 && r.top < innerHeight) comSom();
+  });
+  document.getElementById('open-reel').addEventListener('click', () => v.pause()); // dois sons ao mesmo tempo, não
 })();
 </script>
 

@@ -28,7 +28,7 @@ const EN = {
   'Mundos 3D': '3D Worlds',
   'Personagens, ambientes e experiências interativas criados com fidelidade cinematográfica e performance. Vou da criação à implantação do seu projeto.':
     'Characters, environments and interactive experiences built with cinematic fidelity and performance. I take your project from creation to deployment.',
-  'Ver projetos': 'View projects', 'Assistir showreel': 'Watch showreel', 'Role': 'Scroll',
+  'Ver projetos': 'View projects', 'Assistir showreel': 'Watch showreel', 'Ativar som': 'Turn sound on', 'Role': 'Scroll',
   'Do conceito ao treinamento, da criação à simulação imersiva.': 'From concept to training, from creation to immersive simulation.',
  "Ver esculturas": "See sculptures",
  "Ver cenas": "See scenes",
